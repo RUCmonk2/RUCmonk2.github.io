@@ -2,9 +2,7 @@ import "katex/dist/katex.min.css";
 import "../math-map/math-map.css";
 import "./tcs-map.css";
 
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { TcsInkMap } from "@/components/learning/tcs-ink-map";
 import { TcsPapers } from "@/components/learning/tcs-papers";
@@ -37,10 +35,6 @@ export default async function TcsMapPage({ params }: Props) {
       className="notes-page mathmap-page tcs-page"
     >
       <div className="mathmap-shell tcs-shell">
-        <Link className="notes-back" href={en ? "/en/learning" : "/learning"}>
-          <ArrowLeft size={14} aria-hidden="true" />
-          {en ? "Back to learning" : "返回学习目录"}
-        </Link>
         <header className="tcs-hero">
           <h1>{item.title[language]}</h1>
           <p>
