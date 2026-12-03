@@ -639,3 +639,13 @@ body:has(.tcs-sheet[open]) {
     top: 29%;
   }
 }
+
+.tcs-rectangle td[data-live="false"] {
+  box-shadow: inset 0 0 0 1px var(--note-line);
+  color: var(--note-muted);
+  background: var(--note-paper);
+}
+.tcs-rectangle td[data-live="true"] {
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--note-accent);
+}
