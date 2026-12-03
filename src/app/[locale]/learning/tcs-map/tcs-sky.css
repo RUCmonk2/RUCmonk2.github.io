@@ -532,3 +532,15 @@
 .tcs-sky[data-level="near"] .tcs-map-connections line[data-minor="true"] {
   stroke-dasharray: 3 4;
 }
+
+.tcs-sky[data-compact="true"]
+  .tcs-map-node[data-satellite="true"]
+  .tcs-node-label {
+  max-width: 10ch;
+}
+.tcs-sky[data-compact="true"]
+  .tcs-map-node[data-primary="true"][aria-pressed="true"]
+  .tcs-node-label {
+  max-width: 15ch;
+  text-wrap: balance;
+}
