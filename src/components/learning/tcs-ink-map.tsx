@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { TcsKW } from "@/components/learning/tcs-kw";
+import { TcsMstLesson } from "@/components/learning/tcs-mst-lesson";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
@@ -198,6 +199,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
         ) : (
           <p>{selected.example[locale]}</p>
         ))}
+      {selected.id === "mst" && <TcsMstLesson en={en} />}
       <TcsSelfCheck id={selected.id} en={en} />
       {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
       {selected.id === "models" && <TcsKW en={en} />}
