@@ -43,7 +43,11 @@ export function TcsInnerProduct({ en }: { en: boolean }) {
                 </button>
               </th>
               {bits.map((c, j) => (
-                <td key={c} data-live={x === i}>
+                <td
+                  key={c}
+                  data-sign={negative(i, j) ? "negative" : "positive"}
+                  data-live={x === i}
+                >
                   {negative(i, j) ? "−" : "+"}
                 </td>
               ))}

@@ -120,6 +120,7 @@ export function TcsRectangle({ en }: { en: boolean }) {
               {labels.map((y, j) => (
                 <td
                   key={y}
+                  data-sign={i < 2 && j >= 2 ? "negative" : "positive"}
                   data-live={branch.rows.includes(i) && branch.cols.includes(j)}
                 >
                   {i < 2 && j >= 2 ? "−" : "+"}

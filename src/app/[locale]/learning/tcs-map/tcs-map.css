@@ -649,3 +649,13 @@ body:has(.tcs-sheet[open]) {
   font-weight: 650;
   box-shadow: inset 0 0 0 1px var(--note-accent);
 }
+
+.tcs-rectangle td[data-sign="negative"][data-live="true"] {
+  background: var(--note-paper);
+  color: var(--note-accent);
+  box-shadow: inset 0 0 0 2px var(--note-accent);
+}
+.tcs-rectangle td[data-sign][data-live="false"] {
+  box-shadow: inset 0 0 0 1px var(--note-line);
+  color: var(--note-muted);
+}
