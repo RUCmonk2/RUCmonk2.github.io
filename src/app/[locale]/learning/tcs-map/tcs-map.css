@@ -58,139 +58,6 @@
   color: var(--note-muted);
   font-size: 14px;
 }
-
-.tcs-map-stage {
-  position: relative;
-  height: 430px;
-  border-bottom: 1px solid var(--note-line);
-  background: radial-gradient(
-    ellipse at 49% 40%,
-    var(--note-paper),
-    transparent 72%
-  );
-}
-
-.tcs-map-connections {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.tcs-map-connections line {
-  stroke: var(--graph-line);
-  stroke-width: 1;
-  opacity: 0.27;
-  transition: opacity 150ms;
-}
-
-.tcs-map-connections line[data-related="true"] {
-  opacity: 0.82;
-}
-
-.tcs-map-node {
-  position: absolute;
-  display: flex;
-  width: min(26%, 180px);
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(-50%);
-  border-radius: 8px;
-  color: var(--map-linear);
-  text-align: center;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tcs-map-node[data-kind="core"] {
-  color: var(--map-analysis);
-}
-
-.tcs-map-node[data-kind="case"] {
-  color: var(--map-matrix);
-}
-
-.tcs-map-node:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.tcs-node-mark {
-  display: block;
-  width: 44px;
-  height: 44px;
-  overflow: visible;
-}
-
-.tcs-node-mark path {
-  fill: currentColor;
-}
-
-.tcs-ink-edge {
-  opacity: 0.35;
-  filter: blur(0.11px);
-}
-
-.tcs-ink-body {
-  opacity: 0.86;
-}
-
-.tcs-ink-pool {
-  opacity: 0.5;
-  filter: blur(0.08px);
-}
-
-.tcs-node-progress {
-  opacity: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.tcs-map-node[data-pending="true"] .tcs-node-progress {
-  opacity: 1;
-  animation: tcs-fill-ring var(--tcs-dwell) linear forwards;
-}
-
-@keyframes tcs-fill-ring {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.tcs-node-label {
-  display: inline-block;
-  max-width: 100%;
-  padding: 0 4px 3px;
-  color: var(--note-ink);
-  font:
-    500 16px / 1.25 "Kaiti SC",
-    STKaiti,
-    "Songti SC",
-    Georgia,
-    serif;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
-.tcs-map-node[data-kind="case"] .tcs-node-label {
-  color: currentColor;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tcs-map-connections line {
-    transition: none;
-  }
-
-  .tcs-map-node[data-pending="true"] .tcs-node-progress {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-}
 .tcs-shell {
   max-width: 1310px;
 }
@@ -201,8 +68,7 @@
   gap: 6px;
 }
 .tcs-switch button,
-.tcs-related button,
-.tcs-sheet-bar button {
+.tcs-related button {
   padding: 6px 11px;
   border: 1px solid var(--note-line);
   border-radius: 4px;
@@ -213,36 +79,6 @@
   background: var(--note-accent);
   color: var(--note-paper);
   border-color: var(--note-accent);
-}
-.tcs-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
-  margin-top: 14px;
-  height: clamp(370px, calc(100svh - 190px), 580px);
-  border-bottom: 1px solid var(--note-line);
-}
-.tcs-map-stage {
-  height: 100%;
-  border: 0;
-}
-.tcs-map-node {
-  width: 30%;
-  min-height: 48px;
-  cursor: pointer;
-}
-.tcs-map-node[aria-pressed="true"] .tcs-node-label {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  font-weight: 700;
-}
-.tcs-map-node[aria-pressed="true"] .tcs-node-mark {
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
-.tcs-side {
-  min-height: 0;
-  border-left: 1px solid var(--note-line);
-  background: var(--note-paper);
 }
 .tcs-topic {
   height: 100%;
@@ -281,58 +117,12 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tcs-sheet {
-  position: fixed;
-  inset: auto 0 0;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 720px;
-  max-height: 77dvh;
-  padding: 0;
-  color: var(--note-ink);
-  background: var(--note-paper);
-  border-radius: 14px 14px 0 0;
-  border: 1px solid var(--note-line);
-}
-.tcs-sheet[open] {
-  display: flex;
-  flex-direction: column;
-}
-.tcs-sheet::backdrop {
-  background: rgba(26, 36, 32, 0.36);
-}
-.tcs-sheet-bar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--note-line);
-}
-.tcs-sheet .tcs-topic {
-  height: auto;
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
-}
-body:has(.tcs-sheet[open]) {
-  overflow: hidden;
-}
 @media (max-width: 720px) {
   .tcs-shell {
     width: calc(100% - 32px);
   }
   .tcs-hero {
     margin-block: 22px;
-  }
-  .tcs-workspace {
-    display: block;
-    height: clamp(350px, 58svh, 460px);
-  }
-  .tcs-side {
-    display: none;
-  }
-  .tcs-node-label {
-    font-size: 14px;
-  }
-  .tcs-map-node {
-    width: 32%;
   }
 }
 
@@ -365,44 +155,7 @@ body:has(.tcs-sheet[open]) {
   cursor: pointer;
   color: var(--note-accent);
 }
-.tcs-map-stage[data-view="research"] {
-  background: radial-gradient(
-    ellipse at 23% 30%,
-    var(--note-tint),
-    transparent 47%
-  );
-}
-.tcs-map-stage[data-view="research"] .tcs-map-node {
-  color: var(--graph-ink);
-}
-.tcs-map-stage[data-view="research"] .tcs-node-label {
-  color: var(--note-ink);
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[aria-pressed="true"]
-  .tcs-node-mark {
-  border-color: transparent;
-  transform: scale(1.4);
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[aria-pressed="true"]
-  .tcs-node-label {
-  color: var(--note-accent);
-  text-decoration: none;
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[data-kind="research"]
-  .tcs-node-label {
-  font-size: clamp(17px, 2.1vw, 28px);
-}
-.tcs-map-stage[data-view="research"] line[data-related="true"] {
-  stroke: var(--note-accent);
-  stroke-width: 1.7;
-}
 @media (min-width: 850px) {
-  .tcs-workspace {
-    grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
-  }
   .tcs-topic {
     font-size: 17px;
   }
@@ -413,36 +166,6 @@ body:has(.tcs-sheet[open]) {
   }
   .tcs-hero p {
     margin-top: 12px;
-  }
-}
-
-.tcs-map-stage[data-view="research"] line:not([data-proof="true"]) {
-  stroke-dasharray: 3 4;
-}
-.tcs-map-stage[data-view="research"] line[data-proof="true"] {
-  stroke: var(--note-accent);
-  stroke-width: 2;
-}
-.tcs-route-label {
-  position: absolute;
-  left: 40.5%;
-  top: 25.5%;
-  transform: translate(-50%, -50%);
-  padding: 4px 8px;
-  background: var(--note-bg);
-  color: var(--note-accent);
-  font: 600 13px/1.35 var(--study-serif);
-  z-index: 1;
-}
-.tcs-route-label:hover,
-.tcs-route-label:focus-visible {
-  text-decoration: underline;
-}
-@media (max-width: 720px) {
-  .tcs-route-label {
-    font-size: 11px;
-    padding: 3px;
-    top: 24%;
   }
 }
 .tcs-rectangle {
@@ -626,20 +349,6 @@ body:has(.tcs-sheet[open]) {
   margin-top: 8px;
 }
 
-.tcs-route-label {
-  left: 38.5%;
-  top: 29.5%;
-  max-width: 25%;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-@media (max-width: 720px) {
-  .tcs-route-label {
-    left: 36%;
-    top: 29%;
-  }
-}
-
 .tcs-rectangle td[data-live="false"] {
   box-shadow: inset 0 0 0 1px var(--note-line);
   color: var(--note-muted);
@@ -667,25 +376,9 @@ body:has(.tcs-sheet[open]) {
   .tcs-hero {
     margin-block: 14px 17px;
   }
-  .tcs-workspace {
-    height: clamp(365px, calc(100svh - 300px), 590px);
-  }
   .tcs-map-heading {
     padding-bottom: 8px;
   }
-}
-
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[aria-pressed="true"]
-  .tcs-node-label {
-  font-size: clamp(18px, 2.45vw, 33px);
-  font-weight: 650;
-  line-height: 1.12;
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node:not([aria-pressed="true"])[data-kind="research"]
-  .tcs-node-label {
-  font-size: clamp(16px, 1.65vw, 23px);
 }
 
 .tcs-paper-return {
@@ -708,16 +401,6 @@ body:has(.tcs-sheet[open]) {
   outline-offset: 3px;
 }
 
-.tcs-map-stage[data-view="research"]
-  line[data-proof="false"]:not([data-related="true"]) {
-  opacity: 0.19;
-}
-.tcs-map-stage[data-view="research"]
-  line[data-proof="true"][data-related="true"] {
-  stroke-width: 2.4;
-  opacity: 1;
-}
-
 .tcs-paper-list li p {
   font-size: 15px;
   max-width: 44em;
@@ -726,30 +409,6 @@ body:has(.tcs-sheet[open]) {
 .tcs-paper-list li > div:last-child {
   border-inline-start: 1px solid var(--note-line);
   padding-left: 14px;
-}
-
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[data-main-question="true"]
-  .tcs-node-label {
-  font-family: "Songti SC", STSong, Georgia, serif;
-  font-weight: 650;
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node[data-main-question="false"]:not([aria-pressed="true"])
-  .tcs-node-label {
-  font-size: clamp(13px, 1.15vw, 16px);
-}
-
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node:not([aria-pressed="true"]):not([data-neighbor="true"])
-  .tcs-node-mark
-  g {
-  opacity: 0.65;
-}
-.tcs-map-stage[data-view="research"]
-  .tcs-map-node:not([aria-pressed="true"]):not([data-neighbor="true"])
-  .tcs-ink-body {
-  opacity: 0.62;
 }
 
 .tcs-page
@@ -905,16 +564,6 @@ body:has(.tcs-sheet[open]) {
 }
 .tcs-rectangle > table {
   margin-block: 18px;
-}
-
-.tcs-map-node:hover .tcs-node-label,
-.tcs-map-node:focus-visible .tcs-node-label {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.tcs-map-node:focus-visible {
-  outline: 1.5px dashed var(--note-accent);
-  outline-offset: 0;
 }
 
 .tcs-heat tr[data-main-method="true"] th {

@@ -1,6 +1,7 @@
 import "katex/dist/katex.min.css";
 import "../math-map/math-map.css";
 import "./tcs-map.css";
+import "./tcs-sky.css";
 
 import type { Metadata } from "next";
 

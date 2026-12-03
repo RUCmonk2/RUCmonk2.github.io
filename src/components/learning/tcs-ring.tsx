@@ -73,9 +73,7 @@ export function VenueRing({
                 opacity={venue && !selected ? 0.45 : 1}
                 onClick={() => choose(name)}
               >
-                <title>
-                  {label(name)} · {n}
-                </title>
+                <title>{`${label(name)} · ${n}`}</title>
               </path>
             );
           })}

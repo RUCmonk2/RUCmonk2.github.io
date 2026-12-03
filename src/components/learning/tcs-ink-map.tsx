@@ -1,147 +1,88 @@
 "use client";
 
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
+import { type SkyView,TcsSky } from "@/components/learning/tcs-sky";
 import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
-import { DWELL_MS } from "@/components/math-map/dwell";
-import { inkMark } from "@/components/math-map/ink-mark";
-import { useDwellFocus } from "@/components/math-map/use-dwell-focus";
 import type { LearningLocale } from "@/data/learning/types";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
 
 const byId = new Map(tcsNodes.map((node) => [node.id, node]));
-const ink = new Map(tcsNodes.map((node) => [node.id, inkMark(node.id)]));
-const radius = { core: 10.5, branch: 8, case: 10, research: 13 };
-const smallScreen = "(max-width: 720px)";
-const first = tcsNodes[0];
-type View = "research" | "classic" | "fields";
-const researchLayout: ReadonlyArray<readonly [string, number, number]> = [
-  ["log-rank", 26, 34],
-  ["rectangles", 55, 17],
-  ["index", 81, 34],
-  ["models", 42, 59],
-  ["proof-simplification", 68, 71],
-  ["logic", 83, 87],
-  ["sorting-networks", 28, 85],
-];
-const researchMap = connect(
-  researchLayout.map(([id, x, y]) => ({ node: byId.get(id)!, x, y })),
-);
-function viewFor(node: TcsNode): View {
-  if (node.kind === "research") return "research";
-  return node.kind === "case" ? "classic" : "fields";
-}
+const views = ["research", "classic", "fields"] as const;
+const researchNodes = new Set(["index", "models", "logic", "sorting-networks"]);
 
-function makeMap(cases: boolean) {
-  const nodes = tcsNodes.filter(
-    (node) => viewFor(node) === (cases ? "classic" : "fields"),
-  );
-  const rows = Math.ceil(nodes.length / 3);
-  const points = nodes.map((node, i) => {
-    const row = Math.floor(i / 3);
-    return {
-      node,
-      x: [17, 50, 83][i % 3] + (row % 2 === 0 ? -1 : 1),
-      y: ((row + 0.32 + [0.02, 0, 0.04][i % 3]) / rows) * 100,
-    };
-  });
-  return connect(points);
+function viewFor(node: TcsNode): SkyView {
+  return node.kind === "research"
+    ? "research"
+    : node.kind === "case"
+      ? "classic"
+      : "fields";
 }
-function connect(points: Array<{ node: TcsNode; x: number; y: number }>) {
-  const positions = new Map(points.map((p) => [p.node.id, p]));
-  const lines = tcsEdges.flatMap(([a, b]) => {
-    const from = positions.get(a),
-      to = positions.get(b);
-    return from && to ? [{ from, to }] : [];
-  });
-  return { points, lines };
-}
-const classicMap = makeMap(true);
-const fieldMap = makeMap(false);
 
 export function TcsInkMap({ locale }: { locale: LearningLocale }) {
-  const [selected, setSelected] = useState(first);
-  const sheet = useRef<HTMLDialogElement>(null);
-  const stage = useRef<HTMLElement>(null);
-  const maskId = useId();
-  const [labelBoxes, setLabelBoxes] = useState<
-    { x: number; y: number; width: number; height: number }[]
-  >([]);
+  const [selected, setSelected] = useState<TcsNode | null>(null);
+  const [view, setView] = useState<SkyView>("research");
   const en = locale === "en";
-  const [view, setView] = useState<View>("research");
-  const maps = { research: researchMap, classic: classicMap, fields: fieldMap };
-  const map = maps[view];
-  const related = tcsNodes.filter((other) =>
-    tcsEdges.some(
-      ([a, b]) =>
-        (a === selected.id && b === other.id) ||
-        (b === selected.id && a === other.id),
-    ),
-  );
+  const workspace = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const focusTitle = useRef(false);
+  const focusLastNode = useRef<string | null>(null);
+  const related = selected
+    ? tcsNodes.filter((other) =>
+        tcsEdges.some(
+          ([a, b]) =>
+            (a === selected.id && b === other.id) ||
+            (b === selected.id && a === other.id),
+        ),
+      )
+    : [];
 
-  useEffect(() => {
-    const element = stage.current;
-    if (!element) return;
-    const labels = Array.from(
-      element.querySelectorAll(".tcs-node-label,.tcs-route-label"),
-    );
-    const measure = () => {
-      const frame = element.getBoundingClientRect();
-      if (!frame.width || !frame.height) return;
-      setLabelBoxes(
-        labels.map((label) => {
-          const box = label.getBoundingClientRect();
-          return {
-            x: ((box.left - frame.left - 2) * 100) / frame.width,
-            y: ((box.top - frame.top - 1) * 100) / frame.height,
-            width: ((box.width + 4) * 100) / frame.width,
-            height: ((box.height + 2) * 100) / frame.height,
-          };
-        }),
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    labels.forEach((label) => observer.observe(label));
-    return () => observer.disconnect();
-  }, [view, selected.id, locale]);
-  function choose(
-    node: TcsNode,
-    historyMode: "push" | "replace",
-    showSheet: boolean,
-    nextView: View = map.points.some((p) => p.node.id === node.id)
-      ? view
-      : viewFor(node),
-  ) {
-    setView(nextView);
-    setSelected(node);
-    const hash =
-      "#" +
-      (nextView === "research" && node.kind !== "research" ? "research/" : "") +
-      node.id;
-    if (location.hash !== hash) {
-      if (historyMode === "push") history.pushState(history.state, "", hash);
-      else history.replaceState(history.state, "", hash);
-    }
-    if (showSheet && matchMedia(smallScreen).matches && !sheet.current?.open)
-      sheet.current?.showModal();
+  function writeLocation(hash: string) {
+    const url = new URL(location.href);
+    url.searchParams.delete("topic");
+    url.searchParams.delete("method");
+    url.hash = hash;
+    if (url.href !== location.href) history.pushState(history.state, "", url);
   }
 
-  const { pending, queue, cancel } = useDwellFocus((id) => {
-    const node = byId.get(id);
-    if (node && !matchMedia(smallScreen).matches)
-      choose(node, "replace", false);
-  });
+  function revealTop() {
+    const element = workspace.current;
+    const top = element?.getBoundingClientRect().top;
+    if (typeof top === "number" && top < -100)
+      element?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  function choose(node: TcsNode, keyboard = false) {
+    const inResearch =
+      view === "research" &&
+      (node.kind === "research" || researchNodes.has(node.id));
+    const nextView = inResearch ? "research" : viewFor(node);
+    focusTitle.current =
+      keyboard || window.matchMedia("(max-width: 720px)").matches;
+    revealTop();
+    setView(nextView);
+    setSelected(node);
+    writeLocation(
+      (inResearch && node.kind !== "research" ? "research/" : "") + node.id,
+    );
+  }
+
+  function showOverview(nextView = view) {
+    if (selected) focusLastNode.current = selected.id;
+    revealTop();
+    setView(nextView);
+    setSelected(null);
+    writeLocation(nextView === "research" ? "tcs-map" : nextView);
+  }
 
   useEffect(() => {
-    function restore() {
-      cancel();
+    const restore = () => {
       const fragment = location.hash.slice(1);
       const id =
         fragment === "tcs-map"
@@ -149,35 +90,61 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
           : fragment;
       const research = id.startsWith("research/");
       const node = byId.get(research ? id.slice(9) : id);
-      setView(
-        research && researchMap.points.some((p) => p.node === node)
-          ? "research"
-          : viewFor(node ?? first),
-      );
-      setSelected(node ?? first);
-      if (node && matchMedia(smallScreen).matches) {
-        if (!sheet.current?.open) sheet.current?.showModal();
-      } else sheet.current?.close();
-    }
-    function resize(event: MediaQueryListEvent) {
-      cancel();
-      if (!event.matches) sheet.current?.close();
-    }
-    const media = matchMedia(smallScreen);
+      const overview = views.find((key) => key === id) ?? "research";
+      setView(node ? (research ? "research" : viewFor(node)) : overview);
+      setSelected(node ?? null);
+    };
     restore();
     window.addEventListener("popstate", restore);
     window.addEventListener("hashchange", restore);
-    window.addEventListener("blur", cancel);
-    document.addEventListener("visibilitychange", cancel);
-    media.addEventListener("change", resize);
     return () => {
       window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", restore);
-      window.removeEventListener("blur", cancel);
-      document.removeEventListener("visibilitychange", cancel);
-      media.removeEventListener("change", resize);
     };
-  }, [cancel]);
+  }, []);
+
+  useEffect(() => {
+    if (selected && focusTitle.current) {
+      focusTitle.current = false;
+      title.current?.focus({ preventScroll: true });
+      if (window.matchMedia("(max-width: 720px)").matches)
+        title.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+    if (!selected && focusLastNode.current) {
+      const last = focusLastNode.current;
+      focusLastNode.current = null;
+      workspace.current
+        ?.querySelector<HTMLButtonElement>(`button[data-topic="${last}"]`)
+        ?.focus({ preventScroll: true });
+    }
+  }, [selected]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const escape = (e: KeyboardEvent) => {
+      if (
+        e.key !== "Escape" ||
+        e.defaultPrevented ||
+        !(e.target instanceof Node) ||
+        !workspace.current?.contains(e.target)
+      )
+        return;
+      e.preventDefault();
+      focusLastNode.current = selected.id;
+      if ((workspace.current?.getBoundingClientRect().top ?? 0) < -100)
+        workspace.current?.scrollIntoView({
+          block: "start",
+          behavior: "instant",
+        });
+      setSelected(null);
+      const url = new URL(location.href);
+      url.searchParams.delete("topic");
+      url.hash = view === "research" ? "tcs-map" : view;
+      history.pushState(history.state, "", url);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [selected, view]);
 
   const paperMethods: Record<string, string> = {
     "proof-simplification": "证明度量",
@@ -194,13 +161,15 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     models: "归约",
     logic: "局部检验",
   };
-  const targetMethod = paperMethods[selected.id];
+  const targetMethod = selected ? paperMethods[selected.id] : undefined;
   const shelfMethod = paperShelf.some((paper) => paper.method === targetMethod)
     ? targetMethod
     : undefined;
-  const reader = (
+  const reader = selected && (
     <article className="tcs-topic" key={selected.id}>
-      <h3>{selected.title[locale]}</h3>
+      <h3 ref={title} tabIndex={-1}>
+        {selected.title[locale]}
+      </h3>
       <p className="tcs-question">{selected.question[locale]}</p>
       <p>{selected.description[locale]}</p>
       {(selected.id === "log-rank" || selected.id === "rectangles") && (
@@ -233,7 +202,6 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
         <a
           className="tcs-paper-jump"
           href={"?method=" + encodeURIComponent(shelfMethod) + "#papers"}
-          onClick={() => sheet.current?.close()}
         >
           {en ? "Read papers using this method" : shelfMethod + " · 看论文"} ↘
         </a>
@@ -243,10 +211,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
         {related.map((node) => (
           <button
             key={node.id}
-            onClick={() => {
-              cancel();
-              choose(node, "push", true);
-            }}
+            onClick={(event) => choose(node, event.detail === 0)}
           >
             {node.title[locale]}
           </button>
@@ -263,15 +228,11 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     >
       <div className="tcs-map-heading">
         <div className="tcs-switch" aria-label={en ? "Map view" : "地图视图"}>
-          {(["research", "classic", "fields"] as const).map((key) => (
+          {views.map((key) => (
             <button
               key={key}
               aria-pressed={view === key}
-              onClick={() => {
-                cancel();
-                if (view !== key)
-                  choose(maps[key].points[0].node, "push", false, key);
-              }}
+              onClick={() => showOverview(key)}
             >
               {
                 {
@@ -287,154 +248,23 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
           {en ? "Paper index ↓" : "论文索引 ↓"}
         </a>
       </div>
-      <div className="tcs-workspace">
-        <nav
-          ref={stage}
-          className="tcs-map-stage"
-          data-view={view}
-          aria-label={en ? "Topics" : "主题"}
-          onWheel={cancel}
-          style={{ "--tcs-dwell": DWELL_MS + "ms" } as CSSProperties}
-        >
-          <svg
-            className="tcs-map-connections"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
+      <div className="tcs-workspace" data-reading={!!selected} ref={workspace}>
+        <TcsSky
+          view={view}
+          selected={selected?.id ?? null}
+          locale={locale}
+          onSelect={choose}
+          onOverview={() => showOverview()}
+        />
+        {reader && (
+          <aside
+            className="tcs-side"
+            aria-label={en ? "Topic details" : "节点讲解"}
           >
-            <defs>
-              <mask
-                id={maskId}
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="100"
-                height="100"
-              >
-                <rect width="100" height="100" fill="white" />
-                {labelBoxes.map((box, index) => (
-                  <rect key={index} {...box} fill="black" />
-                ))}
-              </mask>
-            </defs>
-            <g mask={`url(#${maskId})`}>
-              {map.lines.map(({ from, to }) => (
-                <line
-                  key={from.node.id + "-" + to.node.id}
-                  x1={from.x}
-                  y1={from.y}
-                  x2={to.x}
-                  y2={to.y}
-                  vectorEffect="non-scaling-stroke"
-                  data-proof={
-                    from.node.id === "log-rank" && to.node.id === "rectangles"
-                  }
-                  data-related={
-                    from.node.id === selected.id || to.node.id === selected.id
-                  }
-                />
-              ))}
-            </g>
-          </svg>
-          {view === "research" &&
-            (selected.id === "log-rank" || selected.id === "rectangles") && (
-              <button
-                className="tcs-route-label"
-                onClick={() => {
-                  cancel();
-                  choose(
-                    byId.get(
-                      selected.id === "log-rank" ? "rectangles" : "log-rank",
-                    )!,
-                    "push",
-                    true,
-                  );
-                }}
-              >
-                {en ? "Protocol leaf → rectangle" : "协议叶 → 单色矩形"}
-              </button>
-            )}
-          {map.points.map(({ node, x, y }) => (
-            <button
-              key={node.id}
-              className="tcs-map-node"
-              data-topic={node.id}
-              data-main-question={
-                node.id === "log-rank" || node.id === "proof-simplification"
-              }
-              data-neighbor={related.includes(node)}
-              aria-pressed={selected.id === node.id}
-              aria-label={node.title[locale]}
-              data-kind={node.kind}
-              data-pending={pending === node.id}
-              style={{ left: x + "%", top: "calc(" + y + "% - 22px)" }}
-              onPointerMove={(e) => {
-                if (
-                  e.pointerType === "mouse" &&
-                  !e.buttons &&
-                  node.id !== selected.id &&
-                  !matchMedia(smallScreen).matches
-                )
-                  queue(node.id);
-              }}
-              onPointerLeave={cancel}
-              onPointerDown={cancel}
-              onPointerCancel={cancel}
-              onClick={() => {
-                cancel();
-                choose(node, "push", true);
-              }}
-            >
-              <svg
-                className="tcs-node-mark"
-                viewBox="-22 -22 44 44"
-                aria-hidden="true"
-              >
-                <g transform={"scale(" + radius[node.kind] + ")"}>
-                  <path
-                    className="tcs-ink-edge"
-                    d={ink.get(node.id)}
-                    transform="scale(1.28)"
-                  />
-                  <path className="tcs-ink-body" d={ink.get(node.id)} />
-                  <path
-                    className="tcs-ink-pool"
-                    d={ink.get(node.id)}
-                    transform="translate(-.17 .1) scale(.64)"
-                  />
-                </g>
-                <circle
-                  className="tcs-node-progress"
-                  r="17.3"
-                  pathLength="1"
-                  transform="rotate(-90)"
-                />
-              </svg>
-              <span className="tcs-node-label">
-                {node.mapLabel?.[locale] ?? node.title[locale]}
-              </span>
-            </button>
-          ))}
-        </nav>
-        <aside
-          className="tcs-side"
-          aria-label={en ? "Topic details" : "节点讲解"}
-        >
-          {reader}
-        </aside>
+            {reader}
+          </aside>
+        )}
       </div>
-      <dialog
-        ref={sheet}
-        className="tcs-sheet"
-        aria-label={selected.title[locale]}
-      >
-        <div className="tcs-sheet-bar">
-          <button autoFocus onClick={() => sheet.current?.close()}>
-            {en ? "Back to map" : "返回地图"} ×
-          </button>
-        </div>
-        {reader}
-      </dialog>
     </section>
   );
 }
