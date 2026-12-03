@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { TcsInnerProduct } from "@/components/learning/tcs-inner-product";
+
 const labels = ["00", "01", "10", "11"];
 const branches = [
   { rows: [0, 1, 2, 3], cols: [0, 1, 2, 3], zh: "根节点", en: "Root" },
@@ -16,8 +18,8 @@ const explanations = [
     "All 16 inputs remain. Alice reports the first bit of her row.",
   ],
   [
-    "只剩上方两行，颜色还不相同。Bob 接着报告列标的第一位。",
-    "Only the top two rows remain. Both signs occur, so Bob reports the first bit of his column.",
+    "只剩上方两行，秩从 2 降到 1，但符号仍有正负。Bob 接着报告列标的第一位。",
+    "The top two rows have rank one, down from two. Both signs remain, so Bob reports the first bit of his column.",
   ],
   [
     "这条记录留下左上角四格。输出全是 +1。",
@@ -153,6 +155,7 @@ export function TcsRectangle({ en }: { en: boolean }) {
               Lovett · §1.1 Proof overview ↗
             </a>
           </details>
+          <TcsInnerProduct en={en} />
         </>
       ) : (
         <>

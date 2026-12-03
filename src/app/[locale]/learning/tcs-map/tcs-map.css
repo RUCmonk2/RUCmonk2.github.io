@@ -511,3 +511,19 @@ body:has(.tcs-sheet[open]) {
   text-decoration: underline;
   color: var(--note-accent);
 }
+
+.tcs-rectangle .tcs-hadamard table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 1px;
+}
+.tcs-rectangle .tcs-hadamard th {
+  font-size: 10px;
+}
+.tcs-rectangle .tcs-hadamard th button {
+  padding-inline: 0;
+}
+.tcs-rectangle .tcs-hadamard tbody td {
+  width: auto;
+  height: 19px;
+}
