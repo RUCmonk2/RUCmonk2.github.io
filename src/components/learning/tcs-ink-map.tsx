@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
+import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
 import { MathFormula } from "@/components/math-lab/galois-shared";
@@ -182,6 +183,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
           <p>{selected.example[locale]}</p>
         ))}
       <TcsSelfCheck id={selected.id} en={en} />
+      {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
       {selected.sources && (
         <ul className="tcs-sources">
           {selected.sources.map((source) => (
