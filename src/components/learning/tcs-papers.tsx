@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import papers from "@/data/tcs-papers.json";
 
 import { MethodHeatmap } from "./tcs-charts";
+import { matchesVenue, VenueRing } from "./tcs-ring";
 
 const methods = [...new Set(papers.map((paper) => paper.method))].sort();
 const glossary: Record<string, string> = {
@@ -48,6 +49,7 @@ export function TcsPapers({ en }: { en: boolean }) {
   const [method, setMethod] = useState("");
   const [query, setQuery] = useState("");
   const [decade, setDecade] = useState<number | null>(null);
+  const [venue, setVenue] = useState("");
   useEffect(() => {
     function follow() {
       if (location.hash === "#papers") {
@@ -56,6 +58,7 @@ export function TcsPapers({ en }: { en: boolean }) {
           setMethod(m);
           setQuery("");
           setDecade(null);
+          setVenue("");
           document.getElementById("papers")?.scrollIntoView();
         }
       }
@@ -67,6 +70,7 @@ export function TcsPapers({ en }: { en: boolean }) {
   const selected = papers.filter(
     (paper) =>
       (!decade || Math.floor(paper.year / 10) * 10 === decade) &&
+      matchesVenue(paper.venue, venue) &&
       (!method || paper.method === method) &&
       [
         paper.title,
@@ -109,6 +113,17 @@ export function TcsPapers({ en }: { en: boolean }) {
           setQuery("");
           setMethod(m);
           setDecade(d);
+          setVenue("");
+        }}
+      />
+      <VenueRing
+        en={en}
+        venue={venue}
+        choose={(v) => {
+          setQuery("");
+          setMethod("");
+          setDecade(null);
+          setVenue(v);
         }}
       />
       <div className="tcs-paper-filters">
@@ -128,6 +143,7 @@ export function TcsPapers({ en }: { en: boolean }) {
             onChange={(e) => {
               setMethod(e.target.value);
               setDecade(null);
+              setVenue("");
             }}
           >
             <option value="">{en ? "All methods" : "全部手法"}</option>
@@ -138,12 +154,13 @@ export function TcsPapers({ en }: { en: boolean }) {
             ))}
           </select>
         </label>
-        {(method || query || decade) && (
+        {(method || query || decade || venue) && (
           <button
             onClick={() => {
               setMethod("");
               setQuery("");
               setDecade(null);
+              setVenue("");
             }}
           >
             {en ? "Show all papers" : "显示全部论文"}
@@ -195,6 +212,7 @@ export function TcsPapers({ en }: { en: boolean }) {
             setMethod("");
             setQuery("");
             setDecade(null);
+            setVenue("");
           }}
         >
           {en ? "Clear filters" : "清除筛选"}

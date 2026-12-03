@@ -839,3 +839,59 @@ body:has(.tcs-sheet[open]) {
   outline: 2px solid var(--note-ink);
   outline-offset: -2px;
 }
+
+.tcs-ring-body {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.tcs-ring-body svg {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  color: var(--note-ink);
+}
+.tcs-ring-body svg text {
+  fill: currentColor;
+  font:
+    22px Georgia,
+    serif;
+}
+.tcs-ring-body [data-venue] {
+  cursor: pointer;
+}
+.tcs-venue-list details {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.tcs-venue-list summary {
+  cursor: pointer;
+  color: var(--note-accent);
+}
+.tcs-venue-list details button {
+  display: block;
+}
+.tcs-venue-list {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.tcs-venue-list button {
+  text-align: left;
+  width: fit-content;
+  font-size: 13px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+}
+.tcs-venue-list button[aria-pressed="true"] {
+  border-color: var(--note-accent);
+}
+.tcs-venue-list i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+}
