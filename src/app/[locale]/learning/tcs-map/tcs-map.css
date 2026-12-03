@@ -707,3 +707,13 @@ body:has(.tcs-sheet[open]) {
   outline: 2px solid var(--note-accent);
   outline-offset: 3px;
 }
+
+.tcs-map-stage[data-view="research"]
+  line[data-proof="false"]:not([data-related="true"]) {
+  opacity: 0.19;
+}
+.tcs-map-stage[data-view="research"]
+  line[data-proof="true"][data-related="true"] {
+  stroke-width: 2.4;
+  opacity: 1;
+}
