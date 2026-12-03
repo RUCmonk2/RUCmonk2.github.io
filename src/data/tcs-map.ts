@@ -323,8 +323,8 @@ export const tcsNodes: readonly TcsNode[] = [
       en: "What can a machine remember or decide?",
     },
     description: {
-      zh: "有限自动机可以用两个状态记奇偶，栈可以记住括号嵌套。即使允许程序使用可扩展的存储，也没有通用算法能判断任意程序在任意输入上是否会停机。先确定什么能算，再谈算得有多快。",
-      en: "A finite automaton can track parity with two states, and a stack can track nested parentheses. Even with expandable memory, no general algorithm decides whether an arbitrary program halts on its input. Computability comes before the cost of computing.",
+      zh: "有限自动机可以用两个状态记奇偶，栈可以记住括号嵌套。即使允许程序使用可扩展的存储，也没有通用算法能判断任意程序在任意输入上是否会停机。",
+      en: "A finite automaton can track parity with two states, and a stack can track nested parentheses. Even with expandable memory, no general algorithm decides whether an arbitrary program halts on its input.",
     },
     kind: "core",
   },
