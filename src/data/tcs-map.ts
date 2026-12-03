@@ -482,7 +482,6 @@ export const tcsEdges: ReadonlyArray<readonly [string, string]> = [
   ["max-flow", "algorithms"],
   ["max-flow", "graph-streams"],
   ["vertex-cover", "algorithms"],
-  ["vertex-cover", "p-vs-np"],
   ["index", "information"],
   ["index", "models"],
   ["index", "graph-streams"],
