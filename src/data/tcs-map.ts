@@ -332,8 +332,8 @@ export const tcsNodes: readonly TcsNode[] = [
       en: "How can we turn structure into a provably correct method?",
     },
     description: {
-      zh: "BFS 按距离一层层扫描，能找到无权图上的最短路。遇到精确最优解难求的问题，还可以换成有质量保证的近似算法。设计给出可达到的上界，复杂性接着问还有多少改进空间。",
-      en: "Breadth-first search explores distance layers and finds shortest paths in an unweighted graph. For some hard optimization problems, an approximation with a proven quality guarantee is possible. An algorithm gives an upper bound; complexity asks how much room remains to improve it.",
+      zh: "BFS 按距离一层层扫描，能找到无权图上的最短路。遇到精确最优解难求的问题，还可以换成有质量保证的近似算法。",
+      en: "Breadth-first search explores distance layers and finds shortest paths in an unweighted graph. For some hard optimization problems, an approximation with a proven quality guarantee is possible.",
     },
     kind: "core",
   },
