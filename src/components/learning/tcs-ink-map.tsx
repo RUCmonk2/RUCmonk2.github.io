@@ -211,6 +211,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
             </button>
           ))}
         </div>
+        <a className="tcs-paper-jump" href="#papers">
+          {en ? "Paper index ↓" : "论文索引 ↓"}
+        </a>
         <p>
           {en
             ? "Select a mark to read its explanation."

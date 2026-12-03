@@ -1,0 +1,126 @@
+"use client";
+
+import { useState } from "react";
+
+import papers from "@/data/tcs-papers.json";
+
+const methods = [...new Set(papers.map((paper) => paper.method))].sort();
+const glossary: Record<string, string> = {
+  矩形分解: "Rectangles",
+  通信下界: "Communication lower bounds",
+  随机抽样: "Sampling",
+  归约: "Reductions",
+  松弛与舍入: "Relaxation & rounding",
+  对偶证书: "Dual certificates",
+  势函数: "Potentials",
+  稀疏化: "Sparsification",
+  谱方法: "Spectral methods",
+  降随机化: "Derandomization",
+  组合构造: "Constructions",
+  秩与维数: "Rank & dimension",
+  参数化: "Parameters",
+  代数化: "Algebraization",
+  限制与下界: "Restrictions",
+  分隔与递归: "Separators",
+  局部检验: "Local checks",
+};
+function methodName(method: string, en: boolean) {
+  return (en && glossary[method]) || method;
+}
+export function TcsPapers({ en }: { en: boolean }) {
+  const [method, setMethod] = useState("");
+  const [query, setQuery] = useState("");
+  const selected = papers.filter(
+    (paper) =>
+      (!method || paper.method === method) &&
+      [
+        paper.title,
+        paper.authors,
+        paper.venue,
+        paper.year.toString(),
+        paper.idea,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  return (
+    <section
+      className="tcs-papers"
+      id="papers"
+      aria-labelledby="tcs-papers-title"
+    >
+      <header>
+        <h2 id="tcs-papers-title">
+          {en ? "Research moves in papers" : "论文里的研究手法"}
+        </h2>
+        <p>
+          {en
+            ? "Selected papers and the step that changes each problem. Reading notes in Chinese."
+            : "换一种表示、找一张证书、删去大部分边。沿着论文中真正改变问题的那一步读。"}
+        </p>
+      </header>
+      <div className="tcs-paper-filters">
+        <label>
+          {en ? "Find a paper" : "找论文"}
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={en ? "Title, author, or year" : "题名、作者、年份"}
+          />
+        </label>
+        <label>
+          {en ? "Method" : "研究手法"}
+          <select
+            value={method}
+            onChange={(e) => {
+              setMethod(e.target.value);
+            }}
+          >
+            <option value="">{en ? "All methods" : "全部手法"}</option>
+            {methods.map((m) => (
+              <option value={m} key={m}>
+                {methodName(m, en)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p role="status" className="tcs-paper-count">
+        {en
+          ? `${selected.length} of ${papers.length} selected papers`
+          : `选读 ${papers.length} 篇 · 当前 ${selected.length} 篇`}
+      </p>
+      <ul className="tcs-paper-list">
+        {selected.map((paper) => (
+          <li key={paper.doi}>
+            <div className="tcs-paper-meta">
+              <time>{paper.year}</time>
+              <span>{methodName(paper.method, en)}</span>
+            </div>
+            <div>
+              <h3>
+                <a href={`https://doi.org/${paper.doi}`}>{paper.title}</a>
+              </h3>
+              <small>
+                {paper.authors} · {paper.venue}
+              </small>
+              <p lang="zh">{paper.idea}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {selected.length === 0 && (
+        <button
+          onClick={() => {
+            setMethod("");
+            setQuery("");
+          }}
+        >
+          {en ? "Clear filters" : "清除筛选"}
+        </button>
+      )}
+    </section>
+  );
+}

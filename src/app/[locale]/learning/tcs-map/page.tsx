@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { TcsPapers } from "@/components/learning/tcs-papers";
 import { TcsInkMap } from "@/components/learning/tcs-ink-map";
 import { getLearningItem } from "@/data/learning/catalog";
 import { constructMetadata } from "@/lib/metadata";
@@ -49,6 +50,7 @@ export default async function TcsMapPage({ params }: Props) {
           </p>
         </header>
         <TcsInkMap locale={language} />
+        <TcsPapers en={en} />
       </div>
     </main>
   );

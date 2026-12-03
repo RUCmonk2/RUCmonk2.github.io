@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Communication is Bounded by Root of Rank",
+    "doi": "10.1145/2724704",
+    "venue": "Journal of the ACM",
+    "year": 2016,
+    "authors": "Lovett",
+    "method": "矩形分解",
+    "idea": "低秩限制了符号矩阵能呈现的几何形状。先寻找大块单色矩形，再把它转化为协议。"
+  },
+  {
+    "title": "A randomized linear-time algorithm to find minimum spanning trees",
+    "doi": "10.1145/201019.201022",
+    "venue": "Journal of the ACM",
+    "year": 1995,
+    "authors": "Karger, Klein, Tarjan",
+    "method": "随机抽样",
+    "idea": "先在样本中求森林，再把比样本路径上每条边都重的边筛掉。难点落在筛完之后还剩多少条边。"
+  },
+  {
+    "title": "The Probabilistic Communication Complexity of Set Intersection",
+    "doi": "10.1137/0405044",
+    "venue": "SIAM Journal on Discrete Mathematics",
+    "year": 1992,
+    "authors": "Kalyanasundaram, Schintger",
+    "method": "通信下界",
+    "idea": "判断两个集合相交看似只需一个输出位。通信下界衡量的是双方为了确定这个位必须交换的信息。"
+  },
+  {
+    "title": "Monotone Circuits for Connectivity Require Super-Logarithmic Depth",
+    "doi": "10.1137/0403021",
+    "venue": "SIAM Journal on Discrete Mathematics",
+    "year": 1990,
+    "authors": "Karchmer, Wigderson",
+    "method": "归约",
+    "idea": "让两个人寻找正例与反例的一个分歧坐标。电路深度问题就变成了对话要走多少步的问题。"
+  },
+  {
+    "title": "A threshold of ln n for approximating set cover",
+    "doi": "10.1145/285055.285059",
+    "venue": "Journal of the ACM",
+    "year": 1998,
+    "authors": "Feige",
+    "method": "归约",
+    "idea": "通过带有间隙的归约，把近似因子的改进与区分两类实例的能力直接相连。"
+  },
+  {
+    "title": "Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming",
+    "doi": "10.1145/227683.227684",
+    "venue": "Journal of the ACM",
+    "year": 1995,
+    "authors": "Goemans, Williamson",
+    "method": "松弛与舍入",
+    "idea": "用向量代表顶点，以随机超平面切开向量。边被切开的概率由夹角决定，因而能逐边比较松弛值与割的期望。"
+  },
+  {
+    "title": "A primal-dual approximation algorithm for generalized steiner network problems",
+    "doi": "10.1007/bf01299747",
+    "venue": "Combinatorica",
+    "year": 1995,
+    "authors": "Williamson, Goemans, Mihail, Vazirani",
+    "method": "对偶证书",
+    "idea": "增长对偶变量直到某条边变紧，把选边的开销和一份可核对的下界一起维护。"
+  },
+  {
+    "title": "The ellipsoid method and its consequences in combinatorial optimization",
+    "doi": "10.1007/bf02579273",
+    "venue": "Combinatorica",
+    "year": 1981,
+    "authors": "Grötschel, Lovász, Schrijver",
+    "method": "对偶证书",
+    "idea": "如果能指出候选点违反的一个不等式，就能切掉一整块搜索区域。分离问题由此进入优化算法的核心。"
+  },
+  {
+    "title": "A new approach to the maximum-flow problem",
+    "doi": "10.1145/48014.61051",
+    "venue": "Journal of the ACM",
+    "year": 1988,
+    "authors": "Goldberg, Tarjan",
+    "method": "势函数",
+    "idea": "放宽流守恒，允许中间顶点暂存盈余。用高度限制推动方向，最后从预流恢复可行流。"
+  },
+  {
+    "title": "A new approach to the minimum cut problem",
+    "doi": "10.1145/234533.234534",
+    "venue": "Journal of the ACM",
+    "year": 1996,
+    "authors": "Karger, Stein",
+    "method": "随机抽样",
+    "idea": "随机收缩边可能破坏目标割；按收缩次数累乘割幸存的条件概率，就得到一次试验的成功界。"
+  }
+]

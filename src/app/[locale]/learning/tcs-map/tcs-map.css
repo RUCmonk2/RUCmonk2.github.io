@@ -527,3 +527,97 @@ body:has(.tcs-sheet[open]) {
   width: auto;
   height: 19px;
 }
+
+.tcs-papers {
+  margin-block: clamp(44px, 7vw, 96px) 30px;
+  scroll-margin-top: 80px;
+}
+.tcs-papers header h2 {
+  font: 500 clamp(28px, 3.5vw, 48px)/1.2 var(--study-serif);
+}
+.tcs-papers header p {
+  margin-top: 10px;
+  color: var(--note-muted);
+  max-width: 46em;
+}
+.tcs-paper-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  margin-top: 24px;
+}
+.tcs-paper-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--note-accent);
+}
+.tcs-paper-filters input,
+.tcs-paper-filters select {
+  max-width: 100%;
+  padding: 6px 10px;
+  background: var(--note-paper);
+  border: 1px solid var(--note-line);
+  color: var(--note-ink);
+  border-radius: 2px;
+  font-size: 15px;
+}
+.tcs-paper-count {
+  margin-top: 16px;
+  color: var(--note-muted);
+  font-size: 13px;
+}
+.tcs-paper-list {
+  padding: 0;
+  margin: 8px 0;
+  list-style: none;
+}
+.tcs-paper-list li {
+  border-top: 1px solid var(--note-line);
+  padding: 16px 0;
+  display: grid;
+  grid-template-columns: minmax(6rem, 14%) minmax(0, 1fr);
+  gap: 16px;
+}
+.tcs-paper-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  color: var(--note-accent);
+  font-size: 13px;
+}
+.tcs-paper-list h3 {
+  font:
+    500 clamp(19px, 1.9vw, 26px)/1.26 Georgia,
+    "Songti SC",
+    serif;
+}
+.tcs-paper-list h3 a:hover {
+  text-decoration: underline;
+}
+.tcs-paper-list small {
+  display: block;
+  margin: 4px 0;
+  color: var(--note-muted);
+}
+.tcs-paper-list li p {
+  max-width: 52em;
+  line-height: 1.7;
+}
+@media (max-width: 640px) {
+  .tcs-paper-list li {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .tcs-paper-meta {
+    flex-direction: row;
+    gap: 10px;
+  }
+}
+
+.tcs-paper-jump {
+  color: var(--note-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
