@@ -606,3 +606,12 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+.tcs-sky .tcs-map-connections line[data-argument="true"][data-related="true"] {
+  stroke: #edc793;
+  opacity: 0.92;
+}
+.tcs-sky .tcs-map-connections line[data-minor="true"][data-related="true"] {
+  stroke: #8ec0c5;
+  opacity: 0.8;
+}

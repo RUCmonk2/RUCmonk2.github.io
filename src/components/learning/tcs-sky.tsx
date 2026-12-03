@@ -666,6 +666,10 @@ export function TcsSky({
                     Math.min(camera.zoom, 1.3),
                 }}
                 data-minor={satelliteById.has(a) || satelliteById.has(b)}
+                data-argument={
+                  (a === "log-rank" && b === "rectangles") ||
+                  (a === "index" && b === "graph-streams")
+                }
                 data-related={selected === a || selected === b}
               />
             );
