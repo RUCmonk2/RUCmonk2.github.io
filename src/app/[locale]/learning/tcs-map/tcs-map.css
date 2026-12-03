@@ -774,3 +774,11 @@ body:has(.tcs-sheet[open]) {
 .tcs-paper-list [data-group-start="true"] .tcs-paper-meta span {
   font-weight: 650;
 }
+
+.tcs-topic .tcs-question {
+  border-inline-start: 2px solid var(--note-accent);
+  padding-inline-start: 0.8em;
+  margin-block: 16px;
+  max-width: 30em;
+  line-height: 1.6;
+}
