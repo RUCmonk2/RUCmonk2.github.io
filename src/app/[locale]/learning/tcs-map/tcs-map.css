@@ -625,3 +625,17 @@ body:has(.tcs-sheet[open]) {
 .tcs-self-check .tcs-proof {
   margin-top: 8px;
 }
+
+.tcs-route-label {
+  left: 38.5%;
+  top: 29.5%;
+  max-width: 25%;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+@media (max-width: 720px) {
+  .tcs-route-label {
+    left: 36%;
+    top: 29%;
+  }
+}
