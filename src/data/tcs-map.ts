@@ -81,7 +81,6 @@ export const tcsNodes: readonly TcsNode[] = [
   },
   {
     id: "mst",
-    formula: String.raw`\mathbb{E}[T(G)] = O(m+n)`,
     kind: "case",
     title: {
       zh: "MST 的期望线性时间算法",
@@ -95,10 +94,6 @@ export const tcsNodes: readonly TcsNode[] = [
     description: {
       zh: "在有 n 个顶点、m 条边的连通无向带权图上，Karger、Klein 和 Tarjan 给出了期望 O(m+n) 时间的随机算法。权重只需能比较。对每个固定输入，输出总是一棵最小生成树，期望取在算法自己的随机抽样上。",
       en: "For a connected undirected weighted graph with n vertices and m edges, Karger, Klein and Tarjan find an MST in expected O(m+n) time in a comparison-based model. For each fixed input the tree is always correct. The expectation is over the algorithm’s sampling.",
-    },
-    example: {
-      zh: "先用 Borůvka 步骤收缩顶点，再抽取一半左右的边，递归求样本的最小生成森林。若原图的一条边重于森林中连接它两端的路径上的每一条边，它就是该环最重的边，可以删去。例如路径边权为 2、5，端点间权重为 8 的边即可过滤。线性时间的批量过滤，加上对剩余边数的期望界，使递归总工作量保持线性。",
-      en: "Borůvka steps shrink the graph. Recursively find a minimum spanning forest in a half-sample of the edges. If an original edge is heavier than every edge on its forest path, the cycle rule discards it. A shortcut of weight 8 across path weights 2 and 5 is one example. Batch filtering and a bound on the expected survivors control the total work.",
     },
     sources: [
       {
