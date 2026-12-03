@@ -187,5 +187,365 @@
     "authors": "Schwartz",
     "method": "代数化",
     "idea": "随机选取代入点检验多项式恒等式。固定非零多项式后，错误概率由次数与采样集合的大小控制。"
+  },
+  {
+    "title": "Matching is as easy as matrix inversion",
+    "doi": "10.1007/bf02579206",
+    "venue": "Combinatorica",
+    "year": 1987,
+    "authors": "Mulmuley, Vazirani, Vazirani",
+    "method": "代数化",
+    "idea": "将匹配的构造步骤转成矩阵运算，并追踪随机代入可能抹去信息的概率。"
+  },
+  {
+    "title": "Optimal bounds for decision problems on the CRCW PRAM",
+    "doi": "10.1145/65950.65958",
+    "venue": "Journal of the ACM",
+    "year": 1989,
+    "authors": "Beame, Hastad",
+    "method": "限制与下界",
+    "idea": "限制输入后，计算对象的结构会变简单。下界证明要让目标函数在限制后仍然足够难。"
+  },
+  {
+    "title": "A Separator Theorem for Planar Graphs",
+    "doi": "10.1137/0136016",
+    "venue": "SIAM Journal on Applied Mathematics",
+    "year": 1979,
+    "authors": "Lipton, Tarjan",
+    "method": "分隔与递归",
+    "idea": "移去少量顶点，把一个大图分成规模均衡的几块。分治的收益取决于分隔集大小和均衡条件同时成立。"
+  },
+  {
+    "title": "Graph minors. II. Algorithmic aspects of tree-width",
+    "doi": "10.1016/0196-6774(86)90023-4",
+    "venue": "Journal of Algorithms",
+    "year": 1986,
+    "authors": "Robertson, Seymour",
+    "method": "参数化",
+    "idea": "把图的整体依赖压进树状分解，子问题只通过袋中的边界顶点交换信息。"
+  },
+  {
+    "title": "Paths, Trees, and Flowers",
+    "doi": "10.4153/cjm-1965-045-4",
+    "venue": "Canadian Journal of Mathematics",
+    "year": 1965,
+    "authors": "Edmonds",
+    "method": "组合构造",
+    "idea": "奇环会挡住交替路搜索。把一整个花收缩成点，先在缩小的图里增广，再展开恢复原匹配。"
+  },
+  {
+    "title": "Approximation algorithms for classification problems with pairwise relationships",
+    "doi": "10.1145/585265.585268",
+    "venue": "Journal of the ACM",
+    "year": 2002,
+    "authors": "Kleinberg, Tardos",
+    "method": "松弛与舍入",
+    "idea": "把分组的一致性改写成距离约束，以一个可计算的松弛代表大量离散选择。"
+  },
+  {
+    "title": "Polynomial time approximation schemes for Euclidean traveling salesman and other geometric problems",
+    "doi": "10.1145/290179.290180",
+    "venue": "Journal of the ACM",
+    "year": 1998,
+    "authors": "Arora",
+    "method": "分隔与递归",
+    "idea": "先证明近最优路径可以只在少数门户跨越分割边界，再用动态规划枚举这些边界状态。"
+  },
+  {
+    "title": "Probabilistic checking of proofs",
+    "doi": "10.1145/273865.273901",
+    "venue": "Journal of the ACM",
+    "year": 1998,
+    "authors": "Arora, Safra",
+    "method": "局部检验",
+    "idea": "让验证者只读证明中的少量位置。难处在于把全局错误变成随机局部检查容易发现的不一致。"
+  },
+  {
+    "title": "The PCP theorem by gap amplification",
+    "doi": "10.1145/1236457.1236459",
+    "venue": "Journal of the ACM",
+    "year": 2007,
+    "authors": "Dinur",
+    "method": "局部检验",
+    "idea": "反复放大约束系统中的不可满足比例，同时控制字母表与实例大小，使局部抽查有辨别力。"
+  },
+  {
+    "title": "Interactive proofs and the hardness of approximating cliques",
+    "doi": "10.1145/226643.226652",
+    "venue": "Journal of the ACM",
+    "year": 1996,
+    "authors": "Feige, Goldwasser, Lovász, Safra, Szegedy",
+    "method": "局部检验",
+    "idea": "把可接受的局部验证记录作为顶点，以记录之间的一致性连边，让证明的质量对应团的大小。"
+  },
+  {
+    "title": "IP = PSPACE",
+    "doi": "10.1145/146585.146609",
+    "venue": "Journal of the ACM",
+    "year": 1992,
+    "authors": "Shamir",
+    "method": "代数化",
+    "idea": "把布尔公式算术化后，验证者可以通过随机挑战核对多项式声明。交互让局部核对传递到整体命题。"
+  },
+  {
+    "title": "On rank vs. communication complexity",
+    "doi": "10.1007/bf01192527",
+    "venue": "Combinatorica",
+    "year": 1995,
+    "authors": "Nisan, Wigderson",
+    "method": "矩形分解",
+    "idea": "低秩上界要转化为通信协议，需要找到可递归利用的单色矩形。一个矩形的存在与所有剩余子问题都能继续切分，是两层不同的要求。"
+  },
+  {
+    "title": "Short proofs are narrow—resolution made simple",
+    "doi": "10.1145/375827.375835",
+    "venue": "Journal of the ACM",
+    "year": 2001,
+    "authors": "Ben-Sasson, Wigderson",
+    "method": "证明度量",
+    "idea": "研究归结证明时，把最难控制的总长度换成中间子句的最大宽度。证明宽度必须很大，就能经宽度—长度关系推出长度下界。"
+  },
+  {
+    "title": "The relative efficiency of propositional proof systems",
+    "doi": "10.2307/2273702",
+    "venue": "Journal of Symbolic Logic",
+    "year": 1979,
+    "authors": "Cook, Reckhow",
+    "method": "证明度量",
+    "idea": "固定怎样验证证明，再比较不同系统能否用多项式开销模拟彼此。同一条永真式在不同规则下可有完全不同的证明长度。"
+  },
+  {
+    "title": "The intractability of resolution",
+    "doi": "10.1016/0304-3975(85)90144-6",
+    "venue": "Theoretical Computer Science",
+    "year": 1985,
+    "authors": "Haken",
+    "method": "证明度量",
+    "idea": "鸽巢原理很容易用计数说明，特定编码下的归结反驳却要很长。命题的数学难度和证明系统能表达的推理要分开看。"
+  },
+  {
+    "title": "Automating Resolution is NP-Hard",
+    "doi": "10.1145/3409472",
+    "venue": "Journal of the ACM",
+    "year": 2020,
+    "authors": "Atserias, Müller",
+    "method": "证明度量",
+    "idea": "研究的是找到证明所需的时间，尺度中还包含最短证明长度。作者通过把 SAT 编成需要搜索反驳的任务来检验这种算法的可能性。"
+  },
+  {
+    "title": "Natural Proofs",
+    "doi": "10.1006/jcss.1997.1494",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 1997,
+    "authors": "Razborov, Rudich",
+    "method": "限制与下界",
+    "idea": "把许多电路下界证明共同用到的性质写成可构造性、大范围性与区分能力，再考察这些性质为何会受到伪随机性的牵制。"
+  },
+  {
+    "title": "Hardness vs randomness",
+    "doi": "10.1016/s0022-0000(05)80043-1",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 1994,
+    "authors": "Nisan, Wigderson",
+    "method": "降随机化",
+    "idea": "从难以用小电路计算的函数出发，把少量真正随机位扩展成受限观察者难以区分的长串；区分器若存在，就反过来帮助计算那个难函数。"
+  },
+  {
+    "title": "Pseudorandom generators for space-bounded computation",
+    "doi": "10.1007/bf01305237",
+    "venue": "Combinatorica",
+    "year": 1992,
+    "authors": "Nisan",
+    "method": "降随机化",
+    "idea": "把观察者的内存也作为参数。目标是骗过给定空间界的计算，而不是生成对任何检验都随机的序列。"
+  },
+  {
+    "title": "The Pattern Matrix Method",
+    "doi": "10.1137/080733644",
+    "venue": "SIAM Journal on Computing",
+    "year": 2011,
+    "authors": "Sherstov",
+    "method": "通信下界",
+    "idea": "把一个布尔函数嵌入较大的模式矩阵，使多项式近似的困难传递给通信问题。读证明时应追踪哪个矩阵量控制了协议。"
+  },
+  {
+    "title": "An Optimal Lower Bound on the Communication Complexity of Gap-Hamming-Distance",
+    "doi": "10.1137/120861072",
+    "venue": "SIAM Journal on Computing",
+    "year": 2012,
+    "authors": "Chakrabarti, Regev",
+    "method": "通信下界",
+    "idea": "即使只区分汉明距离落在间隙哪一侧，随机协议也可能需要线性通信。证明把输入分布中的几何信息变成协议划分不能回避的障碍。"
+  },
+  {
+    "title": "An information statistics approach to data stream and communication complexity",
+    "doi": "10.1016/j.jcss.2003.11.006",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 2004,
+    "authors": "Bar-Yossef, Jayram, Kumar, Sivakumar",
+    "method": "通信下界",
+    "idea": "将通信量的下界拆成若干坐标的信息代价，再把通信输入编码进数据流。前一方留下的状态就是传给后一方的消息。"
+  },
+  {
+    "title": "Quantum communication complexity of symmetric predicates",
+    "doi": "10.1070/im2003v067n01abeh000422",
+    "venue": "Izvestiya: Mathematics",
+    "year": 2003,
+    "authors": "Razborov",
+    "method": "通信下界",
+    "idea": "对只依赖交集大小的判定问题，利用对称性压缩分析，把量子协议对输入的区分能力与低次多项式近似联系起来。"
+  },
+  {
+    "title": "The Space Complexity of Approximating the Frequency Moments",
+    "doi": "10.1006/jcss.1997.1545",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 1999,
+    "authors": "Alon, Matias, Szegedy",
+    "method": "随机抽样",
+    "idea": "不存整张频数表，只保存随机测量。分析哪种矩的信息能从小空间估出，又有哪些矩会触发通信下界。"
+  },
+  {
+    "title": "An improved data stream summary: the count-min sketch and its applications",
+    "doi": "10.1016/j.jalgor.2003.12.001",
+    "venue": "Journal of Algorithms",
+    "year": 2005,
+    "authors": "Cormode, Muthukrishnan",
+    "method": "稀疏化",
+    "idea": "将一次更新写入几排哈希计数器。非负频数模型中，碰撞只会把估计抬高，因此取多排计数的最小值能控制误差。"
+  },
+  {
+    "title": "Fibonacci heaps and their uses in improved network optimization algorithms",
+    "doi": "10.1145/28869.28874",
+    "venue": "Journal of the ACM",
+    "year": 1987,
+    "authors": "Fredman, Tarjan",
+    "method": "势函数",
+    "idea": "把一部分整理工作推迟到以后，用根与标记的数量记录延期的代价。这能改变降低键值等操作的均摊成本。"
+  },
+  {
+    "title": "Self-adjusting binary search trees",
+    "doi": "10.1145/3828.3835",
+    "venue": "Journal of the ACM",
+    "year": 1985,
+    "authors": "Sleator, Tarjan",
+    "method": "势函数",
+    "idea": "访问后重复旋转，无需显式保存平衡条件。用子树大小的对数构造势函数，就能给一串看似激烈的重排核算总成本。"
+  },
+  {
+    "title": "Efficiency of a Good But Not Linear Set Union Algorithm",
+    "doi": "10.1145/321879.321884",
+    "venue": "Journal of the ACM",
+    "year": 1975,
+    "authors": "Tarjan",
+    "method": "势函数",
+    "idea": "路径压缩改变以后查询经过的树。应分析整串操作反复穿过不同层级的次数，单独看一次最坏路径会丢掉节省的工作。"
+  },
+  {
+    "title": "Making data structures persistent",
+    "doi": "10.1016/0022-0000(89)90034-2",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 1989,
+    "authors": "Driscoll, Sarnak, Sleator, Tarjan",
+    "method": "组合构造",
+    "idea": "一次局部修改只影响少数指针，保留旧版本可以复用其余结构。读构造时要追踪复制如何传播，以及每次更新分摊多少复制成本。"
+  },
+  {
+    "title": "A constructive proof of the general lovász local lemma",
+    "doi": "10.1145/1667053.1667060",
+    "venue": "Journal of the ACM",
+    "year": 2010,
+    "authors": "Moser, Tardos",
+    "method": "随机抽样",
+    "idea": "发现某个坏事件就重新抽取涉及的变量。用见证树记录导致这次重采样的依赖链，从而把存在性证明改成可执行算法。"
+  },
+  {
+    "title": "The complexity of computing the permanent",
+    "doi": "10.1016/0304-3975(79)90044-6",
+    "venue": "Theoretical Computer Science",
+    "year": 1979,
+    "authors": "Valiant",
+    "method": "计数归约",
+    "idea": "行列式与积和式很相像，符号抵消却改变了计算性质。归约把组合见证的数量编码进一个积和式的值。"
+  },
+  {
+    "title": "A polynomial-time approximation algorithm for the permanent of a matrix with nonnegative entries",
+    "doi": "10.1145/1008731.1008738",
+    "venue": "Journal of the ACM",
+    "year": 2004,
+    "authors": "Jerrum, Sinclair, Vigoda",
+    "method": "随机抽样",
+    "idea": "在非负矩阵上把近似计数连到抽样，再设计能在适当加权状态空间里混合的马尔可夫链。非负性是这种概率解释的基础。"
+  },
+  {
+    "title": "A Machine-Independent Theory of the Complexity of Recursive Functions",
+    "doi": "10.1145/321386.321395",
+    "venue": "Journal of the ACM",
+    "year": 1967,
+    "authors": "Blum",
+    "method": "限制与下界",
+    "idea": "先用公理刻画什么可以作为复杂性度量，再推导超越某一台具体机器的结论。抽象的价值体现在清楚列出结论所需的假设。"
+  },
+  {
+    "title": "On the computational complexity of algorithms",
+    "doi": "10.1090/s0002-9947-1965-0170805-7",
+    "venue": "Transactions of the American Mathematical Society",
+    "year": 1965,
+    "authors": "Hartmanis, Stearns",
+    "method": "限制与下界",
+    "idea": "把允许的计算资源当作参数，用模拟和对角化区分资源等级。上界的模拟开销决定了可以证明多大的层级间隔。"
+  },
+  {
+    "title": "Some simplified NP-complete graph problems",
+    "doi": "10.1016/0304-3975(76)90059-1",
+    "venue": "Theoretical Computer Science",
+    "year": 1976,
+    "authors": "Garey, Johnson, Stockmeyer",
+    "method": "归约",
+    "idea": "在输入图受到结构限制时重新做困难性归约。构件不仅要编码逻辑选择，还必须满足度数等限制。"
+  },
+  {
+    "title": "Minimum Bisection Is Fixed-Parameter Tractable",
+    "doi": "10.1137/140988553",
+    "venue": "SIAM Journal on Computing",
+    "year": 2019,
+    "authors": "Cygan, Lokshtanov, Pilipczuk, Pilipczuk, Saurabh",
+    "method": "参数化",
+    "idea": "把目标割大小作为参数，让昂贵的枚举集中在小边界上；同时需要维持两侧顶点数的全局平衡。"
+  },
+  {
+    "title": "Maximal Flow Through a Network",
+    "doi": "10.4153/cjm-1956-045-5",
+    "venue": "Canadian Journal of Mathematics",
+    "year": 1956,
+    "authors": "Ford, Fulkerson",
+    "method": "对偶证书",
+    "idea": "沿残量网络寻找增广路。增广停止时，从源点仍可达的顶点定义一个割，割容量正好核对当前流值。"
+  },
+  {
+    "title": "A note on two problems in connexion with graphs",
+    "doi": "10.1007/bf01386390",
+    "venue": "Numerische Mathematik",
+    "year": 1959,
+    "authors": "Dijkstra",
+    "method": "组合构造",
+    "idea": "从局部的最小候选边或距离出发，关键是在相应问题条件下证明这次选择可以永久固定。"
+  },
+  {
+    "title": "Time bounds for selection",
+    "doi": "10.1016/s0022-0000(73)80033-9",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 1973,
+    "authors": "Blum, Floyd, Pratt, Rivest, Tarjan",
+    "method": "分隔与递归",
+    "idea": "用小组中位数的中位数选枢轴。无需把枢轴选得精确，只要能保证每轮丢掉常数比例，坏情况也能做到线性时间。"
+  },
+  {
+    "title": "College Admissions and the Stability of Marriage",
+    "doi": "10.1080/00029890.1962.11989827",
+    "venue": "The American Mathematical Monthly",
+    "year": 1962,
+    "authors": "Gale, Shapley",
+    "method": "组合构造",
+    "idea": "让未匹配的一方继续向下一位提议，接收方暂留最喜欢的提议。拒绝是不可逆的信息，可用于证明最终没有阻挡对。"
   }
 ]

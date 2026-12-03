@@ -179,6 +179,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   }, [cancel]);
 
   const paperMethods: Record<string, string> = {
+    "proof-simplification": "证明度量",
     "log-rank": "矩形分解",
     rectangles: "矩形分解",
     index: "通信下界",
