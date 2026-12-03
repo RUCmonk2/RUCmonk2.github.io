@@ -577,3 +577,10 @@
 .tcs-sky-footer span {
   text-wrap: balance;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .tcs-sky * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
