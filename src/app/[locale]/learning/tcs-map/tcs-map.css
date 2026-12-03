@@ -976,3 +976,12 @@ body:has(.tcs-sheet[open]) {
     padding-inline: clamp(18px, 2vw, 30px);
   }
 }
+
+.tcs-rectangle .tcs-proof > a {
+  display: inline-block;
+  margin-block: 10px 2px;
+  padding: 2px 0;
+  border-bottom: 1px solid currentColor;
+  text-decoration: none;
+  font-size: 14px;
+}
