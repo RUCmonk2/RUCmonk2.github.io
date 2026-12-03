@@ -350,3 +350,9 @@
   .tcs-node-label {
   color: #bdd0cb;
 }
+
+.tcs-workspace .tcs-topic-lede {
+  font-size: 1.08em;
+  max-width: 36em;
+  color: var(--note-ink);
+}

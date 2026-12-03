@@ -6,7 +6,7 @@ import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
-import { type SkyView,TcsSky } from "@/components/learning/tcs-sky";
+import { type SkyView, TcsSky } from "@/components/learning/tcs-sky";
 import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import type { LearningLocale } from "@/data/learning/types";
@@ -171,7 +171,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
         {selected.title[locale]}
       </h3>
       <p className="tcs-question">{selected.question[locale]}</p>
-      <p>{selected.description[locale]}</p>
+      <p className="tcs-topic-lede">{selected.description[locale]}</p>
       {(selected.id === "log-rank" || selected.id === "rectangles") && (
         <TcsRectangle en={en} />
       )}
