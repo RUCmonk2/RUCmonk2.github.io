@@ -965,3 +965,14 @@ body:has(.tcs-sheet[open]) {
     max-width: 28em;
   }
 }
+
+.tcs-topic > p:not(.tcs-question) {
+  max-width: 34em;
+  margin-block: 0.8em;
+  line-height: 1.85;
+}
+@media (min-width: 1100px) {
+  .tcs-topic {
+    padding-inline: clamp(18px, 2vw, 30px);
+  }
+}
