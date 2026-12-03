@@ -496,3 +496,18 @@ body:has(.tcs-sheet[open]) {
   border: 1px solid var(--note-line);
   font-size: 14px;
 }
+
+.tcs-rectangle th button {
+  padding: 3px 5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tcs-rectangle th button[aria-pressed="true"],
+.tcs-matrix-controls button[aria-pressed="true"] {
+  background: var(--note-tint);
+  color: var(--note-ink);
+}
+.tcs-rectangle .tcs-proof a {
+  text-decoration: underline;
+  color: var(--note-accent);
+}

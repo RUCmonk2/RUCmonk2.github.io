@@ -31,7 +31,10 @@ export default async function TcsMapPage({ params }: Props) {
   const language = en ? "en" : "zh";
 
   return (
-    <main className="notes-page mathmap-page tcs-page">
+    <main
+      data-edition={process.env.GITHUB_SHA?.slice(0, 12)}
+      className="notes-page mathmap-page tcs-page"
+    >
       <div className="mathmap-shell tcs-shell">
         <Link className="notes-back" href={en ? "/en/learning" : "/learning"}>
           <ArrowLeft size={14} aria-hidden="true" />
