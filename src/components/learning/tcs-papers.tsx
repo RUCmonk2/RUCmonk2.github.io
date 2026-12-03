@@ -6,6 +6,8 @@ import papers from "@/data/tcs-papers.json";
 
 const methods = [...new Set(papers.map((paper) => paper.method))].sort();
 const glossary: Record<string, string> = {
+  证明度量: "Proof measures",
+  计数归约: "Counting reductions",
   矩形分解: "Rectangles",
   通信下界: "Communication lower bounds",
   随机抽样: "Sampling",
@@ -25,6 +27,7 @@ const glossary: Record<string, string> = {
   局部检验: "Local checks",
 };
 const topicByMethod: Record<string, string> = {
+  证明度量: "proof-simplification",
   矩形分解: "log-rank",
   通信下界: "index",
   随机抽样: "mst",
@@ -70,6 +73,12 @@ export function TcsPapers({ en }: { en: boolean }) {
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
+  );
+  selected.sort(
+    (a, b) =>
+      methods.indexOf(a.method) - methods.indexOf(b.method) ||
+      a.year - b.year ||
+      a.title.localeCompare(b.title, "en"),
   );
   return (
     <section
@@ -120,8 +129,11 @@ export function TcsPapers({ en }: { en: boolean }) {
           : `选读 ${papers.length} 篇 · 当前 ${selected.length} 篇`}
       </p>
       <ul className="tcs-paper-list">
-        {selected.map((paper) => (
-          <li key={paper.doi}>
+        {selected.map((paper, index) => (
+          <li
+            key={paper.doi}
+            data-group-start={selected[index - 1]?.method !== paper.method}
+          >
             <div className="tcs-paper-meta">
               <time>{paper.year}</time>
               <span>{methodName(paper.method, en)}</span>

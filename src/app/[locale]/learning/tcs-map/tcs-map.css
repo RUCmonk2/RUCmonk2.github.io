@@ -766,3 +766,11 @@ body:has(.tcs-sheet[open]) {
 .tcs-topic {
   scroll-padding-block: 12px;
 }
+
+.tcs-paper-list li[data-group-start="true"] {
+  border-top: 2px solid var(--note-accent);
+  padding-top: 20px;
+}
+.tcs-paper-list [data-group-start="true"] .tcs-paper-meta span {
+  font-weight: 650;
+}
