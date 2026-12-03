@@ -334,3 +334,19 @@
     radial-gradient(ellipse at 56% 40%, #27546285, transparent 56%),
     linear-gradient(125deg, #0a141c 16%, #1b2d37 56%, #09131b 93%);
 }
+
+.tcs-sky[data-compact="true"]
+  .tcs-map-node[aria-pressed="true"]
+  .tcs-node-mark {
+  filter: drop-shadow(0 0 14px #efc17e99);
+}
+.tcs-sky[data-compact="true"]
+  .tcs-map-node[aria-pressed="true"]
+  .tcs-star-ring {
+  stroke-width: 0.95;
+}
+.tcs-sky[data-compact="true"]
+  .tcs-map-node[data-neighbor="true"]
+  .tcs-node-label {
+  color: #bdd0cb;
+}
