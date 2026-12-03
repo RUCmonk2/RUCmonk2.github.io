@@ -618,6 +618,30 @@ export function TcsSky({
       />
       <SkyDust yaw={camera.yaw} pitch={camera.pitch} />
       <nav
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (compact || event.target !== event.currentTarget) return;
+          const moves: Record<string, [number, number]> = {
+            ArrowLeft: [-0.12, 0],
+            ArrowRight: [0.12, 0],
+            ArrowUp: [0, 0.12],
+            ArrowDown: [0, -0.12],
+          };
+          if (event.key === "+" || event.key === "=" || event.key === "-") {
+            event.preventDefault();
+            changeZoom(event.key === "-" ? 1 / 1.1 : 1.1);
+            return;
+          }
+          if (moves[event.key]) {
+            event.preventDefault();
+            const [yaw, pitch] = moves[event.key];
+            setOverview((value) => ({
+              ...value,
+              yaw: clamp(value.yaw + yaw, -0.58, 0.58),
+              pitch: clamp(value.pitch + pitch, -0.33, 0.33),
+            }));
+          }
+        }}
         ref={stage}
         className="tcs-map-stage"
         data-view={view}

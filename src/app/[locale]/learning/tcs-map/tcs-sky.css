@@ -600,3 +600,9 @@
 .tcs-topic .tcs-related button {
   text-align: left;
 }
+
+.tcs-sky .tcs-map-stage:focus-visible {
+  outline: 1px solid #e6c393;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

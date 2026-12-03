@@ -7,6 +7,7 @@ import { TcsFlowLesson } from "@/components/learning/tcs-flow-lesson";
 import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsMstLesson } from "@/components/learning/tcs-mst-lesson";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
+import { TcsReadingNotes } from "@/components/learning/tcs-reading-notes";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
 import { type SkyView, TcsSky } from "@/components/learning/tcs-sky";
@@ -245,6 +246,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       {selected.id === "computability" && <TcsAutomataLesson en={en} />}
       {selected.id === "max-flow" && <TcsFlowLesson en={en} />}
       {selected.id === "sorting-networks" && <TcsSortLesson en={en} />}
+      <TcsReadingNotes id={selected.id} en={en} />
       <TcsSelfCheck id={selected.id} en={en} />
       {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
       {selected.id === "models" && <TcsKW en={en} />}
