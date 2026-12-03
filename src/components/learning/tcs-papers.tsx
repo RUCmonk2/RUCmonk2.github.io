@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import papers from "@/data/tcs-papers.json";
 
+import { MethodHeatmap } from "./tcs-charts";
+
 const methods = [...new Set(papers.map((paper) => paper.method))].sort();
 const glossary: Record<string, string> = {
   证明度量: "Proof measures",
@@ -45,6 +47,7 @@ function methodName(method: string, en: boolean) {
 export function TcsPapers({ en }: { en: boolean }) {
   const [method, setMethod] = useState("");
   const [query, setQuery] = useState("");
+  const [decade, setDecade] = useState<number | null>(null);
   useEffect(() => {
     function follow() {
       if (location.hash === "#papers") {
@@ -52,6 +55,7 @@ export function TcsPapers({ en }: { en: boolean }) {
         if (methods.includes(m)) {
           setMethod(m);
           setQuery("");
+          setDecade(null);
           document.getElementById("papers")?.scrollIntoView();
         }
       }
@@ -62,6 +66,7 @@ export function TcsPapers({ en }: { en: boolean }) {
   }, []);
   const selected = papers.filter(
     (paper) =>
+      (!decade || Math.floor(paper.year / 10) * 10 === decade) &&
       (!method || paper.method === method) &&
       [
         paper.title,
@@ -96,6 +101,16 @@ export function TcsPapers({ en }: { en: boolean }) {
             : "换一种表示、找一张证书、删去大部分边。沿着论文中真正改变问题的那一步读。"}
         </p>
       </header>
+      <MethodHeatmap
+        en={en}
+        method={method}
+        decade={decade}
+        select={(m, d) => {
+          setQuery("");
+          setMethod(m);
+          setDecade(d);
+        }}
+      />
       <div className="tcs-paper-filters">
         <label>
           {en ? "Find a paper" : "找论文"}
@@ -112,6 +127,7 @@ export function TcsPapers({ en }: { en: boolean }) {
             value={method}
             onChange={(e) => {
               setMethod(e.target.value);
+              setDecade(null);
             }}
           >
             <option value="">{en ? "All methods" : "全部手法"}</option>
@@ -122,6 +138,17 @@ export function TcsPapers({ en }: { en: boolean }) {
             ))}
           </select>
         </label>
+        {(method || query || decade) && (
+          <button
+            onClick={() => {
+              setMethod("");
+              setQuery("");
+              setDecade(null);
+            }}
+          >
+            {en ? "Show all papers" : "显示全部论文"}
+          </button>
+        )}
       </div>
       <p role="status" className="tcs-paper-count">
         {en
@@ -167,6 +194,7 @@ export function TcsPapers({ en }: { en: boolean }) {
           onClick={() => {
             setMethod("");
             setQuery("");
+            setDecade(null);
           }}
         >
           {en ? "Clear filters" : "清除筛选"}
