@@ -952,3 +952,16 @@ body:has(.tcs-sheet[open]) {
     align-items: start;
   }
 }
+
+@media (min-width: 900px) {
+  .tcs-hero {
+    align-items: center;
+    gap: clamp(26px, 4vw, 62px);
+    margin: 18px 0 20px;
+  }
+  .tcs-hero p {
+    border-left: 1px solid var(--note-line);
+    padding-left: 20px;
+    max-width: 28em;
+  }
+}
