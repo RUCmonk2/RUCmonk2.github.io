@@ -326,3 +326,11 @@
   .tcs-node-label {
   font-size: 15px;
 }
+
+.tcs-sky-wash {
+  background:
+    radial-gradient(ellipse at 24% 31%, #b2936230, transparent 36%),
+    radial-gradient(ellipse at 70% 63%, #75835226, transparent 36%),
+    radial-gradient(ellipse at 56% 40%, #27546285, transparent 56%),
+    linear-gradient(125deg, #0a141c 16%, #1b2d37 56%, #09131b 93%);
+}
