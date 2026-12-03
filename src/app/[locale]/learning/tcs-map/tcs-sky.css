@@ -523,3 +523,12 @@
 .tcs-sky .tcs-cluster-zoom:hover {
   background: #32545b;
 }
+
+.tcs-sky[data-level="near"]
+  .tcs-map-node[data-satellite="true"]:not([data-neighbor="true"])
+  .tcs-node-label {
+  color: #bcd3d1;
+}
+.tcs-sky[data-level="near"] .tcs-map-connections line[data-minor="true"] {
+  stroke-dasharray: 3 4;
+}
