@@ -9,10 +9,80 @@ export type TcsNode = {
   formula?: string;
   example?: Localized;
   sources?: ReadonlyArray<{ label: string; href: string }>;
-  kind: "core" | "branch" | "case";
+  kind: "core" | "branch" | "case" | "research";
 };
 
 export const tcsNodes: readonly TcsNode[] = [
+  {
+    id: "log-rank",
+    kind: "research",
+    title: { zh: "Log-rank 猜想", en: "The log-rank conjecture" },
+    question: {
+      zh: "矩阵只需要少数线性独立的行来描述，两个人就能用很少的对话算出任意一格吗？",
+      en: "If few rows span a matrix, can two parties find any entry with very little communication?",
+    },
+    description: {
+      zh: "Alice 知道行 x，Bob 知道列 y。他们各自看不到对方的输入，要通过传递比特确定符号矩阵 M 在 (x,y) 处的值。记实数秩为 r。任何确定性协议的最坏通信量都至少是 log₂ r。猜想问，能否只用 log₂(2r) 的某个固定次幂给通信量作上界。",
+      en: "Alice knows the row and Bob knows the column of a sign matrix. They communicate bits to determine the entry. If the real rank is r, deterministic communication takes at least log₂ r bits in the worst case. The conjecture asks whether a fixed power of log₂(2r) also gives an upper bound, up to a constant.",
+    },
+    formula: String.raw`\log_2 r \le D(M) \stackrel{?}{\le} O((\log_2(2r))^c)`,
+    example: {
+      zh: "试证下界。把一个深 d 的协议画成二叉树。根上允许所有行列；Alice 说一位，只会筛去一部分行，Bob 说一位，只会筛去一部分列。因此每个叶子覆盖一个单色矩形。将矩形内填入输出符号，外面填零，得到秩至多为 1 的矩阵。所有叶子的矩阵加起来恰好是 M，故 r ≤ 2ᵈ。若把这个证明倒过来，低秩分解允许正负项抵消，怎样才能从中提取协议所需的矩形？",
+      en: "Prove the lower bound. In a depth-d protocol tree an Alice bit restricts only the rows, and a Bob bit only the columns. Each leaf covers a monochromatic rectangle. Put its sign on the rectangle and zero elsewhere. The resulting matrix has rank at most one. Summing over at most 2ᵈ leaves recovers M. For the converse, low-rank summands may cancel. How could they yield protocol rectangles?",
+    },
+    sources: [
+      {
+        label: "Lovett · Communication is bounded by root of rank",
+        href: "https://arxiv.org/abs/1306.1877",
+      },
+    ],
+  },
+  {
+    id: "proof-simplification",
+    kind: "research",
+    title: { zh: "证明简化", en: "Proof simplification" },
+    question: {
+      zh: "同一个命题，有哪几步推理可以合在一起？",
+      en: "Which steps of a proof can be combined while preserving the statement?",
+    },
+    description: {
+      zh: "比较两份证明时，先固定命题、假设和可用引理。删掉一行 tactic 可能只是把工作交给了自动化。更有意思的简化，会指出先前分别讨论的情形为什么共享一个理由。",
+      en: "Compare proofs under the same statement, assumptions and available lemmas. Removing a tactic line can delegate work to automation. A structural simplification explains why several separate cases admit one argument.",
+    },
+    example: {
+      zh: "试证 n 个奇数之和与 n 同奇偶。逐项归纳需要一个递推步骤。把每项写成 2kᵢ+1，求和就得到 2Σkᵢ+n。找出两种证明各自依赖的性质，再试着把奇数换成模 m 同余于 a 的数。",
+      en: "Show that a sum of n odd integers has the parity of n. Induction uses a recursive step. Writing each integer as 2kᵢ+1 gives 2Σkᵢ+n at once. What does each proof use? Try integers all congruent to a modulo m.",
+    },
+    sources: [
+      {
+        label: "Gu et al. · ProofOptimizer",
+        href: "https://arxiv.org/abs/2510.15700",
+      },
+    ],
+  },
+  {
+    id: "rectangles",
+    kind: "research",
+    title: { zh: "单色矩形", en: "Monochromatic rectangles" },
+    question: {
+      zh: "一次对话的记录，能把哪些输入留在同一片区域？",
+      en: "Which inputs remain possible after a transcript?",
+    },
+    description: {
+      zh: "矩形是行集合 A 与列集合 B 的笛卡尔积，行列无需相邻。若 (x,y) 和 (x′,y′) 都能产生同一份对话记录，交换列得到的 (x,y′) 和 (x′,y) 也能产生它。正确协议走到叶子时，整个矩形必须有同一个输出。",
+      en: "A rectangle is a row set A times a column set B. Neither set needs to be contiguous. If two input pairs give the same transcript, swapping their columns preserves the transcript. At a leaf, correctness forces every entry in the rectangle to agree.",
+    },
+    example: {
+      zh: "在二阶单位矩阵上试一试。如果同一个叶子接住了两个对角线上的 1，交换列会让它也接住两个 0。由此解释为什么两个 1 必须分开。",
+      en: "Try a two-by-two identity matrix. A rectangle containing both diagonal ones must also contain both off-diagonal zeros. Explain why one leaf cannot receive both ones.",
+    },
+    sources: [
+      {
+        label: "Lovett · Communication is bounded by root of rank",
+        href: "https://arxiv.org/abs/1306.1877",
+      },
+    ],
+  },
   {
     id: "mst",
     formula: String.raw`\mathbb{E}[T(G)] = O(m+n)`,
@@ -392,6 +462,11 @@ export const tcsNodes: readonly TcsNode[] = [
 ];
 
 export const tcsEdges: ReadonlyArray<readonly [string, string]> = [
+  ["log-rank", "rectangles"],
+  ["log-rank", "models"],
+  ["rectangles", "index"],
+  ["proof-simplification", "logic"],
+  ["proof-simplification", "sorting-networks"],
   ["mst", "algorithms"],
   ["mst", "randomness"],
   ["mst", "graph-streams"],

@@ -41,8 +41,8 @@ export default async function TcsMapPage({ params }: Props) {
           <h1>{item.title[language]}</h1>
           <p>
             {en
-              ? "What can we compute? How do we compute it, what does it cost, and how do we know the result is right? Explore the questions through algorithms, lower bounds and hypotheses."
-              : "什么能算？怎样算、要花多少资源、怎么确认算对了？从最小生成树、矩阵乘法到 P 与 NP，沿着具体问题看分支之间的联系。"}
+              ? "How much communication can low rank save? When do two proofs collapse into one idea? Follow the questions back to their papers."
+              : "低秩能省下多少通信？一段长证明，能否压成一个理由？沿着问题读到引理与原论文。"}
           </p>
         </header>
         <TcsInkMap locale={language} />

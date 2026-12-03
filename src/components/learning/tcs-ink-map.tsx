@@ -7,16 +7,35 @@ import { DWELL_MS } from "@/components/math-map/dwell";
 import { inkMark } from "@/components/math-map/ink-mark";
 import { useDwellFocus } from "@/components/math-map/use-dwell-focus";
 import type { LearningLocale } from "@/data/learning/types";
-import { tcsEdges, type TcsNode,tcsNodes } from "@/data/tcs-map";
+import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 
 const byId = new Map(tcsNodes.map((node) => [node.id, node]));
 const ink = new Map(tcsNodes.map((node) => [node.id, inkMark(node.id)]));
-const radius = { core: 10.5, branch: 8, case: 10 };
+const radius = { core: 10.5, branch: 8, case: 10, research: 13 };
 const smallScreen = "(max-width: 720px)";
 const first = tcsNodes[0];
+type View = "research" | "classic" | "fields";
+const researchLayout: ReadonlyArray<readonly [string, number, number]> = [
+  ["log-rank", 26, 34],
+  ["rectangles", 55, 17],
+  ["index", 81, 34],
+  ["models", 42, 59],
+  ["proof-simplification", 68, 71],
+  ["logic", 83, 87],
+  ["sorting-networks", 28, 85],
+];
+const researchMap = connect(
+  researchLayout.map(([id, x, y]) => ({ node: byId.get(id)!, x, y })),
+);
+function viewFor(node: TcsNode): View {
+  if (node.kind === "research") return "research";
+  return node.kind === "case" ? "classic" : "fields";
+}
 
 function makeMap(cases: boolean) {
-  const nodes = tcsNodes.filter((node) => (node.kind === "case") === cases);
+  const nodes = tcsNodes.filter(
+    (node) => viewFor(node) === (cases ? "classic" : "fields"),
+  );
   const rows = Math.ceil(nodes.length / 3);
   const points = nodes.map((node, i) => {
     const row = Math.floor(i / 3);
@@ -26,6 +45,9 @@ function makeMap(cases: boolean) {
       y: ((row + 0.32 + [0.02, 0, 0.04][i % 3]) / rows) * 100,
     };
   });
+  return connect(points);
+}
+function connect(points: Array<{ node: TcsNode; x: number; y: number }>) {
   const positions = new Map(points.map((p) => [p.node.id, p]));
   const lines = tcsEdges.flatMap(([a, b]) => {
     const from = positions.get(a),
@@ -41,8 +63,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   const [selected, setSelected] = useState(first);
   const sheet = useRef<HTMLDialogElement>(null);
   const en = locale === "en";
-  const classic = selected.kind === "case";
-  const map = classic ? classicMap : fieldMap;
+  const [view, setView] = useState<View>("research");
+  const maps = { research: researchMap, classic: classicMap, fields: fieldMap };
+  const map = maps[view];
   const related = tcsNodes.filter((other) =>
     tcsEdges.some(
       ([a, b]) =>
@@ -55,9 +78,16 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     node: TcsNode,
     historyMode: "push" | "replace",
     showSheet: boolean,
+    nextView: View = map.points.some((p) => p.node.id === node.id)
+      ? view
+      : viewFor(node),
   ) {
+    setView(nextView);
     setSelected(node);
-    const hash = "#" + node.id;
+    const hash =
+      "#" +
+      (nextView === "research" && node.kind !== "research" ? "research/" : "") +
+      node.id;
     if (location.hash !== hash) {
       if (historyMode === "push") history.pushState(history.state, "", hash);
       else history.replaceState(history.state, "", hash);
@@ -75,7 +105,14 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   useEffect(() => {
     function restore() {
       cancel();
-      const node = byId.get(location.hash.slice(1));
+      const id = location.hash.slice(1);
+      const research = id.startsWith("research/");
+      const node = byId.get(research ? id.slice(9) : id);
+      setView(
+        research && researchMap.points.some((p) => p.node === node)
+          ? "research"
+          : viewFor(node ?? first),
+      );
       setSelected(node ?? first);
       if (node && matchMedia(smallScreen).matches) {
         if (!sheet.current?.open) sheet.current?.showModal();
@@ -107,7 +144,15 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       <p className="tcs-question">{selected.question[locale]}</p>
       <p>{selected.description[locale]}</p>
       {selected.formula && <MathFormula value={selected.formula} />}
-      {selected.example && <p>{selected.example[locale]}</p>}
+      {selected.example &&
+        (view === "research" ? (
+          <details className="tcs-proof">
+            <summary>{en ? "Work through the proof" : "展开推演"}</summary>
+            <p>{selected.example[locale]}</p>
+          </details>
+        ) : (
+          <p>{selected.example[locale]}</p>
+        ))}
       {selected.sources && (
         <ul className="tcs-sources">
           {selected.sources.map((source) => (
@@ -142,24 +187,25 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     >
       <div className="tcs-map-heading">
         <div className="tcs-switch" aria-label={en ? "Map view" : "地图视图"}>
-          <button
-            aria-pressed={classic}
-            onClick={() => {
-              cancel();
-              if (!classic) choose(first, "push", false);
-            }}
-          >
-            {en ? "Problems & results" : "经典问题与结果"}
-          </button>
-          <button
-            aria-pressed={!classic}
-            onClick={() => {
-              cancel();
-              if (classic) choose(fieldMap.points[0].node, "push", false);
-            }}
-          >
-            {en ? "Fields" : "学科分支"}
-          </button>
+          {(["research", "classic", "fields"] as const).map((key) => (
+            <button
+              key={key}
+              aria-pressed={view === key}
+              onClick={() => {
+                cancel();
+                if (view !== key)
+                  choose(maps[key].points[0].node, "push", false, key);
+              }}
+            >
+              {
+                {
+                  research: en ? "Research" : "研究主线",
+                  classic: en ? "Problems & results" : "经典问题与结果",
+                  fields: en ? "Fields" : "学科分支",
+                }[key]
+              }
+            </button>
+          ))}
         </div>
         <p>
           {en
@@ -170,6 +216,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       <div className="tcs-workspace">
         <nav
           className="tcs-map-stage"
+          data-view={view}
           aria-label={en ? "Topics" : "主题"}
           onWheel={cancel}
           style={{ "--tcs-dwell": DWELL_MS + "ms" } as CSSProperties}
@@ -199,6 +246,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
               key={node.id}
               className="tcs-map-node"
               data-topic={node.id}
+              data-neighbor={related.includes(node)}
               aria-pressed={selected.id === node.id}
               aria-label={node.title[locale]}
               data-kind={node.kind}

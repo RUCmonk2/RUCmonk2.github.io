@@ -169,14 +169,17 @@ export const learningCatalog: readonly LearningItem[] = [
     category: "atlas",
     href: "/learning/tcs-map",
     localized: true,
-    title: { zh: "TCS 学科地图", en: "Theoretical Computer Science Map" },
+    title: { zh: "TCS 研究图谱", en: "TCS Research Atlas" },
     description: {
-      zh: "从 MST 线性算法、矩阵乘法指数、P 与 NP、ETH 等问题进入理论计算机科学。",
-      en: "Explore theoretical computer science through MST, matrix multiplication, P versus NP, ETH and their connections.",
+      zh: "从 Log-rank 猜想与证明简化出发，沿着墨点读证明、看问题之间的联系，回到原论文。",
+      en: "Explore log-rank and proof simplification through worked arguments, linked questions and original papers.",
     },
     topic: { zh: "理论计算机科学", en: "Theoretical computer science" },
-    scope: { zh: "9 个分支 · 12 个问题与结果", en: "9 fields · 12 problems and results" },
-    updated: "2026-11-26",
+    scope: {
+      zh: "研究主线 · 经典问题 · 学科分支",
+      en: "Research, problems and fields",
+    },
+    updated: "2026-12-03",
   },
   {
     id: "ai-map",
