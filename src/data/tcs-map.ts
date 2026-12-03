@@ -487,7 +487,6 @@ export const tcsEdges: ReadonlyArray<readonly [string, string]> = [
   ["complexity", "models"],
   ["information", "cryptography"],
   ["information", "models"],
-  ["models", "connections"],
   ["graph-streams", "models"],
   ["graph-streams", "information"],
   ["graph-streams", "randomness"],
