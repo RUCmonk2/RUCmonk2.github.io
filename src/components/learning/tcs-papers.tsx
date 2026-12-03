@@ -170,9 +170,13 @@ export function TcsPapers({ en }: { en: boolean }) {
         )}
       </div>
       <p role="status" className="tcs-paper-count">
-        {en
-          ? `${selected.length} of ${papers.length} selected papers`
-          : `选读 ${papers.length} 篇 · 当前 ${selected.length} 篇`}
+        {selected.length === papers.length
+          ? en
+            ? `${papers.length} selected papers`
+            : `选读 ${papers.length} 篇`
+          : en
+            ? `${selected.length} of ${papers.length} papers`
+            : `筛出 ${selected.length} / ${papers.length} 篇`}
       </p>
       <ul className="tcs-paper-list">
         {selected.map((paper, index) => (
