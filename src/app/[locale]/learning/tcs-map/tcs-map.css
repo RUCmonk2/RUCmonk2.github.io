@@ -997,3 +997,16 @@ body:has(.tcs-sheet[open]) {
 .tcs-paper-count {
   scroll-margin-top: 86px;
 }
+
+.tcs-heat {
+  border-spacing: 4px;
+}
+.tcs-heat td:has(> span) {
+  background: var(--note-tint);
+}
+.tcs-heat td > span {
+  font-size: 11px;
+}
+.tcs-heat button:hover {
+  outline: 1px solid var(--note-accent);
+}
