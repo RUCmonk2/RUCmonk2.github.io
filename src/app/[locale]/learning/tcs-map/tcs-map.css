@@ -696,3 +696,14 @@ body:has(.tcs-sheet[open]) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.tcs-matrix-controls button[aria-pressed="true"] {
+  background: var(--note-accent);
+  color: var(--note-paper);
+  border-color: var(--note-accent);
+}
+.tcs-matrix-controls button:focus-visible,
+.tcs-rectangle th button:focus-visible {
+  outline: 2px solid var(--note-accent);
+  outline-offset: 3px;
+}
