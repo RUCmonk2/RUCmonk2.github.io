@@ -739,3 +739,15 @@ body:has(.tcs-sheet[open]) {
   .tcs-node-label {
   font-size: clamp(13px, 1.15vw, 16px);
 }
+
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node:not([aria-pressed="true"]):not([data-neighbor="true"])
+  .tcs-node-mark
+  g {
+  opacity: 0.65;
+}
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node:not([aria-pressed="true"]):not([data-neighbor="true"])
+  .tcs-ink-body {
+  opacity: 0.62;
+}
