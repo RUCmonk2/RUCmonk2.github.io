@@ -10,6 +10,7 @@ import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
 import { type SkyView, TcsSky } from "@/components/learning/tcs-sky";
+import { TcsSortLesson } from "@/components/learning/tcs-sort-lesson";
 import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import type { LearningLocale } from "@/data/learning/types";
@@ -217,6 +218,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       {selected.id === "mst" && <TcsMstLesson en={en} />}
       {selected.id === "computability" && <TcsAutomataLesson en={en} />}
       {selected.id === "max-flow" && <TcsFlowLesson en={en} />}
+      {selected.id === "sorting-networks" && <TcsSortLesson en={en} />}
       <TcsSelfCheck id={selected.id} en={en} />
       {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
       {selected.id === "models" && <TcsKW en={en} />}
