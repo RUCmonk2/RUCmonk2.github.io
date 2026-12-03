@@ -175,9 +175,6 @@
     serif;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  text-shadow:
-    0 0 5px var(--note-paper),
-    0 0 5px var(--note-paper);
 }
 
 .tcs-map-node[data-kind="case"] .tcs-node-label {
