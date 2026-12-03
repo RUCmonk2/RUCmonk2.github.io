@@ -19,10 +19,14 @@ export default function Navbar({
   const homeHref = isEnglish ? "/en" : "/";
   const blogHref = isEnglish ? "/en/blog" : "/blog";
   const learningHref = isEnglish ? "/en/learning" : "/learning";
+  const tcsHref = learningHref + "/tcs-map";
+  const isTcsPage = /\/learning\/tcs-map(?:\/|$)/.test(pathname);
   const labHref = learningHref + "/math-lab";
   const isLabPage = /\/learning\/math-lab(?:\/|$)/.test(pathname);
   const isLearningPage =
-    !isLabPage && /\/(learning|tutorials|teaching)(\/|$)/.test(pathname);
+    !isTcsPage &&
+    !isLabPage &&
+    /\/(learning|tutorials|teaching)(\/|$)/.test(pathname);
   const linksHref = isEnglish ? "/en/links" : "/links";
   const t = useTranslations();
 
@@ -88,6 +92,9 @@ export default function Navbar({
           className="pure-nav-links"
           aria-label={isEnglish ? "Primary navigation" : "主导航"}
         >
+          <Link href={tcsHref} aria-current={isTcsPage ? "page" : undefined}>
+            {isEnglish ? "TCS" : "TCS 自学"}
+          </Link>
           <Link href={`${homeHref}#about`} className="">
             {t("navigation.about")}
           </Link>
@@ -118,6 +125,13 @@ export default function Navbar({
         </nav>
 
         <div className="pure-nav-tools">
+          <Link
+            className="pure-mobile-blog"
+            href={tcsHref}
+            aria-current={isTcsPage ? "page" : undefined}
+          >
+            TCS
+          </Link>
           <Link
             href={learningHref}
             className="pure-mobile-blog"
