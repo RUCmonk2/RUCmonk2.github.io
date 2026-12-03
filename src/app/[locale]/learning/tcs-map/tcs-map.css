@@ -782,3 +782,11 @@ body:has(.tcs-sheet[open]) {
   max-width: 30em;
   line-height: 1.6;
 }
+
+.tcs-topic > .galois-formula {
+  padding: 10px 4px;
+  margin-block: 16px;
+  background: var(--note-tint);
+  text-align: center;
+  border-block: 1px solid var(--note-line);
+}
