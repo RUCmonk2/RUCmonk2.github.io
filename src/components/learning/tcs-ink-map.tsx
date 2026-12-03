@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
+import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import { DWELL_MS } from "@/components/math-map/dwell";
 import { inkMark } from "@/components/math-map/ink-mark";
@@ -143,6 +144,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       <h3>{selected.title[locale]}</h3>
       <p className="tcs-question">{selected.question[locale]}</p>
       <p>{selected.description[locale]}</p>
+      {(selected.id === "log-rank" || selected.id === "rectangles") && (
+        <TcsRectangle en={en} />
+      )}
       {selected.formula && <MathFormula value={selected.formula} />}
       {selected.example &&
         (view === "research" ? (

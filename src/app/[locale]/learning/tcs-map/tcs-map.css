@@ -448,3 +448,51 @@ body:has(.tcs-sheet[open]) {
     top: 24%;
   }
 }
+.tcs-rectangle {
+  margin: 20px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--note-line);
+}
+.tcs-rectangle figcaption {
+  color: var(--note-accent);
+  font: 600 17px/1.4 var(--study-serif);
+}
+.tcs-rectangle table {
+  margin: 12px auto;
+  border-collapse: separate;
+  border-spacing: 3px;
+  text-align: center;
+  font:
+    15px/1.35 ui-monospace,
+    monospace;
+}
+.tcs-rectangle th {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--note-muted);
+}
+.tcs-rectangle tbody td {
+  width: 28px;
+  height: 25px;
+  color: var(--note-muted);
+}
+.tcs-rectangle td[data-live="true"] {
+  color: var(--note-paper);
+  background: var(--note-accent);
+}
+.tcs-topic .tcs-rectangle p {
+  font-size: 14px;
+  min-height: 3em;
+}
+.tcs-matrix-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.tcs-matrix-controls button {
+  color: var(--note-accent);
+  padding: 4px 8px;
+  border: 1px solid var(--note-line);
+  font-size: 14px;
+}
