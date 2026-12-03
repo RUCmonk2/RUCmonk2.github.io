@@ -77,12 +77,6 @@ export function TcsRectangle({ en }: { en: boolean }) {
       >
         <thead>
           <tr>
-            <td />
-            <th scope="col" colSpan={4}>
-              Bob · y
-            </th>
-          </tr>
-          <tr>
             <th scope="col">x ∖ y</th>
             {labels.map((y, j) => (
               <th key={y} scope="col">
