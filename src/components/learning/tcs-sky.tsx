@@ -26,6 +26,7 @@ type Camera = { yaw: number; pitch: number; zoom: number };
 export type SkyView = "research" | "classic" | "fields";
 
 const home: Camera = { yaw: 0, pitch: 0, zoom: 1 };
+const range = [0.72, 2.1] as const;
 const layouts: Record<SkyView, Record<string, Point>> = {
   research: {
     "log-rank": [25, 26, -0.46],
@@ -174,6 +175,7 @@ export function TcsSky({
   const stage = useRef<HTMLElement>(null);
   const [overviewPan, setOverviewPan] = useState(zero);
   const [readingPan, setReadingPan] = useState(zero);
+  const [readingZoom, setReadingZoom] = useState(1);
   const [framedOffset, setFramedOffset] = useState(zero);
   const lastFramed = useRef<string | null>(null);
   const [cluster, setCluster] = useState<string | null>(null);
@@ -248,13 +250,18 @@ export function TcsSky({
   const touchContacts = useRef(new Map<number, Offset>());
   const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const zoomGesture = useRef(false);
-  const trackpadZoom = useCallback((factor: number) => {
-    zoomGesture.current = true;
-    setOverview((value) => ({
-      ...value,
-      zoom: clamp(value.zoom * factor, 0.72, 1.38),
-    }));
-  }, []);
+  const trackpadZoom = useCallback(
+    (factor: number) => {
+      zoomGesture.current = true;
+      if (selected) setReadingZoom((value) => clamp(value * factor, ...range));
+      else
+        setOverview((value) => ({
+          ...value,
+          zoom: clamp(value.zoom * factor, ...range),
+        }));
+    },
+    [selected],
+  );
   const surface = useSkyTrackpad(trackpadZoom);
   function fingerDistance() {
     const [first, second] = touchContacts.current.values();
@@ -265,7 +272,9 @@ export function TcsSky({
   const revealed = overview.zoom >= 1.095;
   const roots = layouts[view];
   const layout = { ...roots };
-  const activeParent = satelliteById.get(selected ?? "")?.parent;
+  const activeParent =
+    satelliteById.get(selected ?? "")?.parent ??
+    (selected && readingZoom >= 1.095 ? selected : null);
   for (const { parent, node, orbit } of tcsSatellites) {
     const root = roots[parent];
     if (
@@ -285,7 +294,7 @@ export function TcsSky({
     ? {
         yaw: clamp(overview.yaw + (anchor[0] - 50) / 180, -0.63, 0.63),
         pitch: clamp(overview.pitch + 0.095, -0.38, 0.38),
-        zoom: 0.79 * clamp(overview.zoom, 0.84, 1.24),
+        zoom: 0.79 * readingZoom,
       }
     : overview;
   const { yaw, pitch, zoom } = target;
@@ -297,6 +306,7 @@ export function TcsSky({
       setFramedNode(selected);
       setFramedOffset(offsets[selected] ?? zero);
       setReadingPan(zero);
+      setReadingZoom(1);
     } else if (!selected) lastFramed.current = null;
     const goal = { yaw, pitch, zoom };
     const targetFocus = selected ? 1 : 0;
@@ -414,7 +424,10 @@ export function TcsSky({
       });
       const distance = fingerDistance();
       if (distance > 0) {
-        pinch.current = { distance, zoom: overview.zoom };
+        pinch.current = {
+          distance,
+          zoom: selected ? readingZoom : overview.zoom,
+        };
         drag.current = null;
         applyPull(null);
         setDragging(false);
@@ -459,14 +472,12 @@ export function TcsSky({
       const distance = fingerDistance();
       if (distance > 0) {
         zoomGesture.current = true;
-        setOverview((value) => ({
-          ...value,
-          zoom: clamp(
-            (gestureZoom.zoom * distance) / gestureZoom.distance,
-            0.72,
-            1.38,
-          ),
-        }));
+        const next = clamp(
+          (gestureZoom.zoom * distance) / gestureZoom.distance,
+          ...range,
+        );
+        if (selected) setReadingZoom(next);
+        else setOverview((value) => ({ ...value, zoom: next }));
       }
       return;
     }
@@ -579,7 +590,7 @@ export function TcsSky({
   function changeZoom(factor: number) {
     setOverview((value) => ({
       ...value,
-      zoom: clamp(value.zoom * factor, 0.78, 1.27),
+      zoom: clamp(value.zoom * factor, ...range),
     }));
   }
 
@@ -587,7 +598,7 @@ export function TcsSky({
     <div
       ref={surface}
       className="tcs-sky"
-      data-zoom={overview.zoom.toFixed(3)}
+      data-zoom={(compact ? readingZoom : overview.zoom).toFixed(3)}
       data-compact={compact}
       data-level={revealed ? "near" : "far"}
       data-dragging={dragging}

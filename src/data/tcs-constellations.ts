@@ -135,6 +135,62 @@ export const tcsSatellites = [
     },
     [10, -11, 0.3],
   ),
+  child(
+    "log-rank",
+    "rank-lower-bound",
+    { zh: "秩下界", en: "Rank lower bound" },
+    {
+      zh: "一棵深度 d 的协议树能容下多大的秩？",
+      en: "How much rank can a depth-d protocol represent?",
+    },
+    {
+      zh: "每个叶子矩形贡献一个秩至多为 1 的矩阵。它们相加恰好得到原表，而深度 d 最多 2ᵈ 个叶。把两个不等式接起来，得到 r≤2ᵈ。",
+      en: "Each leaf contributes a rank-at-most-one matrix, the sum recovers the input, and depth d gives at most 2ᵈ leaves. Combine the two inequalities.",
+    },
+    [-9, 13, 0.05],
+  ),
+  child(
+    "proof-simplification",
+    "proof-invariant",
+    { zh: "提取不变量", en: "Find an invariant" },
+    {
+      zh: "长证明里的哪些重复步骤可以共用一个理由？",
+      en: "Which repeated steps can share one argument?",
+    },
+    {
+      zh: "给出中间量，猜它在每一步保持的性质。证明初始时成立以及每种操作都保持它，最后再从不变量推出目标。比较两个状态只记奇偶的自动机例子。",
+      en: "Find a property true initially and preserved by every move. Use it to infer the goal, as with the parity invariant in a two-state automaton.",
+    },
+    [12, 12, 0.18],
+  ),
+  child(
+    "mst",
+    "mst-cycle-rule",
+    { zh: "环性质", en: "Cycle rule" },
+    {
+      zh: "看到一个环，什么时候可以安全删边？",
+      en: "When can an edge be deleted from a cycle?",
+    },
+    {
+      zh: "若某边严格重于环上任何其他边，删它后仍存在一棵最小生成树。试先从假设包含它的 MST 里拿走这条边，再沿环寻找跨割的替换边。",
+      en: "If an edge is strictly heaviest on a cycle, remove it from a proposed MST and look around the cycle for a lighter edge crossing the resulting cut.",
+    },
+    [11, 11, 0.23],
+  ),
+  child(
+    "max-flow",
+    "residual-network",
+    { zh: "残量网络", en: "Residual networks" },
+    {
+      zh: "为什么允许撤回已经送过的流？",
+      en: "Why can a later path undo flow already sent?",
+    },
+    {
+      zh: "原边剩余容量是还能增加的量，反向残量是还能撤回的量。沿一条残量路径增广后，各中间点的净流量仍为零。试画出单位边 u→v 已满之后的反向残量边。",
+      en: "Unused forward capacity allows increases; reverse residual capacity allows cancellation. Augmenting along a residual path preserves conservation at each internal vertex.",
+    },
+    [-9, 15, 0.13],
+  ),
 ] as const;
 
 export const satelliteById = new Map(
