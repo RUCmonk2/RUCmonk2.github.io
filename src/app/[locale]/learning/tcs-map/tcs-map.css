@@ -717,3 +717,13 @@ body:has(.tcs-sheet[open]) {
   stroke-width: 2.4;
   opacity: 1;
 }
+
+.tcs-paper-list li p {
+  font-size: 15px;
+  max-width: 44em;
+  padding-top: 5px;
+}
+.tcs-paper-list li > div:last-child {
+  border-inline-start: 1px solid var(--note-line);
+  padding-left: 14px;
+}
