@@ -727,3 +727,15 @@ body:has(.tcs-sheet[open]) {
   border-inline-start: 1px solid var(--note-line);
   padding-left: 14px;
 }
+
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node[data-main-question="true"]
+  .tcs-node-label {
+  font-family: "Songti SC", STSong, Georgia, serif;
+  font-weight: 650;
+}
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node[data-main-question="false"]:not([aria-pressed="true"])
+  .tcs-node-label {
+  font-size: clamp(13px, 1.15vw, 16px);
+}

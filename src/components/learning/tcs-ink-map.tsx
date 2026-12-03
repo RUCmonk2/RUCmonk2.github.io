@@ -312,6 +312,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
               key={node.id}
               className="tcs-map-node"
               data-topic={node.id}
+              data-main-question={
+                node.id === "log-rank" || node.id === "proof-simplification"
+              }
               data-neighbor={related.includes(node)}
               aria-pressed={selected.id === node.id}
               aria-label={node.title[locale]}
