@@ -418,3 +418,33 @@ body:has(.tcs-sheet[open]) {
     margin-top: 12px;
   }
 }
+
+.tcs-map-stage[data-view="research"] line:not([data-proof="true"]) {
+  stroke-dasharray: 3 4;
+}
+.tcs-map-stage[data-view="research"] line[data-proof="true"] {
+  stroke: var(--note-accent);
+  stroke-width: 2;
+}
+.tcs-route-label {
+  position: absolute;
+  left: 40.5%;
+  top: 25.5%;
+  transform: translate(-50%, -50%);
+  padding: 4px 8px;
+  background: var(--note-bg);
+  color: var(--note-accent);
+  font: 600 13px/1.35 var(--study-serif);
+  z-index: 1;
+}
+.tcs-route-label:hover,
+.tcs-route-label:focus-visible {
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .tcs-route-label {
+    font-size: 11px;
+    padding: 3px;
+    top: 24%;
+  }
+}

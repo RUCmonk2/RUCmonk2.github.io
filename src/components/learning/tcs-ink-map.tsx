@@ -235,12 +235,33 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
                 x2={to.x}
                 y2={to.y}
                 vectorEffect="non-scaling-stroke"
+                data-proof={
+                  from.node.id === "log-rank" && to.node.id === "rectangles"
+                }
                 data-related={
                   from.node.id === selected.id || to.node.id === selected.id
                 }
               />
             ))}
           </svg>
+          {view === "research" &&
+            (selected.id === "log-rank" || selected.id === "rectangles") && (
+              <button
+                className="tcs-route-label"
+                onClick={() => {
+                  cancel();
+                  choose(
+                    byId.get(
+                      selected.id === "log-rank" ? "rectangles" : "log-rank",
+                    )!,
+                    "push",
+                    true,
+                  );
+                }}
+              >
+                {en ? "Protocol leaf → rectangle" : "协议叶 → 单色矩形"}
+              </button>
+            )}
           {map.points.map(({ node, x, y }) => (
             <button
               key={node.id}
