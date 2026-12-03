@@ -544,3 +544,14 @@
   max-width: 15ch;
   text-wrap: balance;
 }
+
+.tcs-topic .tcs-lesson-figure figcaption {
+  color: var(--note-ink);
+  border-inline-start: 2px solid var(--note-accent);
+  padding-inline-start: 12px;
+  margin-top: 14px;
+}
+.tcs-lesson-figure svg {
+  display: block;
+  margin-inline: auto;
+}
