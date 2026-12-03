@@ -626,3 +626,14 @@
   box-shadow: inset 0 -2px
     color-mix(in srgb, var(--note-paper) 55%, transparent);
 }
+
+.tcs-sky .tcs-map-node:hover .tcs-ink-body {
+  opacity: 1;
+}
+.tcs-sky .tcs-map-node[aria-pressed="true"] .tcs-ink-body {
+  opacity: 1;
+}
+.tcs-sky .tcs-map-node:focus-visible .tcs-node-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
