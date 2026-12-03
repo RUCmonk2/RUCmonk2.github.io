@@ -674,3 +674,16 @@ body:has(.tcs-sheet[open]) {
     padding-bottom: 8px;
   }
 }
+
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node[aria-pressed="true"]
+  .tcs-node-label {
+  font-size: clamp(18px, 2.45vw, 33px);
+  font-weight: 650;
+  line-height: 1.12;
+}
+.tcs-map-stage[data-view="research"]
+  .tcs-map-node:not([aria-pressed="true"])[data-kind="research"]
+  .tcs-node-label {
+  font-size: clamp(16px, 1.65vw, 23px);
+}
