@@ -173,6 +173,39 @@ export function TcsSky({
   const [camera, setCamera] = useState(home);
   const [cluster, setCluster] = useState<string | null>(null);
   const [offsets, setOffsets] = useState<Record<string, Offset>>({});
+  const [sessionReady, setSessionReady] = useState(false);
+  useEffect(() => {
+    try {
+      const record = JSON.parse(
+        sessionStorage.getItem("tcs-sky-layout") ?? "{}",
+      );
+      const safe = Object.fromEntries(
+        Object.entries(record).filter(([k, v]) => {
+          const off = v as Offset | null;
+          return (
+            nodesById.has(k) &&
+            off &&
+            typeof off.x === "number" &&
+            typeof off.y === "number" &&
+            Math.abs(off.x) <= 140 &&
+            Math.abs(off.y) <= 140
+          );
+        }),
+      ) as Record<string, Offset>;
+      setOffsets(safe);
+    } catch {
+      /* Storage can be disabled. */
+    }
+    setSessionReady(true);
+  }, []);
+  useEffect(() => {
+    if (!sessionReady) return;
+    try {
+      sessionStorage.setItem("tcs-sky-layout", JSON.stringify(offsets));
+    } catch {
+      /* Storage can be disabled. */
+    }
+  }, [offsets, sessionReady]);
   const [pull, setPull] = useState<{
     node: string;
     shift: Offset;
@@ -687,7 +720,9 @@ export function TcsSky({
               <Plus size={16} />
             </button>
             <button
-              aria-label={en ? "Reset view" : "重置视角"}
+              aria-label={
+                en ? "Reset sky view and star positions" : "重置视角和星点位置"
+              }
               onClick={() => {
                 setOverview(home);
                 setCluster(null);

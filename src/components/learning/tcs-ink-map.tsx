@@ -48,6 +48,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   const title = useRef<HTMLHeadingElement>(null);
   const focusTitle = useRef(false);
   const focusLastNode = useRef<string | null>(null);
+  const explorationOrigin = useRef<{ view: SkyView; firstNode: string } | null>(
+    null,
+  );
   const related = selected
     ? Array.from(byId.values()).filter((other) =>
         allEdges.some(
@@ -74,6 +77,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   }
 
   function choose(node: TcsNode, keyboard = false) {
+    if (!selected) explorationOrigin.current = { view, firstNode: node.id };
     const inResearch =
       view === "research" &&
       (node.kind === "research" || researchNodes.has(node.id));
@@ -89,7 +93,12 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   }
 
   function showOverview(nextView = view) {
-    if (selected) focusLastNode.current = selected.id;
+    if (selected)
+      focusLastNode.current =
+        explorationOrigin.current?.view === nextView
+          ? explorationOrigin.current.firstNode
+          : selected.id;
+    explorationOrigin.current = null;
     revealTop();
     setView(nextView);
     setSelected(null);
@@ -145,7 +154,11 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       )
         return;
       e.preventDefault();
-      focusLastNode.current = selected.id;
+      const origin = explorationOrigin.current;
+      const destination = origin?.view ?? view;
+      focusLastNode.current = origin?.firstNode ?? selected.id;
+      explorationOrigin.current = null;
+      setView(destination);
       if ((workspace.current?.getBoundingClientRect().top ?? 0) < -100)
         workspace.current?.scrollIntoView({
           block: "start",
@@ -154,7 +167,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       setSelected(null);
       const url = new URL(location.href);
       url.searchParams.delete("topic");
-      url.hash = view === "research" ? "tcs-map" : view;
+      url.hash = destination === "research" ? "tcs-map" : destination;
       history.pushState(history.state, "", url);
     };
     window.addEventListener("keydown", escape);
@@ -271,7 +284,9 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
           selected={selected?.id ?? null}
           locale={locale}
           onSelect={choose}
-          onOverview={() => showOverview()}
+          onOverview={() =>
+            showOverview(explorationOrigin.current?.view ?? view)
+          }
         />
         {reader && (
           <aside
