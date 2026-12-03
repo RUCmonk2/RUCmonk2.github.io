@@ -906,3 +906,13 @@ body:has(.tcs-sheet[open]) {
 .tcs-rectangle > table {
   margin-block: 18px;
 }
+
+.tcs-map-node:hover .tcs-node-label,
+.tcs-map-node:focus-visible .tcs-node-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tcs-map-node:focus-visible {
+  outline: 1.5px dashed var(--note-accent);
+  outline-offset: 0;
+}
