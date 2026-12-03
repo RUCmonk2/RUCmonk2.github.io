@@ -191,6 +191,32 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     models: "归约",
     logic: "局部检验",
   };
+  const relationText: Record<string, { zh: string; en: string }> = {
+    "log-rank:rectangles": {
+      zh: "把协议的叶子写成单色矩形，再用秩的次可加性证明通信下界。",
+      en: "Write the protocol leaves as monochromatic rectangles and use rank subadditivity.",
+    },
+    "index:graph-streams": {
+      zh: "把扫描状态当成 Alice 的一条消息，通信下界由此变成空间下界。",
+      en: "Let the streaming state be Alice’s message, turning a communication lower bound into a space bound.",
+    },
+    "complexity:many-one": {
+      zh: "追踪实例如何变换，再看判定、难度和输入规模如何传递。",
+      en: "Track instance transformations, decision complexity, and the size of the output.",
+    },
+    "computability:halting-problem": {
+      zh: "把机器描述也作为输入，对任意程序可判定性的极限做对角论证。",
+      en: "Give machines their own descriptions as inputs to obtain a diagonal argument.",
+    },
+    "computability:finite-automata": {
+      zh: "从有限状态入手，找一段前缀必须保存的信息。",
+      en: "Start with finite state and ask what information about a prefix must survive.",
+    },
+    "computability:pushdown-automata": {
+      zh: "给有限控制增加一个栈，观察记忆能力改变了什么。",
+      en: "Add a stack to finite control and examine what extra information it can retain.",
+    },
+  };
   const targetMethod = selected ? paperMethods[selected.id] : undefined;
   const shelfMethod = paperShelf.some((paper) => paper.method === targetMethod)
     ? targetMethod
@@ -247,7 +273,17 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
             key={node.id}
             onClick={(event) => choose(node, event.detail === 0)}
           >
-            {node.title[locale]}
+            <span>{node.title[locale]}</span>
+            {selected &&
+              (relationText[selected.id + ":" + node.id] ??
+                relationText[node.id + ":" + selected.id]) && (
+                <small>
+                  {
+                    (relationText[selected.id + ":" + node.id] ??
+                      relationText[node.id + ":" + selected.id])[locale]
+                  }
+                </small>
+              )}
           </button>
         ))}
       </div>

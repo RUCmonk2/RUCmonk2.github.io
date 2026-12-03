@@ -641,6 +641,11 @@ export function TcsSky({
                 x2={to.x}
                 y2={to.y}
                 vectorEffect="non-scaling-stroke"
+                style={{
+                  strokeWidth:
+                    (selected === a || selected === b ? 1.65 : 0.85) *
+                    Math.min(camera.zoom, 1.3),
+                }}
                 data-minor={satelliteById.has(a) || satelliteById.has(b)}
                 data-related={selected === a || selected === b}
               />

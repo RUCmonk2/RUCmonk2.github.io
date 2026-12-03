@@ -584,3 +584,19 @@
     transition-duration: 0s !important;
   }
 }
+
+.tcs-related button small {
+  display: block;
+  max-width: 44em;
+  margin-top: 4px;
+  color: var(--note-muted);
+  text-align: left;
+  line-height: 1.5;
+}
+.tcs-topic .tcs-related {
+  display: grid;
+  justify-items: start;
+}
+.tcs-topic .tcs-related button {
+  text-align: left;
+}
