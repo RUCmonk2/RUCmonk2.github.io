@@ -88,5 +88,104 @@
     "authors": "Karger, Stein",
     "method": "随机抽样",
     "idea": "随机收缩边可能破坏目标割；按收缩次数累乘割幸存的条件概率，就得到一次试验的成功界。"
+  },
+  {
+    "title": "Random Sampling in Cut, Flow, and Network Design Problems",
+    "doi": "10.1287/moor.24.2.383",
+    "venue": "Mathematics of Operations Research",
+    "year": 1999,
+    "authors": "Karger",
+    "method": "随机抽样",
+    "idea": "在保留较少边后估计整张图的割。关键是同时控制可能出错的许多个割。"
+  },
+  {
+    "title": "Twice-Ramanujan Sparsifiers",
+    "doi": "10.1137/130949117",
+    "venue": "SIAM Review",
+    "year": 2014,
+    "authors": "Batson, Spielman, Srivastava",
+    "method": "稀疏化",
+    "idea": "把拉普拉斯矩阵写成秩一矩阵之和，逐步选取并重赋权，使所有方向上的二次型同时留在界内。"
+  },
+  {
+    "title": "Graph Sparsification by Effective Resistances",
+    "doi": "10.1137/080734029",
+    "venue": "SIAM Journal on Computing",
+    "year": 2011,
+    "authors": "Spielman, Srivastava",
+    "method": "稀疏化",
+    "idea": "边对整体电网络的作用由有效电阻度量，抽样概率因此可以随边变化。"
+  },
+  {
+    "title": "Undirected connectivity in log-space",
+    "doi": "10.1145/1391289.1391291",
+    "venue": "Journal of the ACM",
+    "year": 2008,
+    "authors": "Reingold",
+    "method": "降随机化",
+    "idea": "通过提高图的扩张性，让受限空间的确定性探索覆盖连通分量。图变换必须同时满足可计算的空间限制。"
+  },
+  {
+    "title": "Entropy Waves, the Zig-Zag Graph Product, and New Constant-Degree Expanders",
+    "doi": "10.2307/3062153",
+    "venue": "Annals of Mathematics",
+    "year": 2002,
+    "authors": "Reingold, Vadhan, Wigderson",
+    "method": "组合构造",
+    "idea": "把大图的一步与小图的局部混合交错，使图的规模增长，同时把度数和扩张损失控制住。"
+  },
+  {
+    "title": "Gaussian elimination is not optimal",
+    "doi": "10.1007/bf02165411",
+    "venue": "Numerische Mathematik",
+    "year": 1969,
+    "authors": "Strassen",
+    "method": "秩与维数",
+    "idea": "用七个块乘积拼回八项组成的普通二阶块乘法。递归放大一次节省，比改进一个常数更有力量。"
+  },
+  {
+    "title": "New Lower Bounds for the Rank of Matrix Multiplication",
+    "doi": "10.1137/120880276",
+    "venue": "SIAM Journal on Computing",
+    "year": 2014,
+    "authors": "Landsberg",
+    "method": "秩与维数",
+    "idea": "把算法写成简单张量之和，从张量本身的性质反推任何分解都要用多少项。"
+  },
+  {
+    "title": "On the Complexity of k-SAT",
+    "doi": "10.1006/jcss.2000.1727",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 2001,
+    "authors": "Impagliazzo, Paturi",
+    "method": "参数化",
+    "idea": "用变量数追踪指数时间增长率。归约后的规模变化决定一个算法能否推翻原来的指数时间假设。"
+  },
+  {
+    "title": "Which Problems Have Strongly Exponential Complexity?",
+    "doi": "10.1006/jcss.2001.1774",
+    "venue": "Journal of Computer and System Sciences",
+    "year": 2001,
+    "authors": "Impagliazzo, Paturi, Zane",
+    "method": "参数化",
+    "idea": "用稀疏化把公式拆成若干受控的实例，再比较不同问题在同一规模参数下的指数成本。"
+  },
+  {
+    "title": "PRIMES is in P",
+    "doi": "10.4007/annals.2004.160.781",
+    "venue": "Annals of Mathematics",
+    "year": 2004,
+    "authors": "Agrawal, Kayal, Saxena",
+    "method": "代数化",
+    "idea": "从整数的素性转向多项式同余，在商环里限制计算量，同时证明合数无法通过全部检验。"
+  },
+  {
+    "title": "Fast Probabilistic Algorithms for Verification of Polynomial Identities",
+    "doi": "10.1145/322217.322225",
+    "venue": "Journal of the ACM",
+    "year": 1980,
+    "authors": "Schwartz",
+    "method": "代数化",
+    "idea": "随机选取代入点检验多项式恒等式。固定非零多项式后，错误概率由次数与采样集合的大小控制。"
   }
 ]
