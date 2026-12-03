@@ -10,6 +10,7 @@ import { inkMark } from "@/components/math-map/ink-mark";
 import { useDwellFocus } from "@/components/math-map/use-dwell-focus";
 import type { LearningLocale } from "@/data/learning/types";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
+import paperShelf from "@/data/tcs-papers.json";
 
 const byId = new Map(tcsNodes.map((node) => [node.id, node]));
 const ink = new Map(tcsNodes.map((node) => [node.id, inkMark(node.id)]));
@@ -140,6 +141,24 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     };
   }, [cancel]);
 
+  const paperMethods: Record<string, string> = {
+    "log-rank": "矩形分解",
+    rectangles: "矩形分解",
+    index: "通信下界",
+    mst: "随机抽样",
+    "vertex-cover": "松弛与舍入",
+    "matrix-exponent": "秩与维数",
+    "graph-streams": "稀疏化",
+    randomness: "随机抽样",
+    seth: "参数化",
+    eth: "参数化",
+    models: "归约",
+    logic: "局部检验",
+  };
+  const targetMethod = paperMethods[selected.id];
+  const shelfMethod = paperShelf.some((paper) => paper.method === targetMethod)
+    ? targetMethod
+    : undefined;
   const reader = (
     <article className="tcs-topic" key={selected.id}>
       <h3>{selected.title[locale]}</h3>
@@ -167,6 +186,15 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
             </li>
           ))}
         </ul>
+      )}
+      {shelfMethod && (
+        <a
+          className="tcs-paper-jump"
+          href={"#papers/" + encodeURIComponent(shelfMethod)}
+          onClick={() => sheet.current?.close()}
+        >
+          {en ? "Read papers using this method" : shelfMethod + " · 看论文"} ↘
+        </a>
       )}
       <h4>{en ? "Connected topics" : "接着读"}</h4>
       <div className="tcs-related">

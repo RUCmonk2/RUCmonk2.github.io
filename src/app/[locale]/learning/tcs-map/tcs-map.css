@@ -687,3 +687,12 @@ body:has(.tcs-sheet[open]) {
   .tcs-node-label {
   font-size: clamp(16px, 1.65vw, 23px);
 }
+
+.tcs-paper-return {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--note-accent);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

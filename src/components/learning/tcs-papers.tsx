@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import papers from "@/data/tcs-papers.json";
 
@@ -24,12 +24,45 @@ const glossary: Record<string, string> = {
   分隔与递归: "Separators",
   局部检验: "Local checks",
 };
+const topicByMethod: Record<string, string> = {
+  矩形分解: "log-rank",
+  通信下界: "index",
+  随机抽样: "mst",
+  松弛与舍入: "vertex-cover",
+  稀疏化: "graph-streams",
+  秩与维数: "matrix-exponent",
+  参数化: "eth",
+  局部检验: "logic",
+  分隔与递归: "algorithms",
+  归约: "complexity",
+};
 function methodName(method: string, en: boolean) {
   return (en && glossary[method]) || method;
 }
 export function TcsPapers({ en }: { en: boolean }) {
   const [method, setMethod] = useState("");
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    function follow() {
+      const hash = location.hash;
+      if (hash.startsWith("#papers/")) {
+        let m = "";
+        try {
+          m = decodeURIComponent(hash.slice(8));
+        } catch {
+          return;
+        }
+        if (methods.includes(m)) {
+          setMethod(m);
+          setQuery("");
+          document.getElementById("papers")?.scrollIntoView();
+        }
+      }
+    }
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   const selected = papers.filter(
     (paper) =>
       (!method || paper.method === method) &&
@@ -107,6 +140,19 @@ export function TcsPapers({ en }: { en: boolean }) {
                 {paper.authors} · {paper.venue}
               </small>
               <p lang="zh">{paper.idea}</p>
+              {topicByMethod[paper.method] && (
+                <a
+                  className="tcs-paper-return"
+                  href={"#" + topicByMethod[paper.method]}
+                  onClick={() =>
+                    document
+                      .getElementById("tcs-map")
+                      ?.scrollIntoView({ block: "start" })
+                  }
+                >
+                  {en ? "Explore the related topic" : "读图中相连的问题"} ↗
+                </a>
+              )}
             </div>
           </li>
         ))}
