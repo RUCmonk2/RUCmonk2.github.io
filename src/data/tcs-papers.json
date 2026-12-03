@@ -22,7 +22,7 @@
     "doi": "10.1137/0405044",
     "venue": "SIAM Journal on Discrete Mathematics",
     "year": 1992,
-    "authors": "Kalyanasundaram, Schintger",
+    "authors": "Kalyanasundaram, Schnitger",
     "method": "通信下界",
     "idea": "判断两个集合相交看似只需一个输出位。通信下界衡量的是双方为了确定这个位必须交换的信息。"
   },
