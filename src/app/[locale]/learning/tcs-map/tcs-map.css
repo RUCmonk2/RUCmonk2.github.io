@@ -751,3 +751,18 @@ body:has(.tcs-sheet[open]) {
   .tcs-ink-body {
   opacity: 0.62;
 }
+
+.tcs-page
+  :is(
+    .tcs-rectangle,
+    .tcs-pair,
+    .tcs-proof,
+    .tcs-paper-chart,
+    .tcs-self-check,
+    .tcs-paper-list li
+  ) {
+  scroll-margin-block-start: clamp(70px, 9vh, 96px);
+}
+.tcs-topic {
+  scroll-padding-block: 12px;
+}
