@@ -771,8 +771,8 @@ export function TcsSky({
         <div className="tcs-sky-footer">
           <span>
             {en
-              ? "Drag to pan · Option-drag to orbit"
-              : "拖空白平移 · Option 拖动转向"}
+              ? "Drag the sky or a star · + reveals smaller stars"
+              : "拖空白或星点 · Option 拖转向 · 双指放大见小星"}
           </span>
           <div className="tcs-sky-controls">
             <button
