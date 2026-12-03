@@ -127,7 +127,14 @@ export function TcsPapers({ en }: { en: boolean }) {
             setVenue(v);
           }}
         />
-      </div>{" "}
+      </div>
+      {(method || query || decade || venue || false) && (
+        <a className="tcs-filter-jump" href="#tcs-paper-results">
+          {en
+            ? `Read ${selected.length} matching papers ↓`
+            : `查看筛出的 ${selected.length} 篇论文 ↓`}
+        </a>
+      )}{" "}
       <div className="tcs-paper-filters">
         <label>
           {en ? "Find a paper" : "找论文"}
@@ -169,7 +176,7 @@ export function TcsPapers({ en }: { en: boolean }) {
           </button>
         )}
       </div>
-      <p role="status" className="tcs-paper-count">
+      <p role="status" id="tcs-paper-results" className="tcs-paper-count">
         {selected.length === papers.length
           ? en
             ? `${papers.length} selected papers`

@@ -985,3 +985,15 @@ body:has(.tcs-sheet[open]) {
   text-decoration: none;
   font-size: 14px;
 }
+
+.tcs-filter-jump {
+  display: inline-block;
+  color: var(--note-accent);
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
+.tcs-paper-count {
+  scroll-margin-top: 86px;
+}
