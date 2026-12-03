@@ -916,3 +916,18 @@ body:has(.tcs-sheet[open]) {
   outline: 1.5px dashed var(--note-accent);
   outline-offset: 0;
 }
+
+.tcs-heat tr[data-main-method="true"] th {
+  font-weight: 700;
+  color: var(--note-ink);
+}
+.tcs-heat tr[data-main-method="true"] th::after {
+  content: "";
+  display: inline-block;
+  width: 0.44em;
+  height: 0.44em;
+  border-radius: 60% 45% 50% 40%;
+  margin-inline-start: 0.5em;
+  background: var(--note-accent);
+  vertical-align: middle;
+}

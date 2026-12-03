@@ -44,7 +44,10 @@ export function MethodHeatmap({ en, method, decade, select }: Props) {
           </thead>
           <tbody>
             {methods.map((m, i) => (
-              <tr key={m}>
+              <tr
+                key={m}
+                data-main-method={m === "矩形分解" || m === "证明度量"}
+              >
                 <th scope="row" lang="zh">
                   {m}
                 </th>
