@@ -49,10 +49,6 @@ export const tcsNodes: readonly TcsNode[] = [
       zh: "比较两份证明时，先固定命题、假设和可用引理。删掉一行 tactic 可能只是把工作交给了自动化。更有意思的简化，会指出先前分别讨论的情形为什么共享一个理由。",
       en: "Compare proofs under the same statement, assumptions and available lemmas. Removing a tactic line can delegate work to automation. A structural simplification explains why several separate cases admit one argument.",
     },
-    example: {
-      zh: "试证 n 个奇数之和与 n 同奇偶。逐项归纳需要一个递推步骤。把每项写成 2kᵢ+1，求和就得到 2Σkᵢ+n。找出两种证明各自依赖的性质，再试着把奇数换成模 m 同余于 a 的数。",
-      en: "Show that a sum of n odd integers has the parity of n. Induction uses a recursive step. Writing each integer as 2kᵢ+1 gives 2Σkᵢ+n at once. What does each proof use? Try integers all congruent to a modulo m.",
-    },
     sources: [
       {
         label: "Gu et al. · ProofOptimizer",
