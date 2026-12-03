@@ -621,3 +621,10 @@ body:has(.tcs-sheet[open]) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.tcs-self-check {
+  margin-block: 20px;
+}
+.tcs-self-check .tcs-proof {
+  margin-top: 8px;
+}

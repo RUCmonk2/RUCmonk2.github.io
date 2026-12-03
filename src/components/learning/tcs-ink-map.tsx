@@ -3,6 +3,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
+import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import { DWELL_MS } from "@/components/math-map/dwell";
 import { inkMark } from "@/components/math-map/ink-mark";
@@ -157,6 +158,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
         ) : (
           <p>{selected.example[locale]}</p>
         ))}
+      <TcsSelfCheck id={selected.id} en={en} />
       {selected.sources && (
         <ul className="tcs-sources">
           {selected.sources.map((source) => (
