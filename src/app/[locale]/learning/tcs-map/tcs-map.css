@@ -895,3 +895,14 @@ body:has(.tcs-sheet[open]) {
   height: 8px;
   margin-right: 8px;
 }
+
+.tcs-rectangle figcaption {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.tcs-rectangle > .tcs-matrix-controls:first-of-type {
+  margin-top: 12px;
+}
+.tcs-rectangle > table {
+  margin-block: 18px;
+}
