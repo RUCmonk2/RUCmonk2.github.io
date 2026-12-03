@@ -105,27 +105,29 @@ export function TcsPapers({ en }: { en: boolean }) {
             : "换一种表示、找一张证书、删去大部分边。沿着论文中真正改变问题的那一步读。"}
         </p>
       </header>
-      <MethodHeatmap
-        en={en}
-        method={method}
-        decade={decade}
-        select={(m, d) => {
-          setQuery("");
-          setMethod(m);
-          setDecade(d);
-          setVenue("");
-        }}
-      />
-      <VenueRing
-        en={en}
-        venue={venue}
-        choose={(v) => {
-          setQuery("");
-          setMethod("");
-          setDecade(null);
-          setVenue(v);
-        }}
-      />
+      <div className="tcs-distributions">
+        <MethodHeatmap
+          en={en}
+          method={method}
+          decade={decade}
+          select={(m, d) => {
+            setQuery("");
+            setMethod(m);
+            setDecade(d);
+            setVenue("");
+          }}
+        />
+        <VenueRing
+          en={en}
+          venue={venue}
+          choose={(v) => {
+            setQuery("");
+            setMethod("");
+            setDecade(null);
+            setVenue(v);
+          }}
+        />
+      </div>{" "}
       <div className="tcs-paper-filters">
         <label>
           {en ? "Find a paper" : "找论文"}

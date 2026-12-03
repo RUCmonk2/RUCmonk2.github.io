@@ -931,3 +931,24 @@ body:has(.tcs-sheet[open]) {
   background: var(--note-accent);
   vertical-align: middle;
 }
+
+.tcs-distributions {
+  display: grid;
+  gap: 0 28px;
+  align-items: start;
+}
+.tcs-distributions > .tcs-paper-chart {
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .tcs-distributions {
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  }
+  .tcs-distributions > .tcs-paper-chart {
+    margin-top: 24px;
+  }
+  .tcs-distributions .tcs-ring-body {
+    gap: 12px;
+    align-items: start;
+  }
+}
