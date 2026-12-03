@@ -690,7 +690,7 @@ export function TcsSky({
               )
             }
           >
-            {en ? "Protocol leaf → rectangle" : "协议叶 → 单色矩形"}
+            {en ? "Leaf to rectangle" : "协议叶成矩形"}
           </button>
         )}
       </nav>
