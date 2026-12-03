@@ -186,7 +186,7 @@ export function TcsPapers({ en }: { en: boolean }) {
           >
             <div className="tcs-paper-meta">
               <time>{paper.year}</time>
-              <span>{methodName(paper.method, en)}</span>
+              {!method && <span>{methodName(paper.method, en)}</span>}
             </div>
             <div>
               <h3>
