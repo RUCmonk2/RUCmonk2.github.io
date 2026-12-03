@@ -108,7 +108,11 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   useEffect(() => {
     function restore() {
       cancel();
-      const id = location.hash.slice(1);
+      const fragment = location.hash.slice(1);
+      const id =
+        fragment === "tcs-map"
+          ? (new URLSearchParams(location.search).get("topic") ?? "")
+          : fragment;
       const research = id.startsWith("research/");
       const node = byId.get(research ? id.slice(9) : id);
       setView(
@@ -190,7 +194,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       {shelfMethod && (
         <a
           className="tcs-paper-jump"
-          href={"#papers/" + encodeURIComponent(shelfMethod)}
+          href={"?method=" + encodeURIComponent(shelfMethod) + "#papers"}
           onClick={() => sheet.current?.close()}
         >
           {en ? "Read papers using this method" : shelfMethod + " · 看论文"} ↘

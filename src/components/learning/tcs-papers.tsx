@@ -44,14 +44,8 @@ export function TcsPapers({ en }: { en: boolean }) {
   const [query, setQuery] = useState("");
   useEffect(() => {
     function follow() {
-      const hash = location.hash;
-      if (hash.startsWith("#papers/")) {
-        let m = "";
-        try {
-          m = decodeURIComponent(hash.slice(8));
-        } catch {
-          return;
-        }
+      if (location.hash === "#papers") {
+        const m = new URLSearchParams(location.search).get("method") || "";
         if (methods.includes(m)) {
           setMethod(m);
           setQuery("");
@@ -143,11 +137,10 @@ export function TcsPapers({ en }: { en: boolean }) {
               {topicByMethod[paper.method] && (
                 <a
                   className="tcs-paper-return"
-                  href={"#" + topicByMethod[paper.method]}
-                  onClick={() =>
-                    document
-                      .getElementById("tcs-map")
-                      ?.scrollIntoView({ block: "start" })
+                  href={
+                    "?topic=" +
+                    encodeURIComponent(topicByMethod[paper.method]) +
+                    "#tcs-map"
                   }
                 >
                   {en ? "Explore the related topic" : "读图中相连的问题"} ↗
