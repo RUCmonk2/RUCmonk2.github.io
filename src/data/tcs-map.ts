@@ -473,7 +473,6 @@ export const tcsEdges: ReadonlyArray<readonly [string, string]> = [
   ["mst", "max-flow"],
   ["matrix-exponent", "algorithms"],
   ["matrix-exponent", "complexity"],
-  ["matrix-exponent", "sorting-networks"],
   ["p-vs-np", "complexity"],
   ["p-vs-np", "sat-completeness"],
   ["p-vs-np", "eth"],
