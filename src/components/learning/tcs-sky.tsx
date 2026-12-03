@@ -406,11 +406,6 @@ export function TcsSky({
     ),
   );
   const compact = Boolean(selected);
-  const route =
-    (selected === "log-rank" || selected === "rectangles") &&
-    view === "research";
-  const rect = positions.rectangles;
-  const rank = positions["log-rank"];
 
   function pointerDown(event: PointerEvent<HTMLElement>) {
     const button = (event.target as Element).closest("button");
@@ -762,25 +757,6 @@ export function TcsSky({
               <Plus size={13} aria-hidden="true" />
             </button>
           ))}
-        {route && (
-          <button
-            className="tcs-route-label"
-            style={{
-              left: (rank.x + rect.x) / 2 + "%",
-              top: (rank.y + rect.y) / 2 - 3 + "%",
-            }}
-            onClick={(event) =>
-              onSelect(
-                nodesById.get(
-                  selected === "log-rank" ? "rectangles" : "log-rank",
-                )!,
-                event.detail === 0,
-              )
-            }
-          >
-            {en ? "Leaf to rectangle" : "协议叶成矩形"}
-          </button>
-        )}
       </nav>
       {compact ? (
         <button className="tcs-sky-return" onClick={onOverview}>
