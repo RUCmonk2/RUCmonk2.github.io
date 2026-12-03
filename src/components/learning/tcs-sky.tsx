@@ -171,6 +171,7 @@ export function TcsSky({
   const en = locale === "en";
   const [overview, setOverview] = useState(home);
   const [camera, setCamera] = useState(home);
+  const [cluster, setCluster] = useState<string | null>(null);
   const [offsets, setOffsets] = useState<Record<string, Offset>>({});
   const [pull, setPull] = useState<{
     node: string;
@@ -226,7 +227,12 @@ export function TcsSky({
   const activeParent = satelliteById.get(selected ?? "")?.parent;
   for (const { parent, node, orbit } of tcsSatellites) {
     const root = roots[parent];
-    if (!root || (!revealed && parent !== activeParent)) continue;
+    if (
+      !root ||
+      (parent !== activeParent &&
+        (!revealed || (cluster && parent !== cluster)))
+    )
+      continue;
     layout[node.id] = [
       root[0] + orbit[0],
       root[1] + orbit[1],
@@ -287,6 +293,8 @@ export function TcsSky({
 
   const framedPoint = layout[selected ?? framedNode ?? ""];
   const focusPoint = framedPoint ? project(framedPoint, camera) : null;
+  const nearPoint =
+    cluster && layout[cluster] ? project(layout[cluster], camera) : null;
   const selectedOffset = offsets[selected ?? framedNode ?? ""] ?? zero;
   const pullNeighbors = new Set(
     pull
@@ -314,13 +322,15 @@ export function TcsSky({
           x:
             50 +
             p.x +
-            offset.x +
+            offset.x -
+            (nearPoint?.x ?? 0) * Math.max(0, camera.zoom - 1) * 1.7 +
             shift.x * weight -
             ((focusPoint?.x ?? 0) + selectedOffset.x) * focusAmount * 0.42,
           y:
             48 +
             p.y +
-            offset.y +
+            offset.y -
+            (nearPoint?.y ?? 0) * Math.max(0, camera.zoom - 1) * 1.7 +
             shift.y * weight -
             ((focusPoint?.y ?? 0) + selectedOffset.y) * focusAmount * 0.42,
           scale: p.scale,
@@ -601,6 +611,36 @@ export function TcsSky({
             </button>
           );
         })}
+        {!compact &&
+          !revealed &&
+          Array.from(
+            new Set(
+              tcsSatellites
+                .filter(({ parent }) => roots[parent])
+                .map(({ parent }) => parent),
+            ),
+          ).map((parent) => (
+            <button
+              key={parent}
+              className="tcs-cluster-zoom"
+              style={{
+                left: positions[parent].x + "%",
+                top: positions[parent].y + "%",
+              }}
+              aria-label={
+                en
+                  ? "Zoom into " + nodesById.get(parent)!.title.en
+                  : "放大星云 " + nodesById.get(parent)!.title.zh
+              }
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => {
+                setCluster(parent);
+                setOverview((value) => ({ ...value, zoom: 1.18 }));
+              }}
+            >
+              <Plus size={13} aria-hidden="true" />
+            </button>
+          ))}
         {route && (
           <button
             className="tcs-route-label"
@@ -650,6 +690,7 @@ export function TcsSky({
               aria-label={en ? "Reset view" : "重置视角"}
               onClick={() => {
                 setOverview(home);
+                setCluster(null);
                 setOffsets({});
               }}
             >

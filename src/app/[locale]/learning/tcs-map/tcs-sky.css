@@ -506,3 +506,20 @@
   margin-top: 4px;
   line-height: 1.7;
 }
+
+.tcs-sky .tcs-cluster-zoom {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(14px, -24px);
+  z-index: 5;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #6f9995;
+  border-radius: 50%;
+  color: #d9eee4;
+  background: #182a31;
+}
+.tcs-sky .tcs-cluster-zoom:hover {
+  background: #32545b;
+}
