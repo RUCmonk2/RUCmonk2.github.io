@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 
 import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
@@ -67,6 +67,11 @@ const fieldMap = makeMap(false);
 export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   const [selected, setSelected] = useState(first);
   const sheet = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const maskId = useId();
+  const [labelBoxes, setLabelBoxes] = useState<
+    { x: number; y: number; width: number; height: number }[]
+  >([]);
   const en = locale === "en";
   const [view, setView] = useState<View>("research");
   const maps = { research: researchMap, classic: classicMap, fields: fieldMap };
@@ -79,6 +84,32 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     ),
   );
 
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const labels = Array.from(
+      element.querySelectorAll(".tcs-node-label,.tcs-route-label"),
+    );
+    const measure = () => {
+      const frame = element.getBoundingClientRect();
+      if (!frame.width || !frame.height) return;
+      setLabelBoxes(
+        labels.map((label) => {
+          const box = label.getBoundingClientRect();
+          return {
+            x: ((box.left - frame.left - 2) * 100) / frame.width,
+            y: ((box.top - frame.top - 1) * 100) / frame.height,
+            width: ((box.width + 4) * 100) / frame.width,
+            height: ((box.height + 2) * 100) / frame.height,
+          };
+        }),
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    labels.forEach((label) => observer.observe(label));
+    return () => observer.disconnect();
+  }, [view, selected.id, locale]);
   function choose(
     node: TcsNode,
     historyMode: "push" | "replace",
@@ -255,6 +286,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       </div>
       <div className="tcs-workspace">
         <nav
+          ref={stage}
           className="tcs-map-stage"
           data-view={view}
           aria-label={en ? "Topics" : "主题"}
@@ -267,22 +299,39 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            {map.lines.map(({ from, to }) => (
-              <line
-                key={from.node.id + "-" + to.node.id}
-                x1={from.x}
-                y1={from.y}
-                x2={to.x}
-                y2={to.y}
-                vectorEffect="non-scaling-stroke"
-                data-proof={
-                  from.node.id === "log-rank" && to.node.id === "rectangles"
-                }
-                data-related={
-                  from.node.id === selected.id || to.node.id === selected.id
-                }
-              />
-            ))}
+            <defs>
+              <mask
+                id={maskId}
+                maskUnits="userSpaceOnUse"
+                x="0"
+                y="0"
+                width="100"
+                height="100"
+              >
+                <rect width="100" height="100" fill="white" />
+                {labelBoxes.map((box, index) => (
+                  <rect key={index} {...box} fill="black" />
+                ))}
+              </mask>
+            </defs>
+            <g mask={`url(#${maskId})`}>
+              {map.lines.map(({ from, to }) => (
+                <line
+                  key={from.node.id + "-" + to.node.id}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  vectorEffect="non-scaling-stroke"
+                  data-proof={
+                    from.node.id === "log-rank" && to.node.id === "rectangles"
+                  }
+                  data-related={
+                    from.node.id === selected.id || to.node.id === selected.id
+                  }
+                />
+              ))}
+            </g>
           </svg>
           {view === "research" &&
             (selected.id === "log-rank" || selected.id === "rectangles") && (
