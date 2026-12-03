@@ -171,6 +171,11 @@ export function TcsSky({
   const en = locale === "en";
   const [overview, setOverview] = useState(home);
   const [camera, setCamera] = useState(home);
+  const stage = useRef<HTMLElement>(null);
+  const [overviewPan, setOverviewPan] = useState(zero);
+  const [readingPan, setReadingPan] = useState(zero);
+  const [framedOffset, setFramedOffset] = useState(zero);
+  const lastFramed = useRef<string | null>(null);
   const [cluster, setCluster] = useState<string | null>(null);
   const [offsets, setOffsets] = useState<Record<string, Offset>>({});
   const [sessionReady, setSessionReady] = useState(false);
@@ -228,6 +233,9 @@ export function TcsSky({
     x: number;
     y: number;
     start: Camera;
+    basePan: Offset;
+    mode: "star" | "pan" | "orbit";
+    reading: boolean;
     topic: string | null;
     left: number;
     top: number;
@@ -284,7 +292,12 @@ export function TcsSky({
 
   useEffect(() => {
     const beStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (selected) setFramedNode(selected);
+    if (selected && lastFramed.current !== selected) {
+      lastFramed.current = selected;
+      setFramedNode(selected);
+      setFramedOffset(offsets[selected] ?? zero);
+      setReadingPan(zero);
+    } else if (!selected) lastFramed.current = null;
     const goal = { yaw, pitch, zoom };
     const targetFocus = selected ? 1 : 0;
     const start = current.current;
@@ -293,7 +306,7 @@ export function TcsSky({
       setCamera(next);
       setFocusAmount(focus);
     };
-    if (beStill || dragging) {
+    if (beStill || (drag.current?.mode === "orbit" && drag.current.moved)) {
       setFrame(goal, targetFocus);
       return;
     }
@@ -322,13 +335,16 @@ export function TcsSky({
     return () => {
       if (motion.current !== null) cancelAnimationFrame(motion.current);
     };
-  }, [yaw, pitch, zoom, dragging, selected]);
+  }, [yaw, pitch, zoom, selected, offsets]);
 
   const framedPoint = layout[selected ?? framedNode ?? ""];
   const focusPoint = framedPoint ? project(framedPoint, camera) : null;
   const nearPoint =
     cluster && layout[cluster] ? project(layout[cluster], camera) : null;
-  const selectedOffset = offsets[selected ?? framedNode ?? ""] ?? zero;
+  const pan = {
+    x: overviewPan.x * (1 - focusAmount) + readingPan.x * focusAmount,
+    y: overviewPan.y * (1 - focusAmount) + readingPan.y * focusAmount,
+  };
   const pullNeighbors = new Set(
     pull
       ? allEdges.flatMap(([a, b]) =>
@@ -346,7 +362,7 @@ export function TcsSky({
             ? 0
             : 1
           : pullNeighbors.has(id)
-            ? 0.16
+            ? 0.11
             : 0;
       const shift = pull?.shift ?? zero;
       return [
@@ -358,14 +374,16 @@ export function TcsSky({
             offset.x -
             (nearPoint?.x ?? 0) * Math.max(0, camera.zoom - 1) * 1.7 +
             shift.x * weight -
-            ((focusPoint?.x ?? 0) + selectedOffset.x) * focusAmount * 0.42,
+            ((focusPoint?.x ?? 0) + framedOffset.x) * focusAmount * 0.42 +
+            pan.x,
           y:
             48 +
             p.y +
             offset.y -
             (nearPoint?.y ?? 0) * Math.max(0, camera.zoom - 1) * 1.7 +
             shift.y * weight -
-            ((focusPoint?.y ?? 0) + selectedOffset.y) * focusAmount * 0.42,
+            ((focusPoint?.y ?? 0) + framedOffset.y) * focusAmount * 0.42 +
+            pan.y,
           scale: p.scale,
         },
       ];
@@ -385,6 +403,10 @@ export function TcsSky({
   const rank = positions["log-rank"];
 
   function pointerDown(event: PointerEvent<HTMLElement>) {
+    const button = (event.target as Element).closest("button");
+    if (button && !button.matches("[data-topic]")) return;
+    const area = stage.current?.getBoundingClientRect();
+    if (!area?.width || !area.height) return;
     if (event.pointerType === "touch") {
       touchContacts.current.set(event.pointerId, {
         x: event.clientX,
@@ -405,15 +427,17 @@ export function TcsSky({
     const handle = (event.target as Element).closest<HTMLButtonElement>(
       "button[data-topic]",
     );
-    if (compact && !handle) return;
     const topic = handle?.dataset.topic ?? null;
-    const area = event.currentTarget.getBoundingClientRect();
+    const mode = topic ? "star" : event.altKey ? "orbit" : "pan";
     ignoreClick.current = false;
     drag.current = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       start: overview,
+      basePan: compact ? readingPan : overviewPan,
+      mode,
+      reading: compact,
       topic,
       left: topic ? positions[topic].x : 0,
       top: topic ? positions[topic].y : 0,
@@ -450,7 +474,7 @@ export function TcsSky({
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    if (!gesture.moved && Math.hypot(dx, dy) < 7) return;
+    if (!gesture.moved && Math.hypot(dx, dy) < 4) return;
     if (!gesture.moved) {
       gesture.moved = true;
       ignoreClick.current = true;
@@ -477,6 +501,15 @@ export function TcsSky({
       });
       return;
     }
+    if (gesture.mode === "pan") {
+      const next = {
+        x: clamp(gesture.basePan.x + (dx / gesture.width) * 100, -72, 72),
+        y: clamp(gesture.basePan.y + (dy / gesture.height) * 100, -66, 66),
+      };
+      if (gesture.reading) setReadingPan(next);
+      else setOverviewPan(next);
+      return;
+    }
     setOverview({
       ...gesture.start,
       yaw: clamp(gesture.start.yaw + dx * 0.0034, -0.58, 0.58),
@@ -485,6 +518,11 @@ export function TcsSky({
   }
 
   function endDrag(event: PointerEvent<HTMLElement>) {
+    if (
+      event.type === "lostpointercapture" &&
+      event.target !== event.currentTarget
+    )
+      return;
     touchContacts.current.delete(event.pointerId);
     if (pinch.current) {
       if (touchContacts.current.size === 0) pinch.current = null;
@@ -495,6 +533,10 @@ export function TcsSky({
     const released = pullRef.current;
     drag.current = null;
     setDragging(false);
+    if (event.type === "pointercancel" && gesture.mode === "pan") {
+      if (gesture.reading) setReadingPan(gesture.basePan);
+      else setOverviewPan(gesture.basePan);
+    }
     if (!gesture.moved || !gesture.topic || released?.node !== gesture.topic)
       return;
     const { node, shift } = released;
@@ -522,7 +564,7 @@ export function TcsSky({
         applyPull(null);
         return;
       }
-      const amount = Math.exp(-10 * seconds) * Math.cos(13 * seconds);
+      const amount = Math.exp(-13 * seconds) * Math.cos(13 * seconds);
       applyPull({
         node,
         shift: { x: shift.x * amount, y: shift.y * amount },
@@ -548,22 +590,28 @@ export function TcsSky({
       data-zoom={overview.zoom.toFixed(3)}
       data-compact={compact}
       data-level={revealed ? "near" : "far"}
+      data-dragging={dragging}
+      onPointerDown={pointerDown}
+      onPointerMove={pointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      onPointerLeave={(event) => {
+        if (!drag.current?.moved && !pinch.current) endDrag(event);
+      }}
     >
-      <div className="tcs-sky-wash" aria-hidden="true" />
+      <div
+        className="tcs-sky-wash"
+        aria-hidden="true"
+        style={{ transform: `translate(${pan.x * 0.091}%, ${pan.y * 0.105}%)` }}
+      />
       <SkyDust yaw={camera.yaw} pitch={camera.pitch} />
       <nav
+        ref={stage}
         className="tcs-map-stage"
         data-view={view}
         data-dragging={dragging}
         aria-label={en ? "Explore the topic sky" : "探索问题星图"}
-        onPointerDown={pointerDown}
-        onPointerMove={pointerMove}
-        onPointerUp={endDrag}
-        onLostPointerCapture={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={(event) => {
-          if (!drag.current?.moved) endDrag(event);
-        }}
       >
         <svg
           className="tcs-map-connections"
@@ -703,8 +751,8 @@ export function TcsSky({
         <div className="tcs-sky-footer">
           <span>
             {en
-              ? "Drag the sky to turn · Drag a star to move it"
-              : "拖空白转动视角 · 拖星点调整位置"}
+              ? "Drag to pan · Option-drag to orbit · Drag stars to move"
+              : "拖空白平移 · Option + 拖动转视角 · 拖星点移位"}
           </span>
           <div className="tcs-sky-controls">
             <button
@@ -726,6 +774,8 @@ export function TcsSky({
               onClick={() => {
                 setOverview(home);
                 setCluster(null);
+                setOverviewPan(zero);
+                setReadingPan(zero);
                 setOffsets({});
               }}
             >

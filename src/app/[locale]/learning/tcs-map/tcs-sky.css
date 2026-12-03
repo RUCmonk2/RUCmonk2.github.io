@@ -555,3 +555,25 @@
   display: block;
   margin-inline: auto;
 }
+
+.tcs-sky {
+  cursor: grab;
+  touch-action: none;
+}
+.tcs-sky[data-compact="true"] .tcs-map-stage,
+.tcs-sky .tcs-map-node {
+  cursor: grab;
+}
+.tcs-sky[data-dragging="true"],
+.tcs-sky[data-dragging="true"] .tcs-map-stage,
+.tcs-sky[data-dragging="true"] .tcs-map-node {
+  cursor: grabbing;
+}
+.tcs-sky .tcs-sky-wash {
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+}
+.tcs-sky-footer span {
+  text-wrap: balance;
+}
