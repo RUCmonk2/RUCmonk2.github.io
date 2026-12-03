@@ -6,6 +6,7 @@ import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsProofPair } from "@/components/learning/tcs-proof-pair";
 import { TcsRectangle } from "@/components/learning/tcs-rectangle";
 import { TcsSelfCheck } from "@/components/learning/tcs-self-check";
+import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import { DWELL_MS } from "@/components/math-map/dwell";
 import { inkMark } from "@/components/math-map/ink-mark";
@@ -218,6 +219,7 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
       <TcsSelfCheck id={selected.id} en={en} />
       {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
       {selected.id === "models" && <TcsKW en={en} />}
+      {selected.id === "vertex-cover" && <TcsRounding en={en} />}
       {selected.sources && (
         <ul className="tcs-sources">
           {selected.sources.map((source) => (
