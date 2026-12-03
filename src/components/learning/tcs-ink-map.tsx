@@ -10,14 +10,27 @@ import { type SkyView, TcsSky } from "@/components/learning/tcs-sky";
 import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import type { LearningLocale } from "@/data/learning/types";
+import {
+  satelliteById,
+  skyLinks,
+  tcsSatellites,
+} from "@/data/tcs-constellations";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
 
-const byId = new Map(tcsNodes.map((node) => [node.id, node]));
+const allEdges = [...tcsEdges, ...skyLinks];
+const byId = new Map(
+  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
+    node.id,
+    node,
+  ]),
+);
 const views = ["research", "classic", "fields"] as const;
 const researchNodes = new Set(["index", "models", "logic", "sorting-networks"]);
 
 function viewFor(node: TcsNode): SkyView {
+  const parent = satelliteById.get(node.id)?.parent;
+  if (parent) return viewFor(byId.get(parent)!);
   return node.kind === "research"
     ? "research"
     : node.kind === "case"
@@ -34,8 +47,8 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
   const focusTitle = useRef(false);
   const focusLastNode = useRef<string | null>(null);
   const related = selected
-    ? tcsNodes.filter((other) =>
-        tcsEdges.some(
+    ? Array.from(byId.values()).filter((other) =>
+        allEdges.some(
           ([a, b]) =>
             (a === selected.id && b === other.id) ||
             (b === selected.id && a === other.id),

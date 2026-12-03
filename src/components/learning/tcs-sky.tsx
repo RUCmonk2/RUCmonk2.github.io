@@ -1,10 +1,22 @@
 "use client";
 
 import { ArrowLeft, Minus, Plus, RotateCcw } from "lucide-react";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
+import { useSkyTrackpad } from "@/components/learning/tcs-sky-gestures";
 import { inkMark } from "@/components/math-map/ink-mark";
 import type { LearningLocale } from "@/data/learning/types";
+import {
+  satelliteById,
+  skyLinks,
+  tcsSatellites,
+} from "@/data/tcs-constellations";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 
 type Point = readonly [number, number, number];
@@ -50,8 +62,16 @@ const layouts: Record<SkyView, Record<string, Point>> = {
     connections: [75, 76, -0.18],
   },
 };
-const nodesById = new Map(tcsNodes.map((node) => [node.id, node]));
-const marks = new Map(tcsNodes.map((node) => [node.id, inkMark(node.id)]));
+const allEdges = [...tcsEdges, ...skyLinks];
+const nodesById = new Map(
+  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
+    node.id,
+    node,
+  ]),
+);
+const marks = new Map(
+  Array.from(nodesById.values()).map((node) => [node.id, inkMark(node.id)]),
+);
 const clamp = (value: number, lower: number, upper: number) =>
   Math.max(lower, Math.min(upper, value));
 
@@ -183,12 +203,42 @@ export function TcsSky({
     moved: boolean;
   } | null>(null);
   const ignoreClick = useRef(false);
-  const anchor = layouts[view][selected ?? ""];
+  const touchContacts = useRef(new Map<number, Offset>());
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const zoomGesture = useRef(false);
+  const trackpadZoom = useCallback((factor: number) => {
+    zoomGesture.current = true;
+    setOverview((value) => ({
+      ...value,
+      zoom: clamp(value.zoom * factor, 0.72, 1.38),
+    }));
+  }, []);
+  const surface = useSkyTrackpad(trackpadZoom);
+  function fingerDistance() {
+    const [first, second] = touchContacts.current.values();
+    return first && second
+      ? Math.hypot(first.x - second.x, first.y - second.y)
+      : 0;
+  }
+  const revealed = overview.zoom >= 1.095;
+  const roots = layouts[view];
+  const layout = { ...roots };
+  const activeParent = satelliteById.get(selected ?? "")?.parent;
+  for (const { parent, node, orbit } of tcsSatellites) {
+    const root = roots[parent];
+    if (!root || (!revealed && parent !== activeParent)) continue;
+    layout[node.id] = [
+      root[0] + orbit[0],
+      root[1] + orbit[1],
+      root[2] + orbit[2],
+    ];
+  }
+  const anchor = layout[selected ?? ""];
   const target = anchor
     ? {
         yaw: clamp(overview.yaw + (anchor[0] - 50) / 180, -0.63, 0.63),
         pitch: clamp(overview.pitch + 0.095, -0.38, 0.38),
-        zoom: 0.79,
+        zoom: 0.79 * clamp(overview.zoom, 0.84, 1.24),
       }
     : overview;
   const { yaw, pitch, zoom } = target;
@@ -209,8 +259,14 @@ export function TcsSky({
       return;
     }
     const started = performance.now();
+    const duration = zoomGesture.current
+      ? 165
+      : selected || targetFocus !== start.focus
+        ? 610
+        : 285;
+    zoomGesture.current = false;
     const draw = (now: number) => {
-      const t = Math.min((now - started) / 610, 1);
+      const t = Math.min((now - started) / duration, 1);
       const eased = 1 - (1 - t) ** 4;
       const lerp = (from: number, to: number) => from + (to - from) * eased;
       setFrame(
@@ -229,13 +285,12 @@ export function TcsSky({
     };
   }, [yaw, pitch, zoom, dragging, selected]);
 
-  const layout = layouts[view];
-  const framedPoint = layouts[view][selected ?? framedNode ?? ""];
+  const framedPoint = layout[selected ?? framedNode ?? ""];
   const focusPoint = framedPoint ? project(framedPoint, camera) : null;
   const selectedOffset = offsets[selected ?? framedNode ?? ""] ?? zero;
   const pullNeighbors = new Set(
     pull
-      ? tcsEdges.flatMap(([a, b]) =>
+      ? allEdges.flatMap(([a, b]) =>
           a === pull.node ? [b] : b === pull.node ? [a] : [],
         )
       : [],
@@ -273,7 +328,7 @@ export function TcsSky({
       ];
     }),
   );
-  const edges = tcsEdges.filter(([a, b]) => positions[a] && positions[b]);
+  const edges = allEdges.filter(([a, b]) => positions[a] && positions[b]);
   const focusConnections = new Set(
     edges.flatMap(([a, b]) =>
       a === selected ? [b] : b === selected ? [a] : [],
@@ -287,6 +342,22 @@ export function TcsSky({
   const rank = positions["log-rank"];
 
   function pointerDown(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType === "touch") {
+      touchContacts.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      const distance = fingerDistance();
+      if (distance > 0) {
+        pinch.current = { distance, zoom: overview.zoom };
+        drag.current = null;
+        applyPull(null);
+        setDragging(false);
+        ignoreClick.current = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        return;
+      }
+    }
     if (!event.isPrimary || event.button !== 0) return;
     const handle = (event.target as Element).closest<HTMLButtonElement>(
       "button[data-topic]",
@@ -311,6 +382,27 @@ export function TcsSky({
   }
 
   function pointerMove(event: PointerEvent<HTMLElement>) {
+    if (touchContacts.current.has(event.pointerId))
+      touchContacts.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+    const gestureZoom = pinch.current;
+    if (gestureZoom) {
+      const distance = fingerDistance();
+      if (distance > 0) {
+        zoomGesture.current = true;
+        setOverview((value) => ({
+          ...value,
+          zoom: clamp(
+            (gestureZoom.zoom * distance) / gestureZoom.distance,
+            0.72,
+            1.38,
+          ),
+        }));
+      }
+      return;
+    }
     const gesture = drag.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
@@ -350,6 +442,11 @@ export function TcsSky({
   }
 
   function endDrag(event: PointerEvent<HTMLElement>) {
+    touchContacts.current.delete(event.pointerId);
+    if (pinch.current) {
+      if (touchContacts.current.size === 0) pinch.current = null;
+      return;
+    }
     if (drag.current?.id !== event.pointerId) return;
     const gesture = drag.current;
     const released = pullRef.current;
@@ -397,12 +494,18 @@ export function TcsSky({
   function changeZoom(factor: number) {
     setOverview((value) => ({
       ...value,
-      zoom: clamp(value.zoom * factor, 0.78, 1.17),
+      zoom: clamp(value.zoom * factor, 0.78, 1.27),
     }));
   }
 
   return (
-    <div className="tcs-sky" data-compact={compact}>
+    <div
+      ref={surface}
+      className="tcs-sky"
+      data-zoom={overview.zoom.toFixed(3)}
+      data-compact={compact}
+      data-level={revealed ? "near" : "far"}
+    >
       <div className="tcs-sky-wash" aria-hidden="true" />
       <SkyDust yaw={camera.yaw} pitch={camera.pitch} />
       <nav
@@ -436,6 +539,7 @@ export function TcsSky({
                 x2={to.x}
                 y2={to.y}
                 vectorEffect="non-scaling-stroke"
+                data-minor={satelliteById.has(a) || satelliteById.has(b)}
                 data-related={selected === a || selected === b}
               />
             );
@@ -454,6 +558,7 @@ export function TcsSky({
               className="tcs-map-node"
               data-topic={id}
               data-primary={primary}
+              data-satellite={satelliteById.has(id)}
               data-neighbor={focusConnections.has(id)}
               aria-label={node.title[locale]}
               aria-pressed={selected === id}

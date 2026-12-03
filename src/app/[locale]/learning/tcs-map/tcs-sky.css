@@ -371,3 +371,62 @@
     height: clamp(470px, calc(100svh - 196px), 830px);
   }
 }
+
+.tcs-sky .tcs-sky-wash {
+  background:
+    linear-gradient(
+      0deg,
+      #040d17aa,
+      transparent 20%,
+      transparent 81%,
+      #0612173d
+    ),
+    url("/images/tcs-ink-nebula.webp") center / cover;
+}
+.tcs-sky .tcs-sky-dust {
+  opacity: 0.46;
+}
+@media (min-width: 900px) {
+  .tcs-sky {
+    height: clamp(430px, calc(100svh - 265px), 800px);
+  }
+}
+.tcs-sky[data-compact="true"] .tcs-sky-wash {
+  background-position:
+    center,
+    42% center;
+}
+
+.tcs-sky .tcs-map-node .tcs-node-label {
+  background: #0b141a72;
+  border-radius: 3px;
+  padding-inline: 5px;
+}
+.tcs-sky .tcs-map-connections line {
+  opacity: 0.42;
+}
+
+.tcs-sky .tcs-map-node[data-satellite="true"] .tcs-node-mark {
+  transform-origin: center;
+  scale: 0.7;
+}
+.tcs-sky .tcs-map-node[data-satellite="true"] .tcs-node-label {
+  font-size: 12px;
+  margin-top: -7px;
+}
+.tcs-sky .tcs-map-connections line[data-minor="true"] {
+  stroke: #a9c5bd;
+  stroke-dasharray: 2 3;
+  opacity: 0.53;
+  animation: tcs-reader-in 230ms both;
+}
+.tcs-sky .tcs-map-node[data-satellite="true"] {
+  animation: tcs-reader-in 230ms both;
+  color: #94c6cf;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcs-sky .tcs-map-node[data-satellite="true"],
+  .tcs-sky .tcs-map-connections line[data-minor="true"] {
+    animation: none;
+  }
+}
