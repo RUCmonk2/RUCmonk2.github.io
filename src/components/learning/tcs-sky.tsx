@@ -362,6 +362,8 @@ export function TcsSky({
         )
       : [],
   );
+  const pullingFrom =
+    pull && layout[pull.node] ? project(layout[pull.node], camera) : null;
   const positions = Object.fromEntries(
     Object.entries(layout).map(([id, point]) => {
       const p = project(point, camera);
@@ -372,7 +374,12 @@ export function TcsSky({
             ? 0
             : 1
           : pullNeighbors.has(id)
-            ? 0.11
+            ? 0.22 /
+              (1 +
+                (pullingFrom
+                  ? Math.hypot(p.x - pullingFrom.x, p.y - pullingFrom.y)
+                  : 0) /
+                  32)
             : 0;
       const shift = pull?.shift ?? zero;
       return [

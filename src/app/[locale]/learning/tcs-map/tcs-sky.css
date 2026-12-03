@@ -637,3 +637,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.tcs-sky .tcs-map-stage[data-dragging="true"] .tcs-map-connections line {
+  transition: none;
+}
