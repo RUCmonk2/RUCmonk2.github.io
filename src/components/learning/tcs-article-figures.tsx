@@ -380,10 +380,12 @@ function Graph({
   marks,
   label,
   cut,
+  size = 11,
 }: {
   marks: Map<number, number | string>;
   label?: (i: number) => string;
   cut?: Set<number>;
+  size?: number;
 }) {
   return (
     <>
@@ -405,7 +407,7 @@ function Graph({
             <text
               x={(x1 + x2) / 2 + 5}
               y={(y1 + y2) / 2 - 5}
-              fontSize="11"
+              fontSize={size}
               fill={on ? gold : muted}
             >
               {label ? label(i) : w}
@@ -494,6 +496,7 @@ export function ThreeWaysFigure({ en }: { en: boolean }) {
           >
             <title>{`${name}: ${note}`}</title>
             <Graph
+              size={17}
               marks={order}
               label={(i) =>
                 order.has(i)

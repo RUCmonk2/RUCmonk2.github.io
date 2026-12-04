@@ -145,6 +145,8 @@ function explore(
       alpha = 0;
     button.style.transform = `translate(${x}px,${y + (planet ? 8 : 0)}px) scale(${size}) translate(-50%,${field ? "-50%" : "0"})`;
     button.style.opacity = String(alpha);
+    // While reading, labels under the article panel must not take clicks or focus.
+    if (shift > 0.5 && x > width * 0.28) alpha = Math.min(alpha, 0.2);
     const interactive = alpha > 0.3;
     button.style.pointerEvents = interactive ? "auto" : "none";
     button.tabIndex = interactive ? 0 : -1;
@@ -233,11 +235,13 @@ function explore(
           : star.importance === 2
             ? 1 - smoothstep(rig.distance, 1150, 1400)
             : starVisibility(star.importance, rig.distance);
+      // Hang the name below the halo, so a bright star never covers its own label up close.
       label(
         star.id,
         star.position,
         (hot ? 1 : named * (brightness > 0.6 ? 1 : brightness * 0.9 + 0.3)) *
           (keep && !keep.has(star.id) ? 0.35 : 1),
+        -star.haloSize * 0.12,
       );
     }
     for (const field of sky.fields) {
@@ -348,6 +352,7 @@ function explore(
   // The card's text is filled imperatively; reading opens only from its button.
   function card(title: string | null, text = "", read: string | null = null) {
     focus.dataset.on = title ? "true" : "false";
+    focus.inert = !title;
     if (!title) return;
     focus.querySelector("b")!.textContent = title;
     focus.querySelector("p")!.textContent = text;

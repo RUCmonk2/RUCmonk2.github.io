@@ -121,7 +121,8 @@ export function TcsInkMap({
     focusTitle.current =
       keyboard || window.matchMedia("(max-width: 720px)").matches;
     revealTop();
-    setView(nextView);
+    // The 3D sky keeps the reader's lens; the flat fallback switches to the node's view.
+    if (!use3D) setView(nextView);
     setSelected(node);
     writeLocation(
       (inResearch && node.kind !== "research" ? "research/" : "") + node.id,
@@ -151,7 +152,16 @@ export function TcsInkMap({
       const research = id.startsWith("research/");
       const node = byId.get(research ? id.slice(9) : id);
       const overview = views.find((key) => key === id) ?? "research";
-      setView(node ? (research ? "research" : viewFor(node)) : overview);
+      const keepLens = node && matchMedia(skyMedia).matches;
+      setView((current) =>
+        keepLens
+          ? current
+          : node
+            ? research
+              ? "research"
+              : viewFor(node)
+            : overview,
+      );
       setSelected(node ?? null);
     };
     restore();

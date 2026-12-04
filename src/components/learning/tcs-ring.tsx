@@ -29,7 +29,10 @@ export function matchesVenue(name: string, filter: string) {
 }
 function point(fraction: number) {
   const angle = (fraction - 0.25) * Math.PI * 2;
-  return [55 + 42 * Math.cos(angle), 55 + 42 * Math.sin(angle)].join(" ");
+  // Fixed precision keeps server and client markup identical (no hydration mismatch).
+  return [55 + 42 * Math.cos(angle), 55 + 42 * Math.sin(angle)]
+    .map((v) => v.toFixed(3))
+    .join(" ");
 }
 export function VenueRing({
   en,

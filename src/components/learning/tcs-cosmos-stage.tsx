@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefObject,
   useLayoutEffect,
+  useRef,
 } from "react";
 
 import type { LearningLocale } from "@/data/learning/types";
@@ -101,6 +102,12 @@ export function CosmosStage({
   onClose,
 }: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
   const en = locale === "en";
+  const panel = useRef<HTMLDivElement>(null);
+  // A new article always starts at its top, even though the panel itself persists.
+  useLayoutEffect(() => {
+    panel.current?.scrollTo(0, 0);
+  }, [selected]);
+  const reading = !!selected;
   // Pull the sky up under the floating navigation so it fills the viewport.
   useLayoutEffect(() => {
     const el = root.current;
@@ -186,6 +193,7 @@ export function CosmosStage({
           className="tcs-cosmos-focus"
           data-chrome
           data-on="false"
+          inert
           aria-live="polite"
         >
           <b />
@@ -199,16 +207,22 @@ export function CosmosStage({
         </aside>
       )}
 
-      <header className="tcs-cosmos-title" data-chrome>
+      <header className="tcs-cosmos-title" data-chrome inert={reading}>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </header>
-      <a className="tcs-cosmos-papers" href="#papers" data-chrome>
+      <a
+        className="tcs-cosmos-papers"
+        href="#papers"
+        data-chrome
+        inert={reading}
+      >
         {en ? `Paper index · ${paperCount} ↓` : `论文索引 · ${paperCount} 篇 ↓`}
       </a>
       <div
         className="tcs-cosmos-lens"
         data-chrome
+        inert={reading}
         role="group"
         aria-label={en ? "Lens" : "透镜"}
       >
@@ -240,15 +254,16 @@ export function CosmosStage({
             className="tcs-cosmos-back"
             data-chrome
             onClick={onClose}
-            tabIndex={selected ? 0 : -1}
+            inert={!reading}
           >
             {en ? "← Back to the sky (Esc)" : "← 回到星空（Esc）"}
           </button>
           <div
+            ref={panel}
             className="tcs-cosmos-reader"
             data-chrome
-            data-on={!!selected}
-            aria-hidden={!selected}
+            data-on={reading}
+            inert={!reading}
           >
             {reader}
           </div>
