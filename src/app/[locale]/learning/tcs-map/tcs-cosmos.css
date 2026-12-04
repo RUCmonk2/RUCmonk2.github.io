@@ -291,6 +291,72 @@
   }
 }
 
+.tcs-cosmos[data-link-hover="true"] {
+  cursor: pointer;
+}
+.tcs-cosmos-focus {
+  position: absolute;
+  z-index: 6;
+  right: 48px;
+  top: 50%;
+  width: 300px;
+  padding: 22px 24px;
+  border-radius: 10px;
+  background: rgba(10, 13, 17, 0.74);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 194, 122, 0.2);
+  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(16px, -50%);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.tcs-cosmos-focus[data-on="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+.tcs-cosmos-focus b {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--c-serif);
+  font-weight: 400;
+  font-size: 21px;
+  color: var(--c-gold);
+}
+.tcs-cosmos-focus p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: rgba(233, 228, 216, 0.8);
+}
+.tcs-cosmos-focus div {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+}
+:where(.tcs-cosmos-focus) button {
+  all: unset;
+  cursor: pointer;
+  padding-bottom: 3px;
+  font-size: 12.5px;
+  color: var(--c-dim);
+  border-bottom: 1px solid transparent;
+}
+.tcs-cosmos-focus button[data-act="read"] {
+  color: var(--c-paper);
+  border-color: var(--c-gold);
+}
+.tcs-cosmos-focus button[hidden] {
+  display: none;
+}
+.tcs-cosmos-focus button:focus-visible {
+  outline: 1px solid var(--c-gold);
+  outline-offset: 4px;
+}
+
 /* While the sky fills the view, the floating nav turns into dark glass. */
 html[data-tcs-sky="on"] .study-site .pure-nav {
   background: rgba(14, 17, 21, 0.42);

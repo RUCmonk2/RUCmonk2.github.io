@@ -245,3 +245,55 @@ export const researchLens = new Set([
   "logic",
   "sorting-networks",
 ]);
+
+/** One-line reasons for the star-to-star links, keyed "a|b" as in tcsEdges. */
+export const cosmosRelations: Record<string, { zh: string; en: string }> = {
+  "log-rank|rectangles": {
+    zh: "协议的每片叶子都是一个单色矩形；秩的次可加性给出 D(f) ≥ log₂ rank 的下界。",
+    en: "Every leaf of a protocol is a monochromatic rectangle; subadditivity of rank gives D(f) ≥ log₂ rank.",
+  },
+  "rectangles|index": {
+    zh: "同一套“切矩阵”的语言：单向协议里 Alice 只能发一次消息，INDEX 因此需要 Ω(n) 比特。",
+    en: "The same matrix-cutting language: with a single message from Alice, INDEX needs Ω(n) bits.",
+  },
+  "index|graph-streams": {
+    zh: "把流算法的内存状态当成 Alice 发给 Bob 的消息，INDEX 的通信下界就变成空间下界。",
+    en: "Treat a streaming algorithm's memory as Alice's message, and the INDEX bound becomes a space bound.",
+  },
+  "proof-simplification|sorting-networks": {
+    zh: "0-1 原理：比较器网络只要能排好所有 0/1 输入，就能排好任意输入。一个表示换掉了一段长证明。",
+    en: "The 0-1 principle: a comparator network that sorts every 0/1 input sorts everything. One representation replaces a long proof.",
+  },
+  "p-vs-np|sat-completeness": {
+    zh: "Cook–Levin 定理：每个 NP 问题都能多项式归约到 SAT，所以 SAT ∈ P 当且仅当 P = NP。",
+    en: "Cook–Levin: every NP problem reduces to SAT, so SAT ∈ P iff P = NP.",
+  },
+  "p-vs-np|eth": {
+    zh: "ETH 比 P ≠ NP 更强：它断言 3-SAT 需要 2^{Ω(n)} 时间，而不只是超多项式时间。",
+    en: "ETH strengthens P ≠ NP: 3-SAT needs 2^{Ω(n)} time, not merely superpolynomial time.",
+  },
+  "eth|seth": {
+    zh: "SETH 再进一步：k 越大，k-SAT 最优算法的指数底数越接近 2。",
+    en: "SETH goes further: as k grows, the best base for k-SAT tends to 2.",
+  },
+  "eth|sat-completeness": {
+    zh: "ETH 是关于 3-SAT 的断言；借助稀疏化引理，它能沿着归约传到许多其他问题。",
+    en: "ETH is a statement about 3-SAT; the sparsification lemma carries it along reductions to many other problems.",
+  },
+  "sat-completeness|two-sat": {
+    zh: "难度的分界线：2-SAT 用蕴含图的强连通分量就能在线性时间内解出，3-SAT 却是 NP 完全的。",
+    en: "Where hardness begins: 2-SAT is linear time via strongly connected components of the implication graph, 3-SAT is NP-complete.",
+  },
+  "sat-completeness|sorting-networks": {
+    zh: "判断一个比较器网络是否能排好所有输入，是 coNP 完全问题。",
+    en: "Deciding whether a comparator network sorts every input is coNP-complete.",
+  },
+  "mst|graph-streams": {
+    zh: "半流模型里，维护一棵生成森林、每遇到环就删掉最重的边，一遍就能得到 MST。",
+    en: "In the semi-streaming model, keep a spanning forest and drop the heaviest edge on each cycle: one pass gives the MST.",
+  },
+  "max-flow|graph-streams": {
+    zh: "只能扫描几遍、内存约为 n 的时候，最小割还能近似到什么程度？",
+    en: "With a few passes and about n memory, how well can a minimum cut be approximated?",
+  },
+};

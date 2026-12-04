@@ -39,6 +39,7 @@ export function cosmosElements(root: HTMLElement) {
   return {
     labels,
     peek: root.querySelector<HTMLElement>(".tcs-cosmos-peek")!,
+    focus: root.querySelector<HTMLElement>(".tcs-cosmos-focus")!,
     scale: root.querySelector<HTMLElement>(".tcs-cosmos-scale i")!,
   };
 }
@@ -167,6 +168,23 @@ export function CosmosStage({
         <em />
       </div>
       <div className="tcs-cosmos-vignette" aria-hidden="true" />
+      {mode === "3d" && (
+        <aside
+          className="tcs-cosmos-focus"
+          data-chrome
+          data-on="false"
+          aria-live="polite"
+        >
+          <b />
+          <p />
+          <div>
+            <button data-act="read">{en ? "Read →" : "进入阅读 →"}</button>
+            <button data-act="back">
+              {en ? "← Back to the sky (Esc)" : "← 回到全景（Esc）"}
+            </button>
+          </div>
+        </aside>
+      )}
 
       <header className="tcs-cosmos-title" data-chrome>
         <h1>{title}</h1>
@@ -206,8 +224,8 @@ export function CosmosStage({
       <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
         {mode === "3d"
           ? en
-            ? "Drag to orbit · Shift-drag to pan · Click to read · Double-click to fly"
-            : "拖动转向 · Shift 拖动平移 · 单击阅读 · 双击飞近"
+            ? "Drag to orbit · Shift-drag to pan · Click a star or link to centre it"
+            : "拖动转向 · Shift 拖动平移 · 点击星或连线居中"
           : en
             ? "Drag to roam · pinch to zoom · click a star to read"
             : "拖动漫游 · 双指捏合缩放 · 点击星辰深读"}

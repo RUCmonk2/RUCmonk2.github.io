@@ -64,22 +64,42 @@ function cloudTexture(random: () => number) {
 }
 
 function makeDust(random: () => number, pixelRatio: number) {
-  const count = 7000;
+  // A slab of dust around the map, plus a far shell so every direction has stars.
+  const slab = 7000,
+    count = slab + 4500;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const phases = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    positions.set(
-      [
-        (random() - 0.5) * 4200,
-        (random() - 0.5) * 2800,
-        -1800 + random() * 2200,
-      ],
-      i * 3,
-    );
+    if (i < slab)
+      positions.set(
+        [
+          (random() - 0.5) * 4200,
+          (random() - 0.5) * 2800,
+          -1800 + random() * 2200,
+        ],
+        i * 3,
+      );
+    else {
+      const u = random() * 2 - 1,
+        theta = random() * 6.283,
+        r = 2800 + random() * 2200,
+        q = Math.sqrt(1 - u * u);
+      positions.set(
+        [r * q * Math.cos(theta), r * u, r * q * Math.sin(theta)],
+        i * 3,
+      );
+    }
     colors.set(random() < 0.12 ? [0.95, 0.8, 0.55] : [0.84, 0.89, 0.92], i * 3);
-    sizes[i] = random() < 0.04 ? 5 + random() * 4 : 1.2 + random() * 2.6;
+    sizes[i] =
+      i >= slab
+        ? random() < 0.05
+          ? 7 + random() * 4
+          : 3 + random() * 3
+        : random() < 0.04
+          ? 5 + random() * 4
+          : 1.2 + random() * 2.6;
     phases[i] = random() * 6.28;
   }
   const geometry = new THREE.BufferGeometry();
@@ -165,19 +185,25 @@ export function createCosmosScene(
     "/images/tcs-ink-nebula.webp",
   );
   backdrop.colorSpace = THREE.SRGBColorSpace;
+  // A full inside-out sphere that rides with the camera, so no edge is ever visible.
+  // One mirrored tile spans 180°, centred straight ahead; the seams sit at ±90° and
+  // at the poles, outside the orbit limits.
+  backdrop.wrapS = backdrop.wrapT = THREE.MirroredRepeatWrapping;
+  backdrop.repeat.set(2, 1);
   textures.add(backdrop);
-  const ink = new THREE.Mesh(
-    new THREE.PlaneGeometry(22000, 13600),
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(6000, 64, 32),
     new THREE.MeshBasicMaterial({
       map: backdrop,
+      side: THREE.BackSide,
       transparent: true,
       opacity: 0.42,
       fog: false,
       depthWrite: false,
     }),
   );
-  ink.position.z = -2600;
-  scene.add(ink);
+  dome.renderOrder = -1;
+  scene.add(dome);
   const dust = makeDust(random, pixelRatio);
   scene.add(dust);
 
@@ -273,6 +299,7 @@ export function createCosmosScene(
     scene.add(line);
     return [{ a, b, curve, line, field: !starById.has(a) || !starById.has(b) }];
   });
+  type CosmosLink = (typeof links)[number];
   const flows = Array.from({ length: 2 }, () =>
     sprite(glow, 0xffe6b4, 26, new THREE.Vector3()),
   );
@@ -313,7 +340,10 @@ export function createCosmosScene(
     lens: CosmosLens,
     hover: string | null,
     focus: string | null,
+    activeLink: CosmosLink | null = null,
   ) {
+    // While a link is hovered or focused, it alone is lit.
+    if (activeLink) hover = focus = null;
     dust.material.uniforms.time.value = time;
     for (const [id, alpha] of brightness)
       brightness.set(
@@ -345,7 +375,12 @@ export function createCosmosScene(
     let flowIndex = 0;
     for (const link of links) {
       const { a, b, field, line } = link;
-      const hot = a === hover || b === hover || a === focus || b === focus;
+      const hot =
+        link === activeLink ||
+        a === hover ||
+        b === hover ||
+        a === focus ||
+        b === focus;
       const research =
         lens === "research" && researchLens.has(a) && researchLens.has(b);
       const base = hot
@@ -364,12 +399,12 @@ export function createCosmosScene(
         (hot ? 1 : Math.min(brightness.get(a)!, brightness.get(b)!));
       if (
         !field &&
-        (a === source || b === source) &&
+        (link === activeLink || a === source || b === source) &&
         flowIndex < flows.length
       ) {
         const u = (time * 0.32 + flowIndex * 0.5) % 1;
         const flow = flows[flowIndex++];
-        link.curve.getPoint(a === source ? u : 1 - u, flow.position);
+        link.curve.getPoint(b === source ? 1 - u : u, flow.position);
         flow.material.opacity = 0.95;
       }
     }
@@ -381,6 +416,8 @@ export function createCosmosScene(
     stars,
     fields,
     planets,
+    links,
+    dome,
     starById,
     brightness,
     moveStar,

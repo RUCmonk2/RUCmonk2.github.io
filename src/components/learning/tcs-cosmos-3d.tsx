@@ -7,6 +7,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
+import { cosmosRelations } from "@/data/tcs-cosmos";
+
 import { TcsCosmos } from "./tcs-cosmos";
 import { createCosmosScene, starVisibility } from "./tcs-cosmos-scene";
 import {
@@ -34,6 +36,7 @@ function makeRig() {
 type Rig = ReturnType<typeof makeRig>;
 type Point = { x: number; y: number };
 type Sky = ReturnType<typeof createCosmosScene>;
+type Link = Sky["links"][number];
 
 function aim(
   camera: THREE.PerspectiveCamera,
@@ -63,7 +66,7 @@ function explore(
   fallback: () => void,
   signal: AbortSignal,
 ) {
-  const { labels, peek, scale } = cosmosElements(section);
+  const { labels, peek, scale, focus } = cosmosElements(section);
   const rig = makeRig(),
     goal = makeRig();
   const options = { signal };
@@ -75,7 +78,9 @@ function explore(
     inView = false,
     frame = 0;
   let hover: string | null = null,
-    focused: string | null = null;
+    focused: string | null = null,
+    hoverLink: Link | null = null,
+    focusLink: Link | null = null;
   let flight: { from: Rig; to: Rig; start: number } | null = null;
   const parallax = new THREE.Vector2(),
     pointerParallax = new THREE.Vector2();
@@ -161,8 +166,16 @@ function explore(
       clamp(rig.yaw + parallax.x, -0.61, 0.61),
       clamp(rig.pitch + parallax.y, -0.35, 0.35),
     );
+    sky.dome.position.copy(camera.position);
     const { lens } = props();
-    sky.animate(now / 1000, rig.distance, lens, hover, focused);
+    sky.animate(
+      now / 1000,
+      rig.distance,
+      lens,
+      hover,
+      focused,
+      hover ? null : (hoverLink ?? focusLink),
+    );
     try {
       composer.render();
     } catch {
@@ -209,30 +222,68 @@ function explore(
     if (!id || labels.get(id)?.dataset.kind === "planet")
       peek.dataset.on = "false";
   }
-  function fly(id: string | null) {
-    const star = id ? sky.starById.get(id) : undefined;
-    const to = makeRig();
-    to.distance = homeDistance;
-    if (star) {
-      to.target.copy(star.position);
-      to.target.x += 70;
-      to.distance = 520;
-      to.yaw = clamp(
-        rig.yaw * 0.4 + (star.position.x > 0 ? 0.12 : -0.12),
-        -0.61,
-        0.61,
-      );
-      to.pitch = 0.06;
-    }
-    focused = id;
+  function launch(to: Rig) {
     setHover(null);
     pointerParallax.set(0, 0);
-    touched = !!star;
     flight = {
       from: { ...rig, target: rig.target.clone() },
       to,
       start: performance.now(),
     };
+  }
+  // Centre a point without turning the camera: only target and distance move.
+  function glide(target: THREE.Vector3, distance: number) {
+    touched = true;
+    launch({
+      target: target.clone(),
+      distance: clamp(distance, minDistance, maxDistance),
+      yaw: goal.yaw,
+      pitch: goal.pitch,
+    });
+  }
+  function home() {
+    focused = null;
+    focusLink = null;
+    touched = false;
+    card(null);
+    launch({ ...makeRig(), distance: homeDistance });
+  }
+  const name = (id: string) => cosmosNodeById.get(id)?.title[props().locale];
+  // The card's text is filled imperatively; reading opens only from its button.
+  function card(title: string | null, text = "", read: string | null = null) {
+    focus.dataset.on = title ? "true" : "false";
+    if (!title) return;
+    focus.querySelector("b")!.textContent = title;
+    focus.querySelector("p")!.textContent = text;
+    const button = focus.querySelector<HTMLButtonElement>("[data-act=read]")!;
+    button.hidden = !read;
+    button.dataset.id = read ?? "";
+  }
+  function centre(id: string) {
+    const position = sky.positions.get(id);
+    const node = cosmosNodeById.get(id);
+    if (!position || !node) return;
+    focused = id;
+    focusLink = null;
+    glide(position, Math.min(Math.max(goal.distance, 560), 900));
+    card(node.title[props().locale], node.question[props().locale], id);
+  }
+  function centreLink(link: Link) {
+    focused = null;
+    focusLink = link;
+    const { a, b, curve } = link;
+    glide(
+      curve.getPoint(0.5),
+      Math.max(560, curve.v0.distanceTo(curve.v2) * 1.45),
+    );
+    const en = props().locale === "en";
+    const relation =
+      cosmosRelations[`${a}|${b}`] ?? cosmosRelations[`${b}|${a}`];
+    card(
+      `${name(a)} ↔ ${name(b)}`,
+      relation?.[props().locale] ??
+        (en ? "These two are linked on the map." : "这两颗星在图谱中相连。"),
+    );
   }
 
   const local = (e: { clientX: number; clientY: number }): Point => {
@@ -245,6 +296,43 @@ function explore(
     el instanceof Element
       ? (el.closest<HTMLElement>("[data-id]")?.dataset.id ?? null)
       : null;
+  // Screen-space link picking: distance from the pointer to the projected curve.
+  const ends = [new THREE.Vector3(), new THREE.Vector3()];
+  function pickLink(p: Point) {
+    let best: Link | null = null,
+      radius = 9;
+    for (const link of sky.links) {
+      if (link.line.material.opacity < 0.05) continue;
+      let previous: Point | null = null;
+      for (let i = 0; i <= 16; i++) {
+        const q = link.curve.getPoint(i / 16, ends[i % 2]).project(camera);
+        const point =
+          q.z > 1
+            ? null
+            : { x: ((q.x + 1) * width) / 2, y: ((1 - q.y) * height) / 2 };
+        if (point && previous) {
+          const vx = point.x - previous.x,
+            vy = point.y - previous.y;
+          const t = clamp(
+            ((p.x - previous.x) * vx + (p.y - previous.y) * vy) /
+              (vx * vx + vy * vy || 1),
+            0,
+            1,
+          );
+          const d = Math.hypot(
+            previous.x + t * vx - p.x,
+            previous.y + t * vy - p.y,
+          );
+          if (d < radius) {
+            radius = d;
+            best = link;
+          }
+        }
+        previous = point;
+      }
+    }
+    return best;
+  }
   function pick(e: PointerEvent, p: Point) {
     const id = labelId(e.target);
     if (id) return id;
@@ -323,21 +411,29 @@ function explore(
       Math.hypot(p.x - pending.point.x, p.y - pending.point.y) < 18
     );
   }
+  // One click centres a star or a link; a double click on empty sky zooms in.
   function tap(id: string | null, p: Point) {
-    if (sameTap(id, p)) {
+    if (id) {
       clearTap();
-      if (id && sky.starById.has(id)) fly(id);
-      else if (!id) zoomAt(1 / 1.5, p);
+      centre(id);
+      return;
+    }
+    const link = pickLink(p);
+    if (link) {
+      clearTap();
+      centreLink(link);
+      return;
+    }
+    if (sameTap(null, p)) {
+      clearTap();
+      zoomAt(1 / 1.5, p);
       return;
     }
     clearTap();
     pending = {
-      id,
+      id: null,
       point: p,
-      timer: window.setTimeout(() => {
-        pending = null;
-        if (id) props().onSelect(cosmosNodeById.get(id)!);
-      }, 400),
+      timer: window.setTimeout(() => (pending = null), 400),
     };
   }
 
@@ -407,7 +503,10 @@ function explore(
           (p.x / width - 0.5) * 0.03,
           -(p.y / height - 0.5) * 0.02,
         );
-        setHover(chrome(e.target) ? null : pick(e, p));
+        const id = chrome(e.target) ? null : pick(e, p);
+        setHover(id);
+        hoverLink = id || chrome(e.target) ? null : pickLink(p);
+        section.dataset.linkHover = hoverLink ? "true" : "false";
       }
       return;
     }
@@ -449,7 +548,18 @@ function explore(
     "pointerleave",
     () => {
       setHover(null);
+      hoverLink = null;
       pointerParallax.set(0, 0);
+    },
+    options,
+  );
+  focus.addEventListener(
+    "click",
+    (e) => {
+      const act = (e.target as Element).closest<HTMLElement>("[data-act]");
+      if (act?.dataset.act === "back") home();
+      else if (act?.dataset.act === "read" && act.dataset.id)
+        props().onSelect(cosmosNodeById.get(act.dataset.id)!);
     },
     options,
   );
@@ -522,7 +632,7 @@ function explore(
       if (e.defaultPrevented || !inView || document.hidden) return;
       if (e.key === "Escape") {
         clearTap();
-        fly(null);
+        home();
         return;
       }
       if (!section.contains(e.target as Node)) return;
