@@ -545,6 +545,19 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   margin-top: 44px;
   scroll-margin-top: 96px;
 }
+/* A display formula wider than the column scrolls on its own instead of spilling out. */
+.tcs-article .galois-formula {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.tcs-article .katex-display {
+  margin-inline: 0;
+  padding-bottom: 2px;
+}
+.tcs-article-main {
+  min-width: 0;
+}
 .tcs-kicker,
 .tcs-beat {
   display: block;
