@@ -405,13 +405,24 @@ export function TcsInkMap({
               data-reading-node={node.id}
             >
               {clrsSections.has(node.id) ? (
-                <TcsClrsReader
-                  node={node}
-                  en={en}
-                  lookup={(id) => byId.get(id)}
-                  onJump={(next) => choose(next)}
-                  onFollow={followRecall}
-                />
+                <>
+                  <TcsClrsReader
+                    node={node}
+                    en={en}
+                    lookup={(id) => byId.get(id)}
+                    onJump={(next) => choose(next)}
+                    onFollow={followRecall}
+                  />
+                  {/* A CLRS study node that also has a long-form article keeps it below. */}
+                  {active && hasArticle(node.id) && (
+                    <TcsArticle
+                      key={node.id}
+                      node={node}
+                      en={en}
+                      onJump={(next) => choose(next)}
+                    />
+                  )}
+                </>
               ) : active ? (
                 reader
               ) : null}
