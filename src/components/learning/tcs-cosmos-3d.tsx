@@ -81,7 +81,22 @@ function explore(
     focused: string | null = null,
     hoverLink: Link | null = null,
     focusLink: Link | null = null;
-  let flight: { from: Rig; to: Rig; start: number } | null = null;
+  let flight: {
+    from: Rig;
+    to: Rig;
+    start: number;
+    duration: number;
+    // Reading transitions decelerate like cubic-bezier(.22,1,.36,1); free flights ease in and out.
+    reading: boolean;
+    shift: [number, number];
+  } | null = null;
+  // 0 = sky centred in the viewport, 1 = centred in the left reading column (14% of the width).
+  let shift = 0;
+  let shown: string | null | undefined;
+  let before: Rig | null = null;
+  let keep: Set<string> | null = null;
+  // Velocity of the last drag, in px per frame, so orbit and pan coast after release.
+  const coast = { x: 0, y: 0, pan: false };
   const parallax = new THREE.Vector2(),
     pointerParallax = new THREE.Vector2();
   const projected = new THREE.Vector3();
@@ -93,6 +108,7 @@ function explore(
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     composer.setSize(width, height);
+    sky.setSize(width, height);
     homeDistance = clamp(
       Math.max(560 / halfFov, 880 / (halfFov * camera.aspect)),
       minDistance,
@@ -138,10 +154,16 @@ function explore(
 
   function draw(now: number) {
     frame = 0;
+    syncReading();
     if (flight) {
-      const u = Math.min(1, (now - flight.start) / 1300);
-      const ease = u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2;
+      const u = Math.min(1, (now - flight.start) / flight.duration);
+      const ease = flight.reading
+        ? 1 - (1 - u) ** 5
+        : u < 0.5
+          ? 4 * u ** 3
+          : 1 - (-2 * u + 2) ** 3 / 2;
       const { from, to } = flight;
+      shift = lerp(flight.shift[0], flight.shift[1], ease);
       rig.target.lerpVectors(from.target, to.target, ease);
       rig.distance = lerp(from.distance, to.distance, ease);
       rig.yaw = lerp(from.yaw, to.yaw, ease);
@@ -154,6 +176,14 @@ function explore(
       goal.target.copy(rig.target);
       if (u === 1) flight = null;
     } else {
+      if (!drag && Math.hypot(coast.x, coast.y) > 0.05) {
+        if (coast.pan) pan(coast.x, coast.y);
+        else orbit(coast.x, coast.y);
+        coast.x *= 0.92;
+        coast.y *= 0.92;
+      }
+      // An interrupted transition still settles the viewport where the reading state wants it.
+      shift = lerp(shift, shown ? 1 : 0, 0.15);
       rig.target.lerp(goal.target, 0.11);
       rig.distance = lerp(rig.distance, goal.distance, 0.11);
       rig.yaw = lerp(rig.yaw, goal.yaw, 0.11);
@@ -166,6 +196,16 @@ function explore(
       clamp(rig.yaw + parallax.x, -0.61, 0.61),
       clamp(rig.pitch + parallax.y, -0.35, 0.35),
     );
+    if (shift > 0.001)
+      camera.setViewOffset(
+        width,
+        height,
+        shift * 0.36 * width,
+        0,
+        width,
+        height,
+      );
+    else camera.clearViewOffset();
     sky.dome.position.copy(camera.position);
     const { lens } = props();
     sky.animate(
@@ -175,6 +215,7 @@ function explore(
       hover,
       focused,
       hover ? null : (hoverLink ?? focusLink),
+      keep,
     );
     try {
       composer.render();
@@ -185,13 +226,18 @@ function explore(
     for (const star of sky.stars) {
       const brightness = sky.brightness.get(star.id)!;
       const hot = star.id === hover || star.id === focused;
+      // Semantic zoom: far away only lens-lit names show; the rest appear as you close in.
+      const named =
+        star.importance === 1 || brightness > 0.6
+          ? 1
+          : star.importance === 2
+            ? 1 - smoothstep(rig.distance, 1150, 1400)
+            : starVisibility(star.importance, rig.distance);
       label(
         star.id,
         star.position,
-        hot
-          ? 1
-          : starVisibility(star.importance, rig.distance) *
-              (brightness > 0.6 ? 1 : brightness * 0.9),
+        (hot ? 1 : named * (brightness > 0.6 ? 1 : brightness * 0.9 + 0.3)) *
+          (keep && !keep.has(star.id) ? 0.35 : 1),
       );
     }
     for (const field of sky.fields) {
@@ -222,14 +268,64 @@ function explore(
     if (!id || labels.get(id)?.dataset.kind === "planet")
       peek.dataset.on = "false";
   }
-  function launch(to: Rig) {
+  function launch(to: Rig, duration = 1100, reading = false, toShift = shift) {
     setHover(null);
     pointerParallax.set(0, 0);
     flight = {
       from: { ...rig, target: rig.target.clone() },
       to,
       start: performance.now(),
+      duration,
+      reading,
+      shift: [shift, toShift],
     };
+  }
+  const snapshot = (r: Rig): Rig => ({ ...r, target: r.target.clone() });
+  // Follow the page's reading state: enter, switch between articles, or leave.
+  function syncReading() {
+    const id = props().selected ?? null;
+    if (id === shown) return;
+    const first = shown === undefined;
+    const entering = !shown && id;
+    shown = id;
+    card(null);
+    focusLink = null;
+    focused = id;
+    if (!id) {
+      keep = null;
+      const back = before ?? { ...makeRig(), distance: homeDistance };
+      before = null;
+      if (first) return;
+      touched = true;
+      launch(back, 700, true, 0);
+      return;
+    }
+    keep = new Set([id]);
+    for (const { a, b } of sky.links) {
+      if (a === id) keep.add(b);
+      if (b === id) keep.add(a);
+    }
+    const position = sky.positions.get(id) ?? goal.target;
+    touched = true;
+    if (first || entering) {
+      // Leaving restores where the camera was headed, even if a glide was still running.
+      before = snapshot(flight ? flight.to : goal);
+      const side = position.x > goal.target.x ? -1 : 1;
+      const to = {
+        target: position.clone(),
+        distance: clamp(goal.distance / 1.6, 420, maxDistance),
+        yaw: clamp(goal.yaw + side * 0.18, -0.61, 0.61),
+        pitch: goal.pitch,
+      };
+      if (first) {
+        Object.assign(rig, snapshot(to));
+        Object.assign(goal, snapshot(to));
+        shift = 1;
+        return;
+      }
+      launch(to, 700, true, 1);
+    } else
+      launch({ ...snapshot(goal), target: position.clone() }, 400, true, 1);
   }
   // Centre a point without turning the camera: only target and distance move.
   function glide(target: THREE.Vector3, distance: number) {
@@ -265,7 +361,8 @@ function explore(
     if (!position || !node) return;
     focused = id;
     focusLink = null;
-    glide(position, Math.min(Math.max(goal.distance, 560), 900));
+    // Stars come in close enough for their satellites to unfold; fields stay wider.
+    glide(position, sky.starById.has(id) ? 600 : 900);
     card(node.title[props().locale], node.question[props().locale], id);
   }
   function centreLink(link: Link) {
@@ -369,6 +466,10 @@ function explore(
       .addScaledVector(up, (1 - (2 * p.y) / height) * span);
     goal.distance = distance;
   }
+  function orbit(dx: number, dy: number) {
+    goal.yaw = clamp(goal.yaw - dx * 0.0042, -0.61, 0.61);
+    goal.pitch = clamp(goal.pitch + dy * 0.0036, -0.35, 0.35);
+  }
   function pan(dx: number, dy: number) {
     const k = (rig.distance * halfFov * 2) / height;
     goal.target
@@ -397,6 +498,7 @@ function explore(
     plane: THREE.Plane | null;
     offset: THREE.Vector3;
   } | null = null;
+  let coastAt = 0;
   const touches = new Map<number, Point>();
   let pinchSpan = 0,
     safariScale = 0;
@@ -413,6 +515,12 @@ function explore(
   }
   // One click centres a star or a link; a double click on empty sky zooms in.
   function tap(id: string | null, p: Point) {
+    if (props().selected) {
+      // While reading, the left column is a navigator: a star opens its article.
+      const node = id ? cosmosNodeById.get(id) : undefined;
+      if (node) props().onSelect(node);
+      return;
+    }
     if (id) {
       clearTap();
       centre(id);
@@ -457,6 +565,7 @@ function explore(
       }
     }
     flight = null;
+    coast.x = coast.y = 0;
     const id = pick(e, p);
     const pan = e.shiftKey || e.button === 2;
     // Hold the first selection while the second press may still turn into a drag.
@@ -523,9 +632,12 @@ function explore(
     if (drag.pan) pan(dx, dy);
     else if (drag.plane && drag.id) {
       if (intersect(p, drag.plane)) sky.moveStar(drag.id, hit.add(drag.offset));
-    } else {
-      goal.yaw = clamp(goal.yaw - dx * 0.0042, -0.61, 0.61);
-      goal.pitch = clamp(goal.pitch + dy * 0.0036, -0.35, 0.35);
+    } else orbit(dx, dy);
+    if (!drag.plane) {
+      coast.x = coast.x * 0.5 + dx * 0.5;
+      coast.y = coast.y * 0.5 + dy * 0.5;
+      coast.pan = drag.pan;
+      coastAt = performance.now();
     }
   }
   function end(e: PointerEvent) {
@@ -535,6 +647,9 @@ function explore(
     if (e.type === "pointerup" && !drag.moved && !drag.pan)
       tap(drag.id, local(e));
     if (e.type !== "pointerup") clearTap();
+    // A pause before release means no throw.
+    if (performance.now() - coastAt > 80) coast.x = coast.y = 0;
+    if (drag.plane) sky.releaseStar();
     drag = null;
     delete section.dataset.dragging;
   }
@@ -632,7 +747,8 @@ function explore(
       if (e.defaultPrevented || !inView || document.hidden) return;
       if (e.key === "Escape") {
         clearTap();
-        home();
+        if (props().selected) props().onClose?.();
+        else home();
         return;
       }
       if (!section.contains(e.target as Node)) return;

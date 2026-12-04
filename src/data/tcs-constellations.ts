@@ -191,6 +191,300 @@ export const tcsSatellites = [
     },
     [-9, 15, 0.13],
   ),
+  child(
+    "computability",
+    "rice-theorem",
+    { zh: "Rice 定理", en: "Rice's theorem" },
+    {
+      zh: "能否写一个程序，判断任意程序是否永远只输出偶数？",
+      en: "Can a program decide whether any given program only ever outputs even numbers?",
+    },
+    {
+      zh: "程序“做什么”的任何非平凡性质都不可判定。证明把停机问题嵌进去：先模拟输入程序，若它停机，再表现出目标性质。于是能判定该性质，就能判定停机。",
+      en: "Every nontrivial property of what a program computes is undecidable. Embed halting: run the given machine first, and only if it halts behave like a program with the property.",
+    },
+    [-12, -10, 0.17],
+  ),
+  child(
+    "randomness",
+    "pit",
+    { zh: "多项式恒等检验", en: "Polynomial identity testing" },
+    {
+      zh: "两个巨大的代数式是否恒等，随手代入几个数能判断吗？",
+      en: "Can plugging in a few random numbers tell whether two huge algebraic expressions are identical?",
+    },
+    {
+      zh: "Schwartz–Zippel 引理：非零的 d 次多项式在有限集 S 上随机取点，取到零点的概率至多 d/|S|。随机算法因此很简单；能否确定性地做到仍是开放问题。Kabanets–Impagliazzo 证明，把它去随机化会推出新的电路下界。",
+      en: "Schwartz–Zippel: a nonzero degree-d polynomial vanishes at a random point of Sⁿ with probability at most d/|S|. Deterministic polynomial-time PIT is open, and Kabanets–Impagliazzo showed that derandomizing it would imply new circuit lower bounds.",
+    },
+    [13, -12, -0.19],
+  ),
+  child(
+    "randomness",
+    "primality",
+    { zh: "素性检验", en: "Primality testing" },
+    {
+      zh: "判断一个数是不是素数，必须靠掷硬币吗？",
+      en: "Must primality testing flip coins?",
+    },
+    {
+      zh: "Miller–Rabin 是快速的随机算法。2002 年 Agrawal、Kayal、Saxena 证明 PRIMES ∈ P。核心是检验多项式恒等式 (x+a)ⁿ ≡ xⁿ+a，模 n 和 xʳ−1 进行。这是去随机化的著名成功案例。",
+      en: "Miller–Rabin is a fast randomized test. In 2002 Agrawal, Kayal and Saxena showed PRIMES ∈ P by checking the polynomial identity (x+a)ⁿ ≡ xⁿ+a modulo n and xʳ−1, a celebrated derandomization.",
+    },
+    [10, -9, 0.2],
+  ),
+  child(
+    "randomness",
+    "expanders",
+    { zh: "扩张图", en: "Expander graphs" },
+    {
+      zh: "边很少的图，能不能像完全图一样“连得很好”？",
+      en: "Can a sparse graph be as well connected as a complete one?",
+    },
+    {
+      zh: "扩张图的度数固定，却有很大的谱间隙，随机游走走几步就混合均匀。它能节省随机比特、构造好的纠错码。Reingold 2005 年用它证明了无向连通性可在对数空间内判定（SL = L）。",
+      en: "Expanders have constant degree but a large spectral gap, so random walks mix in a few steps. They save random bits, build good codes, and gave Reingold's 2005 proof that undirected connectivity is in log space (SL = L).",
+    },
+    [12, 11, 0.06],
+  ),
+  child(
+    "information",
+    "entropy",
+    { zh: "香农熵", en: "Shannon entropy" },
+    {
+      zh: "一条消息平均至少需要多少比特？",
+      en: "How many bits does a message need on average?",
+    },
+    {
+      zh: "H(X) = −Σ p log₂ p。信源编码定理说，最优前缀码的平均长度落在 [H, H+1) 之内。熵也是通信复杂度里信息论下界的基本工具。",
+      en: "H(X) = −Σ p log₂ p. The source coding theorem puts the optimal prefix code's average length in [H, H+1). Entropy is also the basic tool behind information-theoretic communication lower bounds.",
+    },
+    [-9, -14, 0.17],
+  ),
+  child(
+    "information",
+    "error-correcting-codes",
+    { zh: "纠错码", en: "Error-correcting codes" },
+    {
+      zh: "加多少冗余，才能纠正 t 个错？",
+      en: "How much redundancy corrects t errors?",
+    },
+    {
+      zh: "码字两两之间的汉明距离至少为 2t+1 时，就能纠正 t 个错误。香农 1948 年给出了信道容量。Reed–Solomon 码等代数构造让纠错变得高效，它们也出现在 PCP 和去随机化中。",
+      en: "Minimum distance 2t+1 corrects t errors. Shannon (1948) fixed channel capacity; algebraic codes such as Reed–Solomon make decoding efficient and reappear in PCPs and derandomization.",
+    },
+    [13, -13, 0.11],
+  ),
+  child(
+    "information",
+    "information-complexity",
+    { zh: "信息复杂度", en: "Information complexity" },
+    {
+      zh: "对话记录泄露了多少关于输入的信息？",
+      en: "How much does a transcript reveal about the inputs?",
+    },
+    {
+      zh: "通信量至少等于对话记录揭示的信息量。信息量在独立副本上可加，因此能证明直和定理。INDEX 和 DISJOINTNESS 的经典下界都可以这样得到。",
+      en: "Communication is at least the information a transcript reveals. Information adds up over independent copies, which yields direct-sum theorems and clean lower bounds for INDEX and DISJOINTNESS.",
+    },
+    [-14, -10, 0.11],
+  ),
+  child(
+    "cryptography",
+    "one-way-functions",
+    { zh: "单向函数", en: "One-way functions" },
+    {
+      zh: "有没有容易计算、却难以求逆的函数？",
+      en: "Is there a function easy to compute but hard to invert?",
+    },
+    {
+      zh: "单向函数是私钥密码学的最小假设。HILL 证明它能构造伪随机生成器，进而构造对称加密与签名。它的存在蕴含 P ≠ NP，但反过来未知。",
+      en: "One-way functions are the minimal assumption for private-key cryptography: by HILL they yield pseudorandom generators, encryption and signatures. Their existence implies P ≠ NP; the converse is unknown.",
+    },
+    [11, 13, 0.12],
+  ),
+  child(
+    "cryptography",
+    "public-key",
+    { zh: "公钥密码", en: "Public-key cryptography" },
+    {
+      zh: "从未见面的两个人，怎样在公开信道上商定密钥？",
+      en: "How can strangers agree on a key over a public channel?",
+    },
+    {
+      zh: "Diffie–Hellman（1976）与 RSA（1977）把安全性建立在离散对数、大数分解等数论难题上。Shor 算法能在量子计算机上解决这两个问题，这推动了格密码的发展。",
+      en: "Diffie–Hellman (1976) and RSA (1977) rest on discrete logarithms and factoring. Shor's algorithm solves both on a quantum computer, which drives the move to lattice-based schemes.",
+    },
+    [11, 9, 0.15],
+  ),
+  child(
+    "cryptography",
+    "zero-knowledge",
+    { zh: "零知识证明", en: "Zero-knowledge proofs" },
+    {
+      zh: "能否让人相信你知道一个解，却不透露这个解的任何内容？",
+      en: "Can you convince someone you know a solution without revealing anything about it?",
+    },
+    {
+      zh: "Goldwasser–Micali–Rackoff（1985）定义了零知识。GMW（1986）证明，若单向函数存在，每个 NP 语言都有零知识证明。例如证明者每轮随机置换图三着色的颜色，验证者只抽查一条边。",
+      en: "Defined by Goldwasser–Micali–Rackoff (1985). GMW (1986) showed that if one-way functions exist, every NP language has a zero-knowledge proof: e.g. permute a 3-colouring each round and let the verifier inspect one edge.",
+    },
+    [-8, -11, -0.11],
+  ),
+  child(
+    "cryptography",
+    "pseudorandom-functions",
+    { zh: "伪随机函数", en: "Pseudorandom functions" },
+    {
+      zh: "一个短密钥，能否撑起一张看起来完全随机的巨大函数表？",
+      en: "Can a short key stand in for an exponentially large random table?",
+    },
+    {
+      zh: "GGM（1984）把长度加倍的伪随机生成器排成一棵深度为 n 的二叉树，输入的每一位决定向左还是向右走。对多项式时间的区分者，它与真随机函数不可区分。",
+      en: "GGM (1984) arranges a length-doubling generator in a depth-n tree; each input bit picks left or right. No polynomial-time distinguisher tells it from a random function.",
+    },
+    [14, 11, 0.0],
+  ),
+  child(
+    "connections",
+    "pac-learning",
+    { zh: "PAC 学习", en: "PAC learning" },
+    {
+      zh: "看多少个例子，才能大概率学到近似正确的规则？",
+      en: "How many examples make a rule probably approximately correct?",
+    },
+    {
+      zh: "Valiant（1984）提出 PAC 模型。对一个概念类，所需样本数大致与它的 VC 维成正比。计算复杂度在这里很关键：有些类样本够用，但在密码学假设下无法高效学习。",
+      en: "Valiant (1984). The sample complexity of a class scales with its VC dimension; computation matters too: some classes are learnable from few samples yet hard to learn efficiently under cryptographic assumptions.",
+    },
+    [12, 12, 0.03],
+  ),
+  child(
+    "connections",
+    "quantum-shor",
+    { zh: "量子计算与 Shor", en: "Quantum computing and Shor" },
+    {
+      zh: "量子计算机比经典计算机强在哪里？",
+      en: "Where do quantum computers beat classical ones?",
+    },
+    {
+      zh: "Shor（1994）把分解大数归结为求周期，再用量子傅里叶变换在多项式时间内解决。BQP 与 NP 的关系仍然未知，没有证据表明量子计算机能解 NP 完全问题。",
+      en: "Shor (1994) reduces factoring to period finding and solves it with the quantum Fourier transform in polynomial time. How BQP relates to NP is open; there is no evidence it contains NP-complete problems.",
+    },
+    [-10, -14, -0.09],
+  ),
+  child(
+    "connections",
+    "nash-ppad",
+    { zh: "纳什均衡与 PPAD", en: "Nash equilibria and PPAD" },
+    {
+      zh: "均衡一定存在，但能不能找得到？",
+      en: "Equilibria always exist, but can we find one?",
+    },
+    {
+      zh: "纳什定理保证均衡存在，但证明不是构造性的。Daskalakis–Goldberg–Papadimitriou 与 Chen–Deng 证明，求纳什均衡（两人博弈也一样）是 PPAD 完全的。PPAD 类刻画了“存在性有保证”的搜索问题。",
+      en: "Nash's theorem guarantees existence non-constructively. Daskalakis–Goldberg–Papadimitriou and Chen–Deng showed computing an equilibrium, even for two players, is PPAD-complete: a class of search problems whose solutions must exist.",
+    },
+    [-13, 12, 0.16],
+  ),
+  child(
+    "connections",
+    "boolean-fourier",
+    { zh: "布尔函数的傅里叶分析", en: "Fourier analysis of Boolean functions" },
+    {
+      zh: "把布尔函数拆成奇偶函数的叠加，能看出什么？",
+      en: "What do we learn by writing a Boolean function as a sum of parities?",
+    },
+    {
+      zh: "f = Σ f̂(S)·χ_S，Parseval 恒等式给出 Σ f̂(S)² = 1。Linial–Mansour–Nisan 证明 AC⁰ 电路的权重集中在低阶项上，于是得到拟多项式时间的学习算法。",
+      en: "f = Σ f̂(S)χ_S with Σ f̂(S)² = 1 by Parseval. Linial–Mansour–Nisan showed AC⁰ circuits concentrate on low degrees, giving quasi-polynomial-time learning.",
+    },
+    [-13, -13, 0.13],
+  ),
+  child(
+    "models",
+    "decision-trees",
+    { zh: "决策树与灵敏度", en: "Decision trees and sensitivity" },
+    {
+      zh: "读几个输入位就能算出函数值？",
+      en: "How many input bits must be read?",
+    },
+    {
+      zh: "查询复杂度用决策树刻画。Huang（2019）用一页纸证明了灵敏度猜想：deg(f) ≤ s(f)²。查询到通信的提升定理（Göös–Pitassi–Watson）把决策树下界搬到通信复杂度。",
+      en: "Query complexity is measured by decision trees. Huang (2019) proved the sensitivity conjecture in a page: deg(f) ≤ s(f)². Query-to-communication lifting (Göös–Pitassi–Watson) transfers decision-tree bounds to communication.",
+    },
+    [10, -8, -0.01],
+  ),
+  child(
+    "logic",
+    "descriptive-complexity",
+    { zh: "描述复杂性", en: "Descriptive complexity" },
+    {
+      zh: "复杂度类能不能不用机器，只用逻辑来定义？",
+      en: "Can complexity classes be defined by logic alone?",
+    },
+    {
+      zh: "Fagin（1974）：NP 恰好是存在二阶逻辑能表达的性质。在有序结构上，P 等于一阶逻辑加最小不动点（Immerman–Vardi）。于是 P vs NP 也可以表述成两种逻辑表达能力的比较。",
+      en: "Fagin (1974): NP is exactly existential second-order logic. On ordered structures P is first-order logic with least fixed points (Immerman–Vardi), so P vs NP becomes a question about logics.",
+    },
+    [8, 14, -0.17],
+  ),
+  child(
+    "log-rank",
+    "root-rank-bound",
+    { zh: "√rank 上界", en: "The \u221arank upper bound" },
+    {
+      zh: "目前能证明的最好上界是多少？",
+      en: "What is the best proven upper bound?",
+    },
+    {
+      zh: "Lovett（2014）证明 D(M) = O(√r · log r)。思路是：低秩符号矩阵里总有一个不太小的单色矩形，找到它、递归下去，再把协议树压平。Sudakov–Tomon（2023）用矩阵差异法去掉了对数因子，得到 O(√r)。",
+      en: "Lovett (2014) proved D(M) = O(√r log r): a low-rank sign matrix has a fairly large monochromatic rectangle, so recurse and rebalance the protocol tree. Sudakov–Tomon (2023) removed the log factor via matrix discrepancy, giving O(√r).",
+    },
+    [-8, 11, 0.11],
+  ),
+  child(
+    "log-rank",
+    "quadratic-gap",
+    { zh: "平方分离", en: "The quadratic gap" },
+    {
+      zh: "猜想里的指数 c 至少要多大？",
+      en: "How large must the exponent c be?",
+    },
+    {
+      zh: "Göös–Pitassi–Watson（2015）构造的函数满足 D ≈ (log r)²（差一个对数因子），所以 c ≥ 2。在此之前，Kushilevitz 的例子只给出约 1.63 次方。上下界之间仍隔着指数级的差距。",
+      en: "Göös–Pitassi–Watson (2015) built functions with D ≈ (log r)², up to log factors, so c ≥ 2; Kushilevitz's earlier example gave about the 1.63 power. Upper and lower bounds remain exponentially apart.",
+    },
+    [-8, -11, 0.09],
+  ),
+  child(
+    "proof-simplification",
+    "zero-one-principle",
+    { zh: "0-1 原理", en: "The 0-1 principle" },
+    {
+      zh: "为什么只验证 0/1 输入就够了？",
+      en: "Why do 0/1 inputs suffice?",
+    },
+    {
+      zh: "比较器网络与单调函数可交换：若网络把某个输入排错，用阈值函数把它映成 0/1 串，错误仍会保留。于是 2ⁿ 个 0/1 输入代替了 n! 个排列。一个好的表示，换掉了一大类情形讨论。",
+      en: "Comparator networks commute with monotone maps; threshold an unsorted output and the 0/1 image stays unsorted. So 2ⁿ zero-one inputs replace n! permutations: one representation absorbs a whole case analysis.",
+    },
+    [12, 12, -0.11],
+  ),
+  child(
+    "proof-simplification",
+    "automation-delegation",
+    { zh: "交给自动化", en: "Delegating to automation" },
+    {
+      zh: "删掉一行 tactic，证明真的变短了吗？",
+      en: "Does deleting a tactic line really shorten a proof?",
+    },
+    {
+      zh: "把几步改写交给 simp 或 omega，行数会变少，但理由并没有变简单。比较证明时应区分两种情况：被移交给自动化的工作，和真正被一个新论证消除掉的工作。",
+      en: "Replacing rewrites with simp or omega shortens the text but not the reason. When comparing proofs, separate work delegated to automation from work a new argument genuinely removes.",
+    },
+    [-10, -8, -0.16],
+  ),
 ] as const;
 
 export const satelliteById = new Map(

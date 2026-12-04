@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { hasArticle, TcsArticle } from "@/components/learning/tcs-article";
 import { TcsAutomataLesson } from "@/components/learning/tcs-automata-lesson";
 import { TcsCosmos } from "@/components/learning/tcs-cosmos";
 import { TcsFlowLesson } from "@/components/learning/tcs-flow-lesson";
@@ -38,13 +39,12 @@ function subscribeSkyMedia(update: () => void) {
   media.addEventListener("change", update);
   return () => media.removeEventListener("change", update);
 }
-function TcsOverview(props: CosmosProps) {
-  const use3D = useSyncExternalStore(
+function useSky3D() {
+  return useSyncExternalStore(
     subscribeSkyMedia,
     () => matchMedia(skyMedia).matches,
     () => false,
   );
-  return use3D ? <Cosmos3D {...props} /> : <TcsCosmos {...props} />;
 }
 
 const allEdges = [...tcsEdges, ...skyLinks];
@@ -77,6 +77,7 @@ export function TcsInkMap({
   subtitle: string;
 }) {
   const [selected, setSelected] = useState<TcsNode | null>(null);
+  const use3D = useSky3D();
   const [view, setView] = useState<SkyView>("research");
   const en = locale === "en";
   const workspace = useRef<HTMLDivElement>(null);
@@ -254,76 +255,112 @@ export function TcsInkMap({
   const shelfMethod = paperShelf.some((paper) => paper.method === targetMethod)
     ? targetMethod
     : undefined;
-  const reader = selected && (
-    <article className="tcs-topic" key={selected.id}>
-      <h3 ref={title} tabIndex={-1}>
-        {selected.title[locale]}
-      </h3>
-      <p className="tcs-question">{selected.question[locale]}</p>
-      <p className="tcs-topic-lede">{selected.description[locale]}</p>
-      {(selected.id === "log-rank" || selected.id === "rectangles") && (
-        <TcsRectangle en={en} />
-      )}
-      {selected.formula && <MathFormula value={selected.formula} />}
-      {selected.example &&
-        (view === "research" ? (
-          <details className="tcs-proof">
-            <summary>{en ? "Work through the proof" : "展开推演"}</summary>
-            <p>{selected.example[locale]}</p>
-          </details>
-        ) : (
-          <p>{selected.example[locale]}</p>
-        ))}
-      {selected.id === "mst" && <TcsMstLesson en={en} />}
-      {selected.id === "computability" && <TcsAutomataLesson en={en} />}
-      {selected.id === "max-flow" && <TcsFlowLesson en={en} />}
-      {selected.id === "sorting-networks" && <TcsSortLesson en={en} />}
-      <TcsReadingNotes id={selected.id} en={en} />
-      <TcsSelfCheck id={selected.id} en={en} />
-      {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
-      {selected.id === "models" && <TcsKW en={en} />}
-      {selected.id === "vertex-cover" && <TcsRounding en={en} />}
-      {selected.sources && (
-        <ul className="tcs-sources">
-          {selected.sources.map((source) => (
-            <li key={source.href}>
-              <a href={source.href}>{source.label} ↗</a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {shelfMethod && (
-        <a
-          className="tcs-paper-jump"
-          href={"?method=" + encodeURIComponent(shelfMethod) + "#papers"}
-        >
-          {en ? "Read papers using this method" : shelfMethod + " · 看论文"} ↘
-        </a>
-      )}
-      <h4>{en ? "Connected topics" : "接着读"}</h4>
-      <div className="tcs-related">
-        {related.map((node) => (
-          <button
-            key={node.id}
-            onClick={(event) => choose(node, event.detail === 0)}
-          >
-            <span>{node.title[locale]}</span>
-            {selected &&
-              (relationText[selected.id + ":" + node.id] ??
-                relationText[node.id + ":" + selected.id]) && (
-                <small>
-                  {
-                    (relationText[selected.id + ":" + node.id] ??
-                      relationText[node.id + ":" + selected.id])[locale]
-                  }
-                </small>
-              )}
-          </button>
-        ))}
-      </div>
-    </article>
-  );
+  const reader =
+    selected && hasArticle(selected.id) ? (
+      <TcsArticle
+        key={selected.id}
+        node={selected}
+        en={en}
+        onJump={(node) => choose(node)}
+      />
+    ) : (
+      selected && (
+        <article className="tcs-topic" key={selected.id}>
+          <h3 ref={title} tabIndex={-1}>
+            {selected.title[locale]}
+          </h3>
+          <p className="tcs-question">{selected.question[locale]}</p>
+          <p className="tcs-topic-lede">{selected.description[locale]}</p>
+          {(selected.id === "log-rank" || selected.id === "rectangles") && (
+            <TcsRectangle en={en} />
+          )}
+          {selected.formula && <MathFormula value={selected.formula} />}
+          {selected.example &&
+            (view === "research" ? (
+              <details className="tcs-proof">
+                <summary>{en ? "Work through the proof" : "展开推演"}</summary>
+                <p>{selected.example[locale]}</p>
+              </details>
+            ) : (
+              <p>{selected.example[locale]}</p>
+            ))}
+          {selected.id === "mst" && <TcsMstLesson en={en} />}
+          {selected.id === "computability" && <TcsAutomataLesson en={en} />}
+          {selected.id === "max-flow" && <TcsFlowLesson en={en} />}
+          {selected.id === "sorting-networks" && <TcsSortLesson en={en} />}
+          <TcsReadingNotes id={selected.id} en={en} />
+          <TcsSelfCheck id={selected.id} en={en} />
+          {selected.id === "proof-simplification" && <TcsProofPair en={en} />}
+          {selected.id === "models" && <TcsKW en={en} />}
+          {selected.id === "vertex-cover" && <TcsRounding en={en} />}
+          {selected.sources && (
+            <ul className="tcs-sources">
+              {selected.sources.map((source) => (
+                <li key={source.href}>
+                  <a href={source.href}>{source.label} ↗</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {shelfMethod && (
+            <a
+              className="tcs-paper-jump"
+              href={"?method=" + encodeURIComponent(shelfMethod) + "#papers"}
+            >
+              {en ? "Read papers using this method" : shelfMethod + " · 看论文"}{" "}
+              ↘
+            </a>
+          )}
+          <h4>{en ? "Connected topics" : "接着读"}</h4>
+          <div className="tcs-related">
+            {related.map((node) => (
+              <button
+                key={node.id}
+                onClick={(event) => choose(node, event.detail === 0)}
+              >
+                <span>{node.title[locale]}</span>
+                {selected &&
+                  (relationText[selected.id + ":" + node.id] ??
+                    relationText[node.id + ":" + selected.id]) && (
+                    <small>
+                      {
+                        (relationText[selected.id + ":" + node.id] ??
+                          relationText[node.id + ":" + selected.id])[locale]
+                      }
+                    </small>
+                  )}
+              </button>
+            ))}
+          </div>
+        </article>
+      )
+    );
 
+  const skyProps: CosmosProps = {
+    locale,
+    lens: view,
+    title: pageTitle,
+    subtitle,
+    paperCount: paperShelf.length,
+    onLens: (key) => showOverview(key),
+    onSelect: (node) => choose(node),
+  };
+  // Wide screens keep one 3D sky mounted: reading folds it into the left column.
+  if (use3D)
+    return (
+      <section
+        id="tcs-map"
+        className="tcs-map"
+        aria-label={en ? "Subject map" : "学科地图"}
+      >
+        <Cosmos3D
+          {...skyProps}
+          selected={selected?.id ?? null}
+          reader={reader || null}
+          onClose={() => showOverview(explorationOrigin.current?.view ?? view)}
+        />
+      </section>
+    );
   if (!selected)
     return (
       <section
@@ -331,15 +368,7 @@ export function TcsInkMap({
         className="tcs-map"
         aria-label={en ? "Subject map" : "学科地图"}
       >
-        <TcsOverview
-          locale={locale}
-          lens={view}
-          title={pageTitle}
-          subtitle={subtitle}
-          paperCount={paperShelf.length}
-          onLens={(key) => showOverview(key)}
-          onSelect={(node) => choose(node)}
-        />
+        <TcsCosmos {...skyProps} />
       </section>
     );
 

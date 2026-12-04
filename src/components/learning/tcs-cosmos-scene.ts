@@ -1,6 +1,10 @@
 import * as THREE from "three";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 import {
+  cosmosLinks,
   cosmosNebulae,
   cosmosPlanets,
   cosmosStars,
@@ -129,15 +133,29 @@ function makeDust(random: () => number, pixelRatio: number) {
   return new THREE.Points(geometry, material);
 }
 
-function updateArc(line: THREE.Line, curve: THREE.QuadraticBezierCurve3) {
-  const delta = new THREE.Vector3().subVectors(curve.v2, curve.v0);
+const arc = new Float32Array(33 * 3),
+  arcPoint = new THREE.Vector3(),
+  arcDelta = new THREE.Vector3();
+function updateArc(line: Line2, curve: THREE.QuadraticBezierCurve3) {
+  arcDelta.subVectors(curve.v2, curve.v0);
   curve.v1.lerpVectors(curve.v0, curve.v2, 0.5);
   curve.v1.add(
-    new THREE.Vector3(-delta.y * 0.14, delta.x * 0.14, delta.length() * 0.18),
+    arcPoint.set(
+      -arcDelta.y * 0.14,
+      arcDelta.x * 0.14,
+      arcDelta.length() * 0.18,
+    ),
   );
-  line.geometry.setFromPoints(curve.getPoints(32));
-  line.geometry.computeBoundingSphere();
+  for (let i = 0; i <= 32; i++) {
+    curve.getPoint(i / 32, arcPoint);
+    arc.set([arcPoint.x, arcPoint.y, arcPoint.z], i * 3);
+  }
+  line.geometry.setPositions(arc);
 }
+
+// A damped spring, tuned to settle in about half a second with a slight overshoot.
+const stiffness = 120,
+  damping = 13;
 
 export function createCosmosScene(
   scene: THREE.Scene,
@@ -255,6 +273,8 @@ export function createCosmosScene(
     return {
       ...star,
       position,
+      rest: position.clone(),
+      velocity: new THREE.Vector3(),
       haloSize,
       halo: sprite(glow, primary ? gold : cool, haloSize, position),
       core: sprite(glow, 0xfffaf0, star.size * 3.2, position),
@@ -268,6 +288,7 @@ export function createCosmosScene(
     const position = parent.clone().add(offset);
     positions.set(planet.id, position);
     const dot = sprite(glow, 0xf0e1c3, 14, position);
+    dot.scale.setScalar(0.01);
     const tether = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([parent, position]),
       new THREE.LineDashedMaterial({
@@ -280,15 +301,19 @@ export function createCosmosScene(
     );
     tether.computeLineDistances();
     scene.add(tether);
-    return { ...planet, position, offset, dot, tether };
+    // spread: 0 = folded into the parent, 1 = fully open.
+    return { ...planet, position, offset, dot, tether, spread: 0, speed: 0 };
   });
-  const links = tcsEdges.flatMap(([a, b]) => {
+  const seen = new Set<string>();
+  const links = [...tcsEdges, ...cosmosLinks].flatMap(([a, b]) => {
     const from = positions.get(a);
     const to = positions.get(b);
-    if (!from || !to) return [];
-    const line = new THREE.Line(
-      new THREE.BufferGeometry(),
-      new THREE.LineBasicMaterial(additive),
+    const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+    if (!from || !to || seen.has(key)) return [];
+    seen.add(key);
+    const line = new Line2(
+      new LineGeometry(),
+      new LineMaterial({ ...additive, color: cool, linewidth: 1 }),
     );
     const curve = new THREE.QuadraticBezierCurve3(
       from,
@@ -304,23 +329,88 @@ export function createCosmosScene(
     sprite(glow, 0xffe6b4, 26, new THREE.Vector3()),
   );
 
+  type Star = (typeof stars)[number];
+  const neighbours = new Map<string, Star[]>();
+  for (const { a, b, field } of links) {
+    if (field) continue;
+    neighbours.set(a, [...(neighbours.get(a) ?? []), starById.get(b)!]);
+    neighbours.set(b, [...(neighbours.get(b) ?? []), starById.get(a)!]);
+  }
+  const dirty = new Set<string>();
+  function place(star: Star) {
+    star.core.position.copy(star.position);
+    star.halo.position.copy(star.position);
+    star.flare?.position.copy(star.position);
+    dirty.add(star.id);
+  }
+  function placePlanet(planet: (typeof planets)[number]) {
+    const parent = positions.get(planet.parent)!;
+    planet.position
+      .copy(planet.offset)
+      .multiplyScalar(planet.spread)
+      .add(parent);
+    planet.dot.position.copy(planet.position);
+    planet.dot.scale.setScalar(
+      Math.max(0.01, 14 * Math.min(1.2, planet.spread)),
+    );
+    planet.tether.geometry.setFromPoints([parent, planet.position]);
+    planet.tether.geometry.computeBoundingSphere();
+    planet.tether.computeLineDistances();
+  }
+  // Dragging pulls linked stars a fifth of the way along; on release they spring back.
+  let dragging: Star | null = null;
   function moveStar(id: string, point: THREE.Vector3) {
-    const star = starById.get(id)!;
-    star.position.copy(point);
-    star.core.position.copy(point);
-    star.halo.position.copy(point);
-    star.flare?.position.copy(point);
-    for (const link of links) {
-      if (link.a === id || link.b === id) updateArc(link.line, link.curve);
+    dragging = starById.get(id)!;
+    dragging.position.copy(point);
+    dragging.velocity.set(0, 0, 0);
+    place(dragging);
+  }
+  function releaseStar() {
+    if (dragging) dragging.rest.copy(dragging.position);
+    dragging = null;
+  }
+  const pull = new THREE.Vector3(),
+    force = new THREE.Vector3();
+  function settle(dt: number) {
+    const pulled = dragging ? neighbours.get(dragging.id) : undefined;
+    if (dragging) pull.subVectors(dragging.position, dragging.rest);
+    for (const star of stars) {
+      if (star === dragging) continue;
+      force.copy(star.rest);
+      if (pulled?.includes(star)) force.addScaledVector(pull, 0.22);
+      force.sub(star.position);
+      if (force.lengthSq() < 1e-4 && star.velocity.lengthSq() < 1e-4) {
+        if (!star.position.equals(force.add(star.position))) {
+          star.position.copy(force);
+          place(star);
+        }
+        continue;
+      }
+      force.multiplyScalar(stiffness).addScaledVector(star.velocity, -damping);
+      star.velocity.addScaledVector(force, dt);
+      star.position.addScaledVector(star.velocity, dt);
+      place(star);
     }
+  }
+  // Satellites unfold from their parent on an underdamped spring, so they overshoot a little.
+  function bloom(dt: number, open: number) {
     for (const planet of planets) {
-      if (planet.parent !== id) continue;
-      planet.position.copy(point).add(planet.offset);
-      planet.dot.position.copy(planet.position);
-      planet.tether.geometry.setFromPoints([point, planet.position]);
-      planet.tether.geometry.computeBoundingSphere();
-      planet.tether.computeLineDistances();
+      const before = planet.spread;
+      planet.speed += ((open - planet.spread) * 90 - planet.speed * 9) * dt;
+      planet.spread += planet.speed * dt;
+      if (Math.abs(planet.spread - before) > 1e-4 || dirty.has(planet.parent))
+        placePlanet(planet);
     }
+  }
+  function flush() {
+    if (!dirty.size) return;
+    for (const link of links)
+      if (dirty.has(link.a) || dirty.has(link.b))
+        updateArc(link.line, link.curve);
+    dirty.clear();
+  }
+  function setSize(width: number, height: number) {
+    for (const { line } of links) line.material.resolution.set(width, height);
   }
 
   const brightness = new Map<string, number>();
@@ -341,7 +431,12 @@ export function createCosmosScene(
     hover: string | null,
     focus: string | null,
     activeLink: CosmosLink | null = null,
+    keep: Set<string> | null = null,
   ) {
+    const dt = Math.min(1 / 30, Math.max(0, time - lastTime));
+    lastTime = time;
+    settle(dt);
+    bloom(dt, 1 - THREE.MathUtils.smoothstep(distance, 650, 850));
     // While a link is hovered or focused, it alone is lit.
     if (activeLink) hover = focus = null;
     dust.material.uniforms.time.value = time;
@@ -351,7 +446,10 @@ export function createCosmosScene(
         THREE.MathUtils.lerp(alpha, lensValue(id, lens), 0.08),
       );
     for (const star of stars) {
-      const visible = visibility(star.id, distance) * brightness.get(star.id)!;
+      const visible =
+        visibility(star.id, distance) *
+        brightness.get(star.id)! *
+        (keep && !keep.has(star.id) ? 0.35 : 1);
       const hot = star.id === hover || star.id === focus;
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
       star.core.material.opacity = visible;
@@ -393,6 +491,10 @@ export function createCosmosScene(
             ? 0.38
             : 0.16;
       line.material.color.setHex(research || hot ? gold : cool);
+      // Links thicken as the camera closes in.
+      line.material.linewidth =
+        THREE.MathUtils.clamp(0.6 + 0.45 * (1500 / distance), 0.6, 2.2) *
+        (hot ? 1.3 : 1);
       line.material.opacity =
         base *
         Math.min(visibility(a, distance), visibility(b, distance)) *
@@ -410,7 +512,9 @@ export function createCosmosScene(
     }
     for (; flowIndex < flows.length; flowIndex++)
       flows[flowIndex].material.opacity = 0;
+    flush();
   }
+  let lastTime = 0;
   return {
     positions,
     stars,
@@ -421,6 +525,8 @@ export function createCosmosScene(
     starById,
     brightness,
     moveStar,
+    releaseStar,
+    setSize,
     animate,
   };
 }

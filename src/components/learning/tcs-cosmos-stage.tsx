@@ -1,6 +1,11 @@
 "use client";
 
-import { type MouseEvent, type RefObject, useLayoutEffect } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+} from "react";
 
 import type { LearningLocale } from "@/data/learning/types";
 import { tcsSatellites } from "@/data/tcs-constellations";
@@ -27,6 +32,10 @@ export type CosmosProps = {
   paperCount: number;
   onLens: (lens: CosmosLens) => void;
   onSelect: (node: TcsNode) => void;
+  /** Reading state: the open node, the article beside the sky, and how to leave. */
+  selected?: string | null;
+  reader?: ReactNode;
+  onClose?: () => void;
 };
 
 export function cosmosElements(root: HTMLElement) {
@@ -87,6 +96,9 @@ export function CosmosStage({
   paperCount,
   onLens,
   onSelect,
+  selected,
+  reader,
+  onClose,
 }: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
   const en = locale === "en";
   // Pull the sky up under the floating navigation so it fills the viewport.
@@ -118,6 +130,7 @@ export function CosmosStage({
       ref={root}
       className="tcs-cosmos"
       data-mode={mode}
+      data-reading={!!selected}
       tabIndex={0}
       aria-label={en ? "Explore the TCS sky" : "探索 TCS 星空"}
     >
@@ -221,6 +234,26 @@ export function CosmosStage({
         <i />
         {en ? "near" : "近"}
       </div>
+      {reader !== undefined && (
+        <>
+          <button
+            className="tcs-cosmos-back"
+            data-chrome
+            onClick={onClose}
+            tabIndex={selected ? 0 : -1}
+          >
+            {en ? "← Back to the sky (Esc)" : "← 回到星空（Esc）"}
+          </button>
+          <div
+            className="tcs-cosmos-reader"
+            data-chrome
+            data-on={!!selected}
+            aria-hidden={!selected}
+          >
+            {reader}
+          </div>
+        </>
+      )}
       <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
         {mode === "3d"
           ? en
