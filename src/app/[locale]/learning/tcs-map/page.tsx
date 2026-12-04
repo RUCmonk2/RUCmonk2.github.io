@@ -2,6 +2,7 @@ import "katex/dist/katex.min.css";
 import "../math-map/math-map.css";
 import "./tcs-map.css";
 import "./tcs-sky.css";
+import "./tcs-cosmos.css";
 
 import type { Metadata } from "next";
 
@@ -36,15 +37,15 @@ export default async function TcsMapPage({ params }: Props) {
       className="notes-page mathmap-page tcs-page"
     >
       <div className="mathmap-shell tcs-shell">
-        <header className="tcs-hero">
-          <h1>{item.title[language]}</h1>
-          <p>
-            {en
-              ? "How much communication can low rank save? When do two proofs collapse into one idea? Follow the questions back to their papers."
-              : "低秩能省下多少通信？一段长证明，能否压成一个理由？沿着问题读到引理与原论文。"}
-          </p>
-        </header>
-        <TcsInkMap locale={language} />
+        <TcsInkMap
+          locale={language}
+          title={item.title[language]}
+          subtitle={
+            en
+              ? "How much communication can low rank save? When do two proofs collapse into one idea?"
+              : "低秩能省下多少通信？一段长证明，能否压成一个理由？"
+          }
+        />
         <TcsPapers en={en} />
       </div>
     </main>

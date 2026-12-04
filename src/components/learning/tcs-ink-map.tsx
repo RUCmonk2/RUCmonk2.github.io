@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { TcsAutomataLesson } from "@/components/learning/tcs-automata-lesson";
+import { TcsCosmos } from "@/components/learning/tcs-cosmos";
 import { TcsFlowLesson } from "@/components/learning/tcs-flow-lesson";
 import { TcsKW } from "@/components/learning/tcs-kw";
 import { TcsMstLesson } from "@/components/learning/tcs-mst-lesson";
@@ -43,7 +44,15 @@ function viewFor(node: TcsNode): SkyView {
       : "fields";
 }
 
-export function TcsInkMap({ locale }: { locale: LearningLocale }) {
+export function TcsInkMap({
+  locale,
+  title: pageTitle,
+  subtitle,
+}: {
+  locale: LearningLocale;
+  title: string;
+  subtitle: string;
+}) {
   const [selected, setSelected] = useState<TcsNode | null>(null);
   const [view, setView] = useState<SkyView>("research");
   const en = locale === "en";
@@ -292,12 +301,35 @@ export function TcsInkMap({ locale }: { locale: LearningLocale }) {
     </article>
   );
 
+  if (!selected)
+    return (
+      <section
+        id="tcs-map"
+        className="tcs-map"
+        aria-label={en ? "Subject map" : "学科地图"}
+      >
+        <TcsCosmos
+          locale={locale}
+          lens={view}
+          title={pageTitle}
+          subtitle={subtitle}
+          paperCount={paperShelf.length}
+          onLens={(key) => showOverview(key)}
+          onSelect={(node) => choose(node)}
+        />
+      </section>
+    );
+
   return (
     <section
       id="tcs-map"
       className="tcs-map"
       aria-label={en ? "Subject map" : "学科地图"}
     >
+      <header className="tcs-hero">
+        <h1>{pageTitle}</h1>
+        <p>{subtitle}</p>
+      </header>
       <div className="tcs-map-heading">
         <div className="tcs-switch" aria-label={en ? "Map view" : "地图视图"}>
           {views.map((key) => (
