@@ -3,6 +3,7 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
+import { clrsConnections, clrsParent, sameTheme } from "@/data/tcs-clrs";
 import {
   cosmosLinks,
   cosmosNebulae,
@@ -289,10 +290,14 @@ export function createCosmosScene(
   const starById = new Map(stars.map((star) => [star.id, star]));
   const planets = cosmosPlanets.map((planet) => {
     const parent = positions.get(planet.parent)!;
-    const offset = new THREE.Vector3(planet.dx, -planet.dy, 40);
+    const offset = new THREE.Vector3(
+      planet.dx,
+      -planet.dy,
+      planet.exercise ? 14 : 40,
+    );
     const position = parent.clone().add(offset);
     positions.set(planet.id, position);
-    const dot = sprite(glow, 0xf0e1c3, 14, position);
+    const dot = sprite(glow, 0xf0e1c3, planet.exercise ? 7 : 14, position);
     dot.scale.setScalar(0.01);
     const tether = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([parent, position]),
@@ -316,9 +321,20 @@ export function createCosmosScene(
     const key = a < b ? `${a}|${b}` : `${b}|${a}`;
     if (!from || !to || seen.has(key)) return [];
     seen.add(key);
+    const association = clrsConnections.find(
+      (item) =>
+        (item.a === a && item.b === b) || (item.a === b && item.b === a),
+    )?.type;
     const line = new Line2(
       new LineGeometry(),
-      new LineMaterial({ ...additive, color: cool, linewidth: 1 }),
+      new LineMaterial({
+        ...additive,
+        color: cool,
+        linewidth: 1,
+        dashed: association === "prerequisite",
+        dashSize: 6,
+        gapSize: 5,
+      }),
     );
     const curve = new THREE.QuadraticBezierCurve3(
       from,
@@ -327,7 +343,16 @@ export function createCosmosScene(
     );
     updateArc(line, curve);
     scene.add(line);
-    return [{ a, b, curve, line, field: !starById.has(a) || !starById.has(b) }];
+    return [
+      {
+        a,
+        b,
+        curve,
+        line,
+        association,
+        field: !starById.has(a) || !starById.has(b),
+      },
+    ];
   });
   type CosmosLink = (typeof links)[number];
   const flows = Array.from({ length: 2 }, () =>
@@ -354,9 +379,10 @@ export function createCosmosScene(
       .copy(planet.offset)
       .multiplyScalar(planet.spread)
       .add(parent);
+    dirty.add(planet.id);
     planet.dot.position.copy(planet.position);
     planet.dot.scale.setScalar(
-      Math.max(0.01, 14 * Math.min(1.2, planet.spread)),
+      Math.max(0.01, (planet.exercise ? 7 : 14) * Math.min(1.2, planet.spread)),
     );
     planet.tether.geometry.setFromPoints([parent, planet.position]);
     planet.tether.geometry.computeBoundingSphere();
@@ -398,8 +424,14 @@ export function createCosmosScene(
     }
   }
   // Satellites unfold from their parent on an underdamped spring, so they overshoot a little.
-  function bloom(dt: number, open: number) {
+  function bloom(dt: number, distance: number, focus: string | null) {
     for (const planet of planets) {
+      const open =
+        planet.id === focus || peers.has(planet.id)
+          ? 1
+          : planet.exercise
+            ? 1 - THREE.MathUtils.smoothstep(distance, 420, 540)
+            : 1 - THREE.MathUtils.smoothstep(distance, 650, 850);
       const before = planet.spread;
       planet.speed += ((open - planet.spread) * 90 - planet.speed * 9) * dt;
       planet.spread += planet.speed * dt;
@@ -426,8 +458,17 @@ export function createCosmosScene(
   };
   for (const item of [...stars, ...fields])
     brightness.set(item.id, lensValue(item.id, initialLens));
-  const visibility = (id: string, distance: number) =>
-    starVisibility(starById.get(id)?.importance ?? 1, distance);
+  const planetById = new Map(planets.map((p) => [p.id, p]));
+  const visibility = (id: string, distance: number) => {
+    const planet = planetById.get(id);
+    return planet
+      ? Math.min(1, planet.spread)
+      : starVisibility(starById.get(id)?.importance ?? 1, distance);
+  };
+  let peerKey: string | null = null,
+    peerSince = 0;
+  let peers = new Set<string>();
+  let peerFields = new Set<string>();
 
   function animate(
     time: number,
@@ -441,7 +482,22 @@ export function createCosmosScene(
     const dt = Math.min(1 / 30, Math.max(0, time - lastTime));
     lastTime = time;
     settle(dt);
-    bloom(dt, 1 - THREE.MathUtils.smoothstep(distance, 650, 850));
+    const focalCourse = focus ? clrsParent.get(focus) : undefined;
+    if (peerKey !== focus) {
+      peerKey = focus;
+      peerSince = time;
+      peers = new Set(sameTheme(focus));
+      peerFields = new Set(
+        Array.from(peers).flatMap((id) => {
+          const field =
+            starById.get(id)?.field ??
+            starById.get(clrsParent.get(id) ?? "")?.field;
+          return field ? [field] : [];
+        }),
+      );
+    }
+    bloom(dt, distance, focus);
+    const pulse = 0.82 + Math.max(0, 1 - (time - peerSince) / 0.85) * 0.18;
     // While a link is hovered or focused, it alone is lit.
     if (activeLink) hover = focus = null;
     dust.material.uniforms.time.value = time;
@@ -457,8 +513,9 @@ export function createCosmosScene(
         (keep && !keep.has(star.id) ? 0.35 : 1);
       const hot = star.id === hover || star.id === focus;
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
-      star.core.material.opacity = visible;
-      star.halo.material.opacity = visible * (hot ? 1 : 0.8) * twinkle;
+      star.core.material.opacity = peers.has(star.id) ? pulse : visible;
+      star.halo.material.opacity =
+        (peers.has(star.id) ? pulse : visible) * (hot ? 1 : 0.8) * twinkle;
       const size = star.haloSize * (hot ? 1.35 : 1);
       star.halo.scale.set(size, size, 1);
       if (star.flare) star.flare.material.opacity = 0.5 * visible * twinkle;
@@ -467,18 +524,26 @@ export function createCosmosScene(
       const opacity =
         (lens === "fields" ? 0.13 : 0.085) *
         (0.55 + 0.45 * brightness.get(field.id)!);
-      for (const layer of field.layers) layer.material.opacity = opacity;
+      for (const layer of field.layers)
+        layer.material.opacity = peerFields.has(field.id)
+          ? Math.max(opacity, 0.17 * pulse)
+          : opacity;
     }
-    const satellites = 1 - THREE.MathUtils.smoothstep(distance, 650, 850);
     for (const planet of planets) {
-      planet.dot.material.opacity = 0.9 * satellites;
-      planet.tether.material.opacity = 0.3 * satellites;
+      const amount = Math.min(1, planet.spread);
+      planet.dot.material.opacity = peers.has(planet.id)
+        ? pulse
+        : (planet.exercise ? 0.44 : 0.9) * amount;
+      planet.tether.material.opacity = (planet.exercise ? 0.075 : 0.3) * amount;
+      if (peers.has(planet.id) && amount < 0.2) planet.dot.scale.setScalar(11);
+      else if (planet.id === focus || planet.id === focalCourse)
+        planet.dot.material.opacity = 1;
     }
     const source = hover ?? focus;
     let flowIndex = 0;
     for (const field of fields) field.hot = false;
     for (const link of links) {
-      const { a, b, field, line } = link;
+      const { a, b, field, line, association } = link;
       const hot =
         link === activeLink ||
         a === hover ||
@@ -496,12 +561,20 @@ export function createCosmosScene(
         ? field
           ? 0.55
           : 0.75
-        : field
-          ? 0
-          : research
-            ? 0.38
-            : 0.16;
-      line.material.color.setHex(research || hot ? gold : cool);
+        : association
+          ? 0.27
+          : field
+            ? 0
+            : research
+              ? 0.38
+              : 0.16;
+      line.material.color.setHex(
+        association === "prerequisite"
+          ? 0xaddecf
+          : research || hot
+            ? gold
+            : cool,
+      );
       // Links thicken as the camera closes in.
       line.material.linewidth =
         THREE.MathUtils.clamp(0.6 + 0.45 * (1500 / distance), 0.6, 2.2) *
@@ -509,7 +582,7 @@ export function createCosmosScene(
       line.material.opacity =
         base *
         Math.min(visibility(a, distance), visibility(b, distance)) *
-        (hot ? 1 : Math.min(brightness.get(a)!, brightness.get(b)!));
+        (hot ? 1 : Math.min(brightness.get(a) ?? 1, brightness.get(b) ?? 1));
       if (
         !field &&
         (link === activeLink || a === source || b === source) &&

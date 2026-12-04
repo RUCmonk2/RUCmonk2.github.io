@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
+import { sameTheme } from "@/data/tcs-clrs";
 import {
+  cosmosLinks,
   cosmosNebulae,
   cosmosPlanets,
   cosmosStars,
@@ -22,7 +24,7 @@ import {
 
 const nebulaById = new Map(cosmosNebulae.map((n) => [n.id, n]));
 const starById = new Map(cosmosStars.map((s) => [s.id, s]));
-const edges = tcsEdges.filter(
+const edges = [...tcsEdges, ...cosmosLinks].filter(
   ([a, b]) =>
     (starById.has(a) || nebulaById.has(a)) &&
     (starById.has(b) || nebulaById.has(b)),
@@ -79,6 +81,8 @@ export function TcsCosmos(props: CosmosProps) {
   const { locale, lens } = props;
   const root = useRef<HTMLElement>(null);
   const lensRef = useRef(lens);
+  const selectedRef = useRef(props.selected);
+  selectedRef.current = props.selected;
   lensRef.current = lens;
 
   useEffect(() => {
@@ -250,12 +254,15 @@ export function TcsCosmos(props: CosmosProps) {
 
       // planets
       const pa = smooth(1.9, 2.3, cam.z);
+      const lunar = smooth(2.28, 2.55, cam.z);
+      const peers = new Set(sameTheme(selectedRef.current ?? hover));
       if (pa > 0.01)
         for (const p of cosmosPlanets) {
           const pos = at(p.id);
           const parent = at(p.parent);
           if (!pos || !parent) continue;
-          ctx.strokeStyle = rgba(GOLD, 0.18 * pa);
+          const amount = p.exercise ? lunar : pa;
+          ctx.strokeStyle = rgba(GOLD, (p.exercise ? 0.06 : 0.18) * amount);
           ctx.lineWidth = 0.7;
           ctx.setLineDash([2, 4]);
           ctx.beginPath();
@@ -263,9 +270,9 @@ export function TcsCosmos(props: CosmosProps) {
           ctx.lineTo(pos[0], pos[1]);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = `rgba(240,225,195,${0.85 * pa})`;
+          ctx.fillStyle = `rgba(240,225,195,${(p.exercise ? 0.43 : 0.85) * amount})`;
           ctx.beginPath();
-          ctx.arc(pos[0], pos[1], 2, 0, 7);
+          ctx.arc(pos[0], pos[1], p.exercise ? 1.1 : 2, 0, 7);
           ctx.fill();
         }
 
@@ -320,7 +327,7 @@ export function TcsCosmos(props: CosmosProps) {
           el.style.transform = `translate(-50%,-50%) translateY(${-n.r * cam.z * 0.42}px)`;
         } else if (kind === "planet") {
           pos = at(id);
-          alpha = pa;
+          alpha = el.dataset.exercise === "true" ? 0.7 * lunar : pa;
         } else {
           const s = starById.get(id)!;
           pos = at(id);
@@ -329,6 +336,9 @@ export function TcsCosmos(props: CosmosProps) {
           if (hover === id) alpha = 1;
         }
         if (!pos) continue;
+        if (peers.has(id)) alpha = 1;
+        if (el.dataset.sameTheme !== String(peers.has(id)))
+          el.dataset.sameTheme = String(peers.has(id));
         el.style.left = `${pos[0]}px`;
         el.style.top = `${pos[1]}px`;
         el.style.opacity = String(Math.min(1, alpha));

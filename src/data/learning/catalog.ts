@@ -171,15 +171,15 @@ export const learningCatalog: readonly LearningItem[] = [
     localized: true,
     title: { zh: "TCS 研究图谱", en: "TCS Research Atlas" },
     description: {
-      zh: "从 Log-rank 猜想与证明简化出发，沿着墨点读证明、看问题之间的联系，回到原论文。",
-      en: "Explore log-rank and proof simplification through worked arguments, linked questions and original papers.",
+      zh: "沿着星图学摊还分析、NP 与归约和随机算法，也可以从 Log-rank 猜想与证明简化一路读到原论文。",
+      en: "Study amortization, NP reductions, and randomized algorithms, then follow research questions such as log-rank back to their original papers.",
     },
     topic: { zh: "理论计算机科学", en: "Theoretical computer science" },
     scope: {
       zh: "研究主线 · 经典问题 · 学科分支",
       en: "Research, problems and fields",
     },
-    updated: "2026-12-03",
+    updated: "2026-12-04",
   },
   {
     id: "ai-map",

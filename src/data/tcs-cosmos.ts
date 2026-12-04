@@ -1,3 +1,10 @@
+import {
+  clrsConnections,
+  clrsCourses,
+  clrsMoons,
+  clrsPlanets,
+} from "./tcs-clrs";
+
 // One shared sky for every lens. Coordinates are world units (≈ px at zoom 1),
 // origin at the centre of the sky. Lenses only change brightness, never position.
 
@@ -30,6 +37,7 @@ export type CosmosPlanet = {
   parent: string;
   dx: number;
   dy: number;
+  exercise?: boolean;
 };
 
 export const cosmosNebulae: readonly CosmosNebula[] = [
@@ -73,6 +81,7 @@ export const cosmosNebulae: readonly CosmosNebula[] = [
 ];
 
 export const cosmosStars: readonly CosmosStar[] = [
+  ...clrsCourses,
   {
     id: "log-rank",
     field: "complexity",
@@ -556,6 +565,8 @@ export const cosmosStars: readonly CosmosStar[] = [
 ];
 
 export const cosmosPlanets: readonly CosmosPlanet[] = [
+  ...clrsPlanets,
+  ...clrsMoons,
   { id: "rank-lower-bound", parent: "log-rank", dx: -80, dy: -55 },
   { id: "proof-invariant", parent: "proof-simplification", dx: -85, dy: -45 },
   { id: "mst-cycle-rule", parent: "mst", dx: -70, dy: 50 },
@@ -586,6 +597,9 @@ export const researchLens = new Set([
 
 /** One-line reasons for the star-to-star links, keyed "a|b" as in tcsEdges. */
 export const cosmosRelations: Record<string, { zh: string; en: string }> = {
+  ...Object.fromEntries(
+    clrsConnections.map(({ a, b, reason }) => [a + "|" + b, reason]),
+  ),
   "log-rank|rectangles": {
     zh: "协议的每片叶子都是一个单色矩形；秩的次可加性给出 D(f) ≥ log₂ rank 的下界。",
     en: "Every leaf of a protocol is a monochromatic rectangle; subadditivity of rank gives D(f) ≥ log₂ rank.",
@@ -782,6 +796,7 @@ export const cosmosRelations: Record<string, { zh: string; en: string }> = {
 
 /** Links drawn only in the cosmos (the older flat sky has its own satellite links). */
 export const cosmosLinks: ReadonlyArray<readonly [string, string]> = [
+  ...clrsConnections.map(({ a, b }) => [a, b] as const),
   ["halting-problem", "rice-theorem"],
   ["finite-automata", "pushdown-automata"],
   ["pit", "derandomization"],

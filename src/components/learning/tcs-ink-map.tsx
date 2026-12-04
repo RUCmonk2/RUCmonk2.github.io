@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { hasArticle, TcsArticle } from "@/components/learning/tcs-article";
 import { TcsAutomataLesson } from "@/components/learning/tcs-automata-lesson";
+import { TcsClrsReader } from "@/components/learning/tcs-clrs-reader";
 import { TcsCosmos } from "@/components/learning/tcs-cosmos";
 import { TcsFlowLesson } from "@/components/learning/tcs-flow-lesson";
 import { TcsKW } from "@/components/learning/tcs-kw";
@@ -18,6 +19,7 @@ import { TcsSortLesson } from "@/components/learning/tcs-sort-lesson";
 import { TcsRounding } from "@/components/learning/tcs-vertex";
 import { MathFormula } from "@/components/math-lab/galois-shared";
 import type { LearningLocale } from "@/data/learning/types";
+import { clrsNodes, clrsParent, clrsSections } from "@/data/tcs-clrs";
 import {
   satelliteById,
   skyLinks,
@@ -49,16 +51,15 @@ function useSky3D() {
 
 const allEdges = [...tcsEdges, ...skyLinks];
 const byId = new Map(
-  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
-    node.id,
-    node,
-  ]),
+  [...tcsNodes, ...clrsNodes, ...tcsSatellites.map((item) => item.node)].map(
+    (node) => [node.id, node],
+  ),
 );
 const views = ["research", "classic", "fields"] as const;
 const researchNodes = new Set(["index", "models", "logic", "sorting-networks"]);
 
 function viewFor(node: TcsNode): SkyView {
-  const parent = satelliteById.get(node.id)?.parent;
+  const parent = satelliteById.get(node.id)?.parent ?? clrsParent.get(node.id);
   if (parent) return viewFor(byId.get(parent)!);
   return node.kind === "research"
     ? "research"
@@ -78,6 +79,13 @@ export function TcsInkMap({
 }) {
   const [selected, setSelected] = useState<TcsNode | null>(null);
   const use3D = useSky3D();
+  const [readingTrail, setReadingTrail] = useState<
+    { node: TcsNode; scroll: number }[]
+  >([]);
+  const trailRef = useRef(readingTrail);
+  const observedUrl = useRef<string | null>(null);
+  trailRef.current = readingTrail;
+  const [restoredScroll, setRestoredScroll] = useState<number | undefined>();
   const [view, setView] = useState<SkyView>("research");
   const en = locale === "en";
   const workspace = useRef<HTMLDivElement>(null);
@@ -103,6 +111,7 @@ export function TcsInkMap({
     url.searchParams.delete("method");
     url.hash = hash;
     if (url.href !== location.href) history.pushState(history.state, "", url);
+    observedUrl.current = url.href;
   }
 
   function revealTop() {
@@ -112,7 +121,10 @@ export function TcsInkMap({
       element?.scrollIntoView({ block: "start", behavior: "instant" });
   }
 
-  function choose(node: TcsNode, keyboard = false) {
+  function choose(node: TcsNode, keyboard = false, fromRecall = false) {
+    setRestoredScroll(undefined);
+    if (!fromRecall) setReadingTrail([]);
+
     if (!selected) explorationOrigin.current = { view, firstNode: node.id };
     const inResearch =
       view === "research" &&
@@ -129,7 +141,19 @@ export function TcsInkMap({
     );
   }
 
+  function followRecall(node: TcsNode) {
+    if (!selected || selected.id === node.id) return;
+    const panel = document.querySelector("#tcs-map .tcs-cosmos-reader");
+    setReadingTrail((trail) => [
+      ...trail,
+      { node: selected, scroll: panel?.scrollTop ?? 0 },
+    ]);
+    choose(node, true, true);
+  }
+
   function showOverview(nextView = view) {
+    setReadingTrail([]);
+    setRestoredScroll(undefined);
     if (selected)
       focusLastNode.current =
         explorationOrigin.current?.view === nextView
@@ -144,6 +168,8 @@ export function TcsInkMap({
 
   useEffect(() => {
     const restore = () => {
+      if (observedUrl.current === location.href) return;
+      observedUrl.current = location.href;
       const fragment = location.hash.slice(1);
       const id =
         fragment === "tcs-map"
@@ -161,6 +187,15 @@ export function TcsInkMap({
               ? "research"
               : viewFor(node)
             : overview,
+      );
+      const trailIndex = trailRef.current.findLastIndex(
+        (entry) => entry.node.id === node?.id,
+      );
+      setRestoredScroll(
+        trailIndex >= 0 ? trailRef.current[trailIndex].scroll : undefined,
+      );
+      setReadingTrail(
+        trailIndex >= 0 ? trailRef.current.slice(0, trailIndex) : [],
       );
       setSelected(node ?? null);
     };
@@ -215,6 +250,7 @@ export function TcsInkMap({
       url.searchParams.delete("topic");
       url.hash = destination === "research" ? "tcs-map" : destination;
       history.pushState(history.state, "", url);
+      observedUrl.current = url.href;
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
@@ -346,6 +382,45 @@ export function TcsInkMap({
       )
     );
 
+  const readerFrames = selected ? (
+    <>
+      {readingTrail.length > 0 && (
+        <button
+          type="button"
+          className="clrs-resume"
+          onClick={() => history.back()}
+        >
+          {en ? "← Return to " : "← 接着读 "}
+          {readingTrail.at(-1)?.node.title[locale]}
+        </button>
+      )}
+      {[...readingTrail.map((entry) => entry.node), selected].map(
+        (node, index, items) => {
+          const active = index === items.length - 1;
+          return (
+            <div
+              key={node.id + index}
+              hidden={!active}
+              inert={!active}
+              data-reading-node={node.id}
+            >
+              {clrsSections.has(node.id) ? (
+                <TcsClrsReader
+                  node={node}
+                  en={en}
+                  lookup={(id) => byId.get(id)}
+                  onJump={(next) => choose(next)}
+                  onFollow={followRecall}
+                />
+              ) : active ? (
+                reader
+              ) : null}
+            </div>
+          );
+        },
+      )}
+    </>
+  ) : null;
   const skyProps: CosmosProps = {
     locale,
     lens: view,
@@ -366,19 +441,26 @@ export function TcsInkMap({
         <Cosmos3D
           {...skyProps}
           selected={selected?.id ?? null}
-          reader={reader || null}
+          reader={readerFrames}
+          readerScroll={restoredScroll}
           onClose={() => showOverview(explorationOrigin.current?.view ?? view)}
         />
       </section>
     );
-  if (!selected)
+  if (!selected || clrsSections.has(selected.id) || readingTrail.length > 0)
     return (
       <section
         id="tcs-map"
         className="tcs-map"
         aria-label={en ? "Subject map" : "学科地图"}
       >
-        <TcsCosmos {...skyProps} />
+        <TcsCosmos
+          {...skyProps}
+          selected={selected?.id ?? null}
+          reader={readerFrames}
+          readerScroll={restoredScroll}
+          onClose={() => showOverview(explorationOrigin.current?.view ?? view)}
+        />
       </section>
     );
 

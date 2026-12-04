@@ -7,6 +7,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
+import { clrsConnections, sameTheme } from "@/data/tcs-clrs";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 
 import { TcsCosmos } from "./tcs-cosmos";
@@ -210,6 +211,10 @@ function explore(
     else camera.clearViewOffset();
     sky.dome.position.copy(camera.position);
     const { lens } = props();
+    const peers = new Set(sameTheme(focused ?? props().selected));
+    for (const [id, element] of labels)
+      if (element.dataset.sameTheme !== String(peers.has(id)))
+        element.dataset.sameTheme = String(peers.has(id));
     sky.animate(
       now / 1000,
       rig.distance,
@@ -239,8 +244,12 @@ function explore(
       label(
         star.id,
         star.position,
-        (hot ? 1 : named * (brightness > 0.6 ? 1 : brightness * 0.9 + 0.3)) *
-          (keep && !keep.has(star.id) ? 0.35 : 1),
+        peers.has(star.id)
+          ? 1
+          : (hot
+              ? 1
+              : named * (brightness > 0.6 ? 1 : brightness * 0.9 + 0.3)) *
+              (keep && !keep.has(star.id) ? 0.35 : 1),
         -star.haloSize * 0.12,
       );
     }
@@ -256,7 +265,11 @@ function explore(
       label(
         planet.id,
         planet.position,
-        1 - smoothstep(rig.distance, 650, 850),
+        peers.has(planet.id) || planet.id === focused
+          ? 1
+          : planet.exercise
+            ? 0.72 * (1 - smoothstep(rig.distance, 420, 540))
+            : 1 - smoothstep(rig.distance, 650, 850),
         0,
         false,
         true,
@@ -368,7 +381,11 @@ function explore(
     focused = id;
     focusLink = null;
     // Stars come in close enough for their satellites to unfold; fields stay wider.
-    glide(position, sky.starById.has(id) ? 600 : 900);
+    const planet = sky.planets.find((p) => p.id === id);
+    glide(
+      position,
+      planet ? (planet.exercise ? 380 : 540) : sky.starById.has(id) ? 600 : 900,
+    );
     card(node.title[props().locale], node.question[props().locale], id);
   }
   function centreLink(link: Link) {
@@ -380,10 +397,16 @@ function explore(
       Math.max(560, curve.v0.distanceTo(curve.v2) * 1.45),
     );
     const en = props().locale === "en";
+    const kind = clrsConnections.find(
+      (item) =>
+        (item.a === a && item.b === b) || (item.a === b && item.b === a),
+    )?.type;
     const relation =
       cosmosRelations[`${a}|${b}`] ?? cosmosRelations[`${b}|${a}`];
     card(
-      `${name(a)} ↔ ${name(b)}`,
+      kind === "prerequisite"
+        ? `${en ? "Prerequisite" : "先修"} · ${name(a)} → ${name(b)}`
+        : `${name(a)} ↔ ${name(b)}`,
       relation?.[props().locale] ??
         (en ? "These two are linked on the map." : "这两颗星在图谱中相连。"),
     );

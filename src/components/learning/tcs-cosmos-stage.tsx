@@ -9,16 +9,16 @@ import {
 } from "react";
 
 import type { LearningLocale } from "@/data/learning/types";
+import { clrsCourses, clrsNodes, sameTheme } from "@/data/tcs-clrs";
 import { tcsSatellites } from "@/data/tcs-constellations";
 import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 
 export type CosmosLens = "research" | "classic" | "fields";
 export const cosmosNodeById = new Map(
-  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
-    node.id,
-    node,
-  ]),
+  [...tcsNodes, ...clrsNodes, ...tcsSatellites.map((item) => item.node)].map(
+    (node) => [node.id, node],
+  ),
 );
 const degree = new Map<string, number>();
 for (const [a, b] of tcsEdges) {
@@ -36,6 +36,7 @@ export type CosmosProps = {
   /** Reading state: the open node, the article beside the sky, and how to leave. */
   selected?: string | null;
   reader?: ReactNode;
+  readerScroll?: number;
   onClose?: () => void;
 };
 
@@ -99,17 +100,17 @@ export function CosmosStage({
   onSelect,
   selected,
   reader,
+  readerScroll,
   onClose,
 }: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
   const en = locale === "en";
   const panel = useRef<HTMLDivElement>(null);
-  // A new article always starts at its top, even though the panel itself persists.
   useLayoutEffect(() => {
-    panel.current?.scrollTo(0, 0);
-    // Reading fills the sky section; if the page drifted, bring the whole section back.
+    panel.current?.scrollTo({ top: readerScroll ?? 0, behavior: "instant" });
     const top = root.current?.getBoundingClientRect().top ?? 0;
     if (selected && Math.abs(top) > 1) window.scrollTo(0, window.scrollY + top);
-  }, [selected]);
+  }, [selected, readerScroll, root]);
+  const peers = new Set(sameTheme(selected));
   const reading = !!selected;
   // Pull the sky up under the floating navigation so it fills the viewport.
   useLayoutEffect(() => {
@@ -165,6 +166,7 @@ export function CosmosStage({
             key={s.id}
             data-id={s.id}
             data-kind="star"
+            data-same-theme={peers.has(s.id)}
             data-primary={s.importance === 1}
             className="tcs-cosmos-star"
             onClick={choose(s.id)}
@@ -178,6 +180,8 @@ export function CosmosStage({
             key={p.id}
             data-id={p.id}
             data-kind="planet"
+            data-exercise={p.exercise || undefined}
+            data-same-theme={peers.has(p.id)}
             className="tcs-cosmos-planet"
             onClick={choose(p.id)}
           >
@@ -246,6 +250,39 @@ export function CosmosStage({
           </button>
         ))}
       </div>
+      <nav
+        className="clrs-course-entry"
+        data-chrome
+        inert={reading}
+        aria-label={en ? "CLRS study paths" : "算法导论学习路线"}
+      >
+        {clrsCourses.map((course) => (
+          <button
+            key={course.id}
+            type="button"
+            onClick={() => onSelect(cosmosNodeById.get(course.id)!)}
+          >
+            {label(course.id)}
+          </button>
+        ))}
+      </nav>
+      {reading && peers.size > 0 && (
+        <nav
+          className="clrs-theme-rail"
+          data-chrome
+          aria-label={en ? "Other stars on this theme" : "同主题星点"}
+        >
+          {Array.from(peers).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelect(cosmosNodeById.get(id)!)}
+            >
+              <span aria-hidden="true">✦</span> {label(id)}
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="tcs-cosmos-scale" data-chrome aria-hidden="true">
         {en ? "far" : "远"}
         <i />
