@@ -283,3 +283,5 @@ assert(figures >= 30, "Geometry and function explanations include figures");
 console.log(
   `K12 verified: ${ids.size} complete lessons, acyclic prerequisites, 8 valid routes, ${equalities} numeric equalities, ${figures} illustrated lessons and ${links} authored lesson links.`,
 );
+
+await import("./check-high-math-sky.mjs");

@@ -54,7 +54,7 @@ export function K12Catalog({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="例如：分数、因式、导数"
+            placeholder={stage === "high" ? "例如：椭圆、数列、导数" : "例如：分数、因式、导数"}
           />
         </label>
         {!stage && (
@@ -127,7 +127,10 @@ export function K12Catalog({
                         .filter((topic) => topic.domain === id)
                         .map((topic) => (
                           <li key={topic.id}>
-                            <Link href={prefix + k12LessonHref(topic.id)}>
+                            <Link
+                              href={prefix + k12LessonHref(topic.id)}
+                              prefetch={stage === "high" ? false : undefined}
+                            >
                               <span className="k12-order">
                                 {String(topic.order + 1).padStart(2, "0")}
                               </span>

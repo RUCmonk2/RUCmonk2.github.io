@@ -52,6 +52,7 @@ export default async function Page({ params }: Props) {
       (item) => item.stage === topic.stage && item.domain === topic.domain,
     ),
     index = peers.findIndex((item) => item.id === id);
+  const BackToMap = topic.stage === "high" ? "a" : Link;
   const previous = peers[index - 1],
     next = peers[index + 1];
   return (
@@ -71,13 +72,13 @@ export default async function Page({ params }: Props) {
               </Link>
             ))}
           </nav>
-          <Link
+          <BackToMap
             className="notes-back"
-            href={prefix + "/learning/k12/" + topic.stage + "#" + id}
+            href={prefix + "/learning/k12/" + topic.stage + "/#" + id}
           >
             <Network size={14} />
-            回到知识网
-          </Link>
+            {topic.stage === "high" ? "回到数学星图" : "回到知识网"}
+          </BackToMap>
         </aside>
         <div className="reader-main">
           <details className="reader-mobile-nav">
@@ -93,6 +94,14 @@ export default async function Page({ params }: Props) {
                 </Link>
               ))}
             </nav>
+            {topic.stage === "high" && (
+              <a
+                className="notes-back"
+                href={prefix + "/learning/k12/high/#" + id}
+              >
+                <Network size={14} /> 回到数学星图
+              </a>
+            )}
           </details>
           <article className="note-article" lang="zh">
             <header className="note-header">
