@@ -1,12 +1,12 @@
 "use client";
 
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { TcsMstLesson } from "@/components/learning/tcs-mst-lesson";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 import type { TcsNode } from "@/data/tcs-map";
 
-import { extraArticles } from "./articles";
+import { articleLoaders } from "./articles";
 import {
   CutFigure,
   KktFigure,
@@ -39,7 +39,6 @@ const beats: Beat[] = [
 ];
 
 const articles: Record<string, Article> = {
-  ...extraArticles,
   "log-rank": {
     kicker: [
       "研究主线 · 通信复杂性",
@@ -659,7 +658,30 @@ const articles: Record<string, Article> = {
   },
 };
 
-export const hasArticle = (id: string) => id in articles;
+export const hasArticle = (id: string) => id in articles || id in articleLoaders;
+
+// Articles fetched so far, so revisiting a node renders at once.
+const loaded = new Map<string, Article>();
+
+function useArticle(id: string) {
+  const [article, setArticle] = useState(() => articles[id] ?? loaded.get(id));
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (article) return;
+    let live = true;
+    articleLoaders[id]?.().then(
+      (m) => {
+        loaded.set(id, m.default);
+        if (live) setArticle(m.default);
+      },
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [id, article]);
+  return { article, failed };
+}
 
 export function TcsArticle({
   node,
@@ -671,8 +693,25 @@ export function TcsArticle({
   onJump: (node: TcsNode) => void;
 }) {
   const root = useRef<HTMLElement>(null);
-  const article = articles[node.id];
-  if (!article) return null;
+  const { article, failed } = useArticle(node.id);
+  if (!article)
+    return (
+      <article className="tcs-article tcs-article-loading" aria-busy={!failed}>
+        <div className="tcs-article-main">
+          <h1 tabIndex={-1}>{node.title[en ? "en" : "zh"]}</h1>
+          <p className="tcs-dek">{node.question[en ? "en" : "zh"]}</p>
+          <div className="tcs-meta">
+            {failed
+              ? en
+                ? "Could not load this article. Check the connection and reopen the node."
+                : "文章没有加载成功，请检查网络后重新打开这个节点。"
+              : en
+                ? "Loading the article…"
+                : "正在载入文章…"}
+          </div>
+        </div>
+      </article>
+    );
   const k = en ? 1 : 0;
   const body = article.body(en);
   const neighbours = article.neighbours
