@@ -323,7 +323,7 @@ export default function CelestialGlobe({
           <details className="hs-projection-note">
             <summary>天球怎样投影到屏幕</summary>
             <p>
-              设球半径为 1。纬度 φ 处的纬线半径为 cos φ，高度为 sin φ；经度 λ
+              设球半径为 1。纬度 φ 处的纬线半径为 cos φ，高度为 sin φ。经度 λ
               决定点在纬线上的位置。
             </p>
             <p>

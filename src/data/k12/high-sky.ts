@@ -60,7 +60,7 @@ export const constellations: Constellation[] = [
     mobile: [49, 18],
     question: "一条水平线能和图像相交几次？",
     summary:
-      "把绝对值函数折起来，再移动一条水平线；每越过一个临界高度，根的个数都可能改变。",
+      "把绝对值函数折起来，再移动一条水平线。每越过一个临界高度，根的个数都可能改变。",
     stars: [
       star("function-definition", "定义域与值域", 14, 46),
       star("function-representations", "分段与图像", 33, 20),
@@ -175,7 +175,7 @@ export const constellations: Constellation[] = [
     point: [40, 44],
     mobile: [49, 63],
     question: "怎样找到对所有正数都成立的不等式？",
-    summary: "把参数从不等式里分离出来；最佳常数正好对应一条穿过原点的切线。",
+    summary: "把参数从不等式里分离出来。最佳常数正好对应一条穿过原点的切线。",
     stars: [
       star("derivative-definition", "割线与切线", 13, 56),
       star("derivative-rules", "求导法则", 32, 39),
