@@ -4511,11 +4511,6 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
     transform 160ms ease;
 }
 
-.pure-footer-inner nav .footer-brief-link {
-  width: auto;
-  font-size: 0.7rem;
-}
-
 .pure-footer-inner nav a:hover {
   color: hsl(200 29% 45%);
   transform: translateY(-1px);

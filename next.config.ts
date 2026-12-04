@@ -23,7 +23,6 @@ const nextConfig: NextConfig = {
               "links",
               "teaching",
               "tutorials",
-              "morning-brief",
             ].map((section) => ({
               source: `/${section}/:path*`,
               destination: `/zh/${section}/:path*`,

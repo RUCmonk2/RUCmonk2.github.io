@@ -49,7 +49,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/links",
     "/learning",
     "/learning/lean-lab/handout",
-    "/morning-brief",
   ];
 
   const chapterPages = LOCALES.flatMap((locale) =>
@@ -86,11 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = LOCALES.flatMap((locale) => {
     return staticPages.map((page) => ({
       url: `${siteUrl}${locale === DEFAULT_LOCALE ? "" : `/${locale}`}${page}`,
-      changeFrequency: (page === "/morning-brief"
-        ? "daily"
-        : ["", "/blog"].includes(page)
-          ? "weekly"
-          : "monthly") as ChangeFrequency,
+      changeFrequency: (["", "/blog"].includes(page) ? "weekly" : "monthly") as ChangeFrequency,
       priority: page === "" ? 1.0 : page === "/blog" ? 0.8 : 0.5,
     }));
   });
