@@ -106,6 +106,9 @@ export function CosmosStage({
   // A new article always starts at its top, even though the panel itself persists.
   useLayoutEffect(() => {
     panel.current?.scrollTo(0, 0);
+    // Reading fills the sky section; if the page drifted, bring the whole section back.
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    if (selected && Math.abs(top) > 1) window.scrollTo(0, window.scrollY + top);
   }, [selected]);
   const reading = !!selected;
   // Pull the sky up under the floating navigation so it fills the viewport.

@@ -249,7 +249,8 @@ function explore(
         (lens === "fields" ? 1 : 0.62) *
         smoothstep(rig.distance, 500, 800) *
         (0.6 + 0.4 * sky.brightness.get(field.id)!);
-      label(field.id, field.position, alpha, field.r * 0.45, true);
+      // A lit link that ends at a field must show where it lands, at any zoom.
+      label(field.id, field.anchor, field.hot ? 1 : alpha, 0, true);
     }
     for (const planet of sky.planets)
       label(

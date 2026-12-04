@@ -742,12 +742,26 @@ export function TcsArticle({
   const neighbours = article.neighbours
     .map((id) => cosmosNodeById.get(id))
     .filter((n): n is TcsNode => !!n);
-  // The table of contents scrolls the reading panel; it never touches the URL hash,
+  // The table of contents scrolls the reading panel only. scrollIntoView would also scroll
+  // the page behind the fixed sky and strand the reader; it never touches the URL hash,
   // which belongs to the sky's selected node.
-  const go = (key: string) =>
-    root.current
-      ?.querySelector(`[data-beat="${key}"]`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const go = (key: string) => {
+    const target = root.current?.querySelector<HTMLElement>(
+      `[data-beat="${key}"]`,
+    );
+    const panel = target?.closest<HTMLElement>(".tcs-cosmos-reader");
+    if (!target) return;
+    if (!panel) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const top =
+      panel.scrollTop +
+      target.getBoundingClientRect().top -
+      panel.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(target).scrollMarginTop || "0");
+    panel.scrollTo({ top, behavior: "smooth" });
+  };
   const sections: Record<string, ReactNode> = {
     ...body,
     neighbours: (

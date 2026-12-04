@@ -259,8 +259,13 @@ export function createCosmosScene(
       );
       return layer;
     });
-    return { ...field, position, layers };
+    // Links to a field end at its name, which hangs above the nebula's centre.
+    const anchor = position
+      .clone()
+      .add(new THREE.Vector3(0, field.r * 0.45, 0));
+    return { ...field, position, anchor, layers, hot: false };
   });
+  const anchors = new Map(fields.map((field) => [field.id, field.anchor]));
   const stars = cosmosStars.map((star) => {
     const position = new THREE.Vector3(
       star.x,
@@ -306,8 +311,8 @@ export function createCosmosScene(
   });
   const seen = new Set<string>();
   const links = [...tcsEdges, ...cosmosLinks].flatMap(([a, b]) => {
-    const from = positions.get(a);
-    const to = positions.get(b);
+    const from = anchors.get(a) ?? positions.get(a);
+    const to = anchors.get(b) ?? positions.get(b);
     const key = a < b ? `${a}|${b}` : `${b}|${a}`;
     if (!from || !to || seen.has(key)) return [];
     seen.add(key);
@@ -471,6 +476,7 @@ export function createCosmosScene(
     }
     const source = hover ?? focus;
     let flowIndex = 0;
+    for (const field of fields) field.hot = false;
     for (const link of links) {
       const { a, b, field, line } = link;
       const hot =
@@ -481,9 +487,14 @@ export function createCosmosScene(
         b === focus;
       const research =
         lens === "research" && researchLens.has(a) && researchLens.has(b);
+      if (hot && field)
+        for (const end of [a, b]) {
+          const target = fields.find((f) => f.id === end);
+          if (target) target.hot = true;
+        }
       const base = hot
         ? field
-          ? 0.35
+          ? 0.55
           : 0.75
         : field
           ? 0

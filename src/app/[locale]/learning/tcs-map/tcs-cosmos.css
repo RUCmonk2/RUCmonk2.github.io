@@ -542,7 +542,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   padding: 112px 48px 140px 72px;
 }
 .tcs-article-main > section {
-  margin-top: 56px;
+  margin-top: 44px;
   scroll-margin-top: 96px;
 }
 .tcs-kicker,
@@ -564,7 +564,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   margin: 0;
   font-family: var(--c-serif);
   font-size: 20px;
-  line-height: 1.8;
+  line-height: 1.65;
   color: #3b372f;
 }
 .tcs-meta {
@@ -575,22 +575,22 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   color: var(--r-muted);
 }
 .tcs-article h2 {
-  margin: 8px 0 18px;
+  margin: 6px 0 12px;
   font-family: var(--c-serif);
   font-weight: 400;
   font-size: 26px;
 }
 .tcs-article h3 {
-  margin: 32px 0 6px;
+  margin: 24px 0 4px;
   font-family: var(--c-serif);
   font-weight: 400;
   font-size: 18px;
 }
 .tcs-article p,
 .tcs-article li {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   font-size: 16.5px;
-  line-height: 1.95;
+  line-height: 1.75;
   text-align: justify;
 }
 .tcs-m {
@@ -598,7 +598,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   font-size: 1.06em;
 }
 .tcs-figure {
-  margin: 28px -20px;
+  margin: 22px -20px;
   padding: 26px 20px 18px;
   border-radius: 6px;
   background: var(--r-paper2);
