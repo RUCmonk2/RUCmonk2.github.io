@@ -50,7 +50,7 @@ const K = 3;
 const SEQ = Array.from({ length: 24 }, (_, i) => (i % (K + 1)) + 1);
 
 function lruFaults(seq: number[], k: number) {
-  let cache: number[] = []; // most recently used last
+  const cache: number[] = []; // most recently used last
   let faults = 0;
   for (const p of seq) {
     const at = cache.indexOf(p);
