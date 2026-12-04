@@ -85,7 +85,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = LOCALES.flatMap((locale) => {
     return staticPages.map((page) => ({
       url: `${siteUrl}${locale === DEFAULT_LOCALE ? "" : `/${locale}`}${page}`,
-      changeFrequency: (["", "/blog"].includes(page) ? "weekly" : "monthly") as ChangeFrequency,
+      changeFrequency: (["", "/blog"].includes(page)
+        ? "weekly"
+        : "monthly") as ChangeFrequency,
       priority: page === "" ? 1.0 : page === "/blog" ? 0.8 : 0.5,
     }));
   });

@@ -17,16 +17,12 @@ const nextConfig: NextConfig = {
         async rewrites() {
           return [
             { source: "/", destination: "/zh" },
-            ...[
-              "blog",
-              "learning",
-              "links",
-              "teaching",
-              "tutorials",
-            ].map((section) => ({
-              source: `/${section}/:path*`,
-              destination: `/zh/${section}/:path*`,
-            })),
+            ...["blog", "learning", "links", "teaching", "tutorials"].map(
+              (section) => ({
+                source: `/${section}/:path*`,
+                destination: `/zh/${section}/:path*`,
+              }),
+            ),
           ];
         },
       }
