@@ -485,6 +485,188 @@ export const tcsSatellites = [
     },
     [-10, -8, -0.16],
   ),
+  child(
+    "complexity",
+    "pcp-theorem",
+    { zh: "PCP 定理", en: "The PCP theorem" },
+    {
+      zh: "能否只读证明里的几个比特，就几乎确定它是对的？",
+      en: "Can you check a proof by reading only a few of its bits?",
+    },
+    {
+      zh: "NP = PCP(log n, 1)：任何 NP 证明都能改写成一种冗余格式，验证者只用 O(log n) 个随机比特、读常数个位置，就能以常数概率识破任何错误证明。它等价于说，把 MAX-3SAT 近似到某个常数比以内也是 NP 难的，由此开启了近似难度理论。Dinur 2006 年给出了组合证明。",
+      en: "NP = PCP(log n, 1): every NP proof can be rewritten redundantly so that a verifier using O(log n) random bits and reading a constant number of positions rejects any false proof with constant probability. Equivalently, approximating MAX-3SAT within some constant ratio is NP-hard, which launched the theory of hardness of approximation. Dinur gave a combinatorial proof in 2006.",
+    },
+    [14, -14, 0.18],
+  ),
+  child(
+    "complexity",
+    "circuit-lower-bounds",
+    { zh: "电路下界", en: "Circuit lower bounds" },
+    {
+      zh: "几乎所有函数都需要大电路，为什么一个具体的都证不出来？",
+      en: "Almost every function needs huge circuits. Why can we not prove it for a single explicit one?",
+    },
+    {
+      zh: "Shannon 用计数论证说明，几乎所有 n 元布尔函数都需要指数规模的电路。可对于 NP 中的具体函数，已知最好的一般电路下界只是约 3n。受限模型中有强结果：奇偶函数不在 AC⁰ 中，单调电路计算团需要指数规模。Razborov–Rudich 的“自然证明”屏障解释了为什么常见方法难以走得更远。",
+      en: "Shannon's counting argument shows almost every n-bit Boolean function needs exponential-size circuits, yet for explicit functions in NP the best general lower bound is only about 3n. Restricted models have strong results: parity is not in AC⁰, and monotone circuits for clique need exponential size. The Razborov–Rudich natural-proofs barrier explains why familiar techniques stall.",
+    },
+    [-14, -12, 0.15],
+  ),
+  child(
+    "complexity",
+    "interactive-proofs",
+    { zh: "交互式证明", en: "Interactive proofs" },
+    {
+      zh: "如果允许提问和掷硬币，能被说服的命题会多出多少？",
+      en: "If the verifier may ask questions and flip coins, how much more can a prover convince it of?",
+    },
+    {
+      zh: "验证者是随机多项式时间机器，可以与全能的证明者来回对话。Shamir 1990 年证明 IP = PSPACE，核心技术是算术化与 sum-check 协议：把布尔公式变成多项式，再逐个变量检验求和。比 NP 更多的东西，因此都能被高效地“说服”。",
+      en: "A randomized polynomial-time verifier talks back and forth with an all-powerful prover. Shamir proved IP = PSPACE in 1990 using arithmetization and the sum-check protocol: turn a Boolean formula into a polynomial and verify a huge sum one variable at a time. Far more than NP can thus be checked efficiently by conversation.",
+    },
+    [-10, -15, -0.14],
+  ),
+  child(
+    "algorithms",
+    "shortest-paths",
+    { zh: "最短路径", en: "Shortest paths" },
+    {
+      zh: "为什么 Dijkstra 能一次就把每个点的距离定下来？",
+      en: "Why can Dijkstra fix each vertex's distance once and for all?",
+    },
+    {
+      zh: "边权非负时，暂定距离最小的点不可能再被改进：任何更短的路径都必须先经过一个更远的点。配合 Fibonacci 堆，Dijkstra 的时间是 O(m + n log n)。有负权时用 Bellman–Ford，O(nm)。2025 年 Duan 等人在有向图上首次突破了这种“需要排序”的瓶颈。",
+      en: "With nonnegative weights, the vertex with the smallest tentative distance can never be improved: any shorter path would first pass a farther vertex. With Fibonacci heaps Dijkstra runs in O(m + n log n); negative weights need Bellman–Ford in O(nm). In 2025 Duan et al. broke this sorting barrier for directed graphs.",
+    },
+    [-12, 12, 0.16],
+  ),
+  child(
+    "algorithms",
+    "linear-programming",
+    { zh: "线性规划与对偶", en: "Linear programming and duality" },
+    {
+      zh: "为什么每个最大化问题背后都藏着一个最小化问题？",
+      en: "Why does every maximization problem hide a minimization problem?",
+    },
+    {
+      zh: "给约束各配一个非负乘子并相加，就得到目标值的上界；最好的上界本身又是一个线性规划，即对偶。强对偶定理说两者最优值相等，最大流最小割是它的一个特例。单纯形法在 Klee–Minty 例子上需要指数步，椭球法（Khachiyan 1979）首次给出多项式时间算法。",
+      en: "Multiply each constraint by a nonnegative weight and add: you get an upper bound on the objective, and the best such bound is itself a linear program, the dual. Strong duality says the two optima are equal; max-flow/min-cut is a special case. The simplex method takes exponentially many steps on Klee–Minty cubes; the ellipsoid method (Khachiyan, 1979) was the first polynomial-time algorithm.",
+    },
+    [10, 15, -0.15],
+  ),
+  child(
+    "algorithms",
+    "dynamic-programming",
+    { zh: "动态规划", en: "Dynamic programming" },
+    {
+      zh: "一个指数大的搜索空间，怎样折叠成一张多项式大小的表？",
+      en: "How does an exponential search space fold into a polynomial-size table?",
+    },
+    {
+      zh: "当最优解由子问题的最优解拼成、而子问题又大量重复时，只需把每个子问题算一次并记表。编辑距离用 n×n 的表在 O(n²) 时间求出。Backurs 与 Indyk 证明，若 SETH 成立，则不存在 O(n^{2−ε}) 的算法，这张表在某种意义上无法再压缩。",
+      en: "When optimal solutions are built from optimal subsolutions and subproblems repeat, compute each once and store it. Edit distance fills an n×n table in O(n²) time. Backurs and Indyk showed that under SETH no O(n^{2−ε}) algorithm exists, so the table is, in a precise sense, incompressible.",
+    },
+    [-14, 10, -0.18],
+  ),
+  child(
+    "randomness",
+    "markov-chains",
+    { zh: "马尔可夫链与混合", en: "Markov chains and mixing" },
+    {
+      zh: "一副牌要洗几次，才算洗匀了？",
+      en: "How many shuffles make a deck random?",
+    },
+    {
+      zh: "随机游走的混合时间由转移矩阵的谱隙控制：谱隙越大，分布越快趋于平稳。Bayer 与 Diaconis 证明 52 张牌大约 7 次鸽尾洗牌就足够。快速混合的链是近似计数与采样的核心工具，例如 Jerrum–Sinclair–Vigoda 用它近似计算积和式。",
+      en: "The mixing time of a random walk is governed by the spectral gap of its transition matrix: the larger the gap, the faster it reaches stationarity. Bayer and Diaconis showed about seven riffle shuffles suffice for 52 cards. Rapidly mixing chains drive approximate counting and sampling, e.g. Jerrum–Sinclair–Vigoda's approximation of the permanent.",
+    },
+    [12, -12, 0.19],
+  ),
+  child(
+    "logic",
+    "resolution",
+    { zh: "归结与证明复杂性", en: "Resolution and proof complexity" },
+    {
+      zh: "证明一个公式不可满足，最短的证明有多长？",
+      en: "How long must a proof of unsatisfiability be?",
+    },
+    {
+      zh: "归结规则只有一条：由 (A∨x) 和 (B∨¬x) 推出 (A∨B)，推出空子句即证明不可满足。Haken 1985 年证明鸽笼公式需要指数长的归结证明。Cook–Reckhow 指出：NP ≠ coNP 当且仅当没有任何证明系统能给所有重言式多项式长的证明。现代 SAT 求解器本质上就在搜索归结证明。",
+      en: "Resolution has one rule: from (A∨x) and (B∨¬x) derive (A∨B); deriving the empty clause refutes the formula. Haken (1985) showed pigeonhole formulas need exponentially long resolution proofs. Cook and Reckhow observed that NP ≠ coNP iff no proof system has polynomial-size proofs of all tautologies. Modern SAT solvers essentially search for resolution proofs.",
+    },
+    [-12, 14, 0.14],
+  ),
+  child(
+    "computability",
+    "turing-machines",
+    { zh: "图灵机", en: "Turing machines" },
+    {
+      zh: "一条纸带加一张有限规则表，为什么足以表达一切计算？",
+      en: "Why are a tape and a finite rule table enough for every computation?",
+    },
+    {
+      zh: "Turing 1936 年用读写头、纸带和有限状态表刻画“机械计算”，并构造出能模拟任何机器的通用图灵机。它与 λ 演算、递归函数等模型能力相同，这支撑了 Church–Turing 论题。多带机器只能带来平方级的加速，所以多项式时间这一概念不依赖具体模型。",
+      en: "In 1936 Turing modelled mechanical computation with a head, a tape and a finite state table, and built a universal machine that simulates any other. It is equivalent to the λ-calculus and recursive functions, supporting the Church–Turing thesis. Extra tapes give at most a quadratic speedup, so polynomial time does not depend on the model.",
+    },
+    [-15, -11, -0.17],
+  ),
+  child(
+    "information",
+    "kolmogorov",
+    { zh: "柯氏复杂度", en: "Kolmogorov complexity" },
+    {
+      zh: "一串数字“随机”到底是什么意思？",
+      en: "What does it mean for a single string to be random?",
+    },
+    {
+      zh: "K(x) 是输出 x 的最短程序的长度。计数可知，每个长度 n 都至少有一个串满足 K(x) ≥ n，这样的串就是不可压缩的，也就是随机的。K 本身不可计算，论证类似贝里悖论。“不可压缩方法”能为许多组合与算法下界给出简洁证明。",
+      en: "K(x) is the length of the shortest program that prints x. Counting shows that for every n some string of length n has K(x) ≥ n; such incompressible strings are the random ones. K itself is uncomputable, by an argument akin to Berry's paradox. The incompressibility method gives short proofs of many combinatorial and algorithmic lower bounds.",
+    },
+    [12, 12, -0.16],
+  ),
+  child(
+    "cryptography",
+    "lattice-crypto",
+    { zh: "格密码", en: "Lattice cryptography" },
+    {
+      zh: "量子计算机来了，什么样的密码还安全？",
+      en: "Which cryptography survives quantum computers?",
+    },
+    {
+      zh: "LWE 问题（Regev 2005）：给出许多带小噪声的模 q 线性方程，求出秘密向量。它的平均情形难度可以归约到格上最坏情形问题的难度，目前也没有已知的量子算法能有效求解。LWE 支撑了 NIST 2024 年发布的后量子标准 ML-KEM，也是全同态加密的基础。",
+      en: "Learning With Errors (Regev, 2005): recover a secret vector from many linear equations mod q perturbed by small noise. Its average-case hardness reduces to worst-case lattice problems, and no efficient quantum algorithm is known. LWE underlies NIST's 2024 post-quantum standard ML-KEM and fully homomorphic encryption.",
+    },
+    [14, 13, 0.17],
+  ),
+  child(
+    "connections",
+    "differential-privacy",
+    { zh: "差分隐私", en: "Differential privacy" },
+    {
+      zh: "发布统计结果时，怎样让任何一个人的数据几乎不影响输出？",
+      en: "How can a statistic be published so that no single person's data matters much?",
+    },
+    {
+      zh: "一个随机算法是 ε-差分隐私的，如果任意两个只差一条记录的数据集，输出任何结果的概率之比都不超过 e^ε。最简单的实现是 Laplace 机制：加上尺度为 Δ/ε 的噪声。隐私损失可以组合累加。这一定义由 Dwork、McSherry、Nissim、Smith 于 2006 年提出，美国 2020 年人口普查采用了它。",
+      en: "A randomized algorithm is ε-differentially private if, for any two datasets differing in one record, the probability of any output changes by at most a factor e^ε. The Laplace mechanism adds noise of scale Δ/ε, and privacy losses compose. Defined by Dwork, McSherry, Nissim and Smith in 2006, it was used for the 2020 US Census.",
+    },
+    [-12, 12, 0.15],
+  ),
+  child(
+    "connections",
+    "online-algorithms",
+    { zh: "在线算法与竞争比", en: "Online algorithms" },
+    {
+      zh: "不知道明天会发生什么，决策能比事后诸葛亮差多少？",
+      en: "Without knowing the future, how much worse than hindsight must you do?",
+    },
+    {
+      zh: "竞争比衡量在线算法与知道全部输入的最优解之差。租雪具问题：一直租，直到租金达到买价再买，代价至多是最优的两倍，且确定性算法无法更好。缓存替换中 LRU 是 k-竞争的，这对确定性算法是最优的；随机化的标记算法能做到 O(log k)。",
+      en: "The competitive ratio compares an online algorithm with the optimum that sees the whole input. Ski rental: rent until the rent paid equals the purchase price, then buy; this costs at most twice the optimum, and no deterministic algorithm does better. For paging, LRU is k-competitive, optimal among deterministic algorithms, while randomized marking achieves O(log k).",
+    },
+    [-15, 10, -0.14],
+  ),
 ] as const;
 
 export const satelliteById = new Map(

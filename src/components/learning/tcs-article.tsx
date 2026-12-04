@@ -3,10 +3,10 @@
 import { type ReactNode, useRef } from "react";
 
 import { TcsMstLesson } from "@/components/learning/tcs-mst-lesson";
-import { MathFormula } from "@/components/math-lab/galois-shared";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 import type { TcsNode } from "@/data/tcs-map";
 
+import { extraArticles } from "./articles";
 import {
   CutFigure,
   KktFigure,
@@ -14,6 +14,14 @@ import {
   ThreeWaysFigure,
   TraceFigure,
 } from "./tcs-article-figures";
+import {
+  type Article,
+  Box,
+  Figure,
+  M,
+  MathFormula,
+  Step,
+} from "./tcs-article-kit";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
 
 // The long-form template. Every article follows the same eight beats:
@@ -30,80 +38,8 @@ const beats: Beat[] = [
   { key: "open", label: ["开放问题", "Open problems"] },
 ];
 
-type Article = {
-  kicker: [string, string];
-  meta: [string, string];
-  neighbours: string[];
-  body: (en: boolean) => Record<string, ReactNode>;
-  history: [string, string, string][];
-  papers: [string, string][];
-};
-
-/** Inline mathematics in the serif italic of the figures. */
-const M = ({ children }: { children: ReactNode }) => (
-  <i className="tcs-m">{children}</i>
-);
-
-function Box({
-  kind,
-  title,
-  children,
-}: {
-  kind: "theorem" | "conjecture" | "lemma";
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="tcs-box" data-kind={kind}>
-      <div className="tcs-box-title">{title}</div>
-      {children}
-    </div>
-  );
-}
-
-function Step({
-  n,
-  idea,
-  children,
-  open,
-}: {
-  n: string;
-  idea: ReactNode;
-  children: ReactNode;
-  open?: boolean;
-}) {
-  return (
-    <details className="tcs-step" open={open}>
-      <summary>
-        <em>{n}</em>
-        <span>{idea}</span>
-      </summary>
-      <div>{children}</div>
-    </details>
-  );
-}
-
-function Figure({
-  n,
-  caption,
-  children,
-}: {
-  n: number;
-  caption: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <figure className="tcs-figure">
-      {children}
-      <figcaption>
-        <b>{`图 ${n}`}</b>
-        {caption}
-      </figcaption>
-    </figure>
-  );
-}
-
 const articles: Record<string, Article> = {
+  ...extraArticles,
   "log-rank": {
     kicker: [
       "研究主线 · 通信复杂性",
@@ -786,8 +722,8 @@ export function TcsArticle({
       <>
         <h2>{en ? "History and papers" : "历史与论文"}</h2>
         <div className="tcs-timeline">
-          {article.history.map(([year, zh, enText]) => (
-            <div key={year}>
+          {article.history.map(([year, zh, enText], i) => (
+            <div key={`${year}-${i}`}>
               <b>{year}</b>
               {en ? enText : zh}
             </div>
