@@ -22,8 +22,10 @@ $$
 
 四面体 $OABC$ 以直角三角形 $OAB$ 为底，体积是 $V=t/6$。改以 $ABC$ 为底，底边 $AB=\sqrt2$。由于 $CA=CB$，从 $C$ 作向 $AB$ 的高落在 $AB$ 的中点 $M=(1/2,1/2,0)$，高为 $\sqrt{t^2+1/2}$。于是
 $$
-S_{ABC}=\frac{\sqrt{2t^2+1}}2,\qquad
-OH=\frac{3V}{S_{ABC}}=\frac{t}{\sqrt{2t^2+1}}.
+\begin{aligned}
+S_{ABC}&=\frac{\sqrt{2t^2+1}}2,\\
+OH&=\frac{3V}{S_{ABC}}=\frac{t}{\sqrt{2t^2+1}}.
+\end{aligned}
 $$
 让 $t$ 从 1 减小，$C$ 靠近 $O$，两种算法都预言距离趋于 0。恰在 $t=0$ 时，截面所在平面仍是 $z=0$，含 $1/t$ 的截距写法需要另行处理。
 
@@ -48,8 +50,11 @@ $$
 
 还需估计这个倒数和。展开乘积，并把互为倒数的比值配对：
 $$
-(a+b+c)(1/a+1/b+1/c)
-=3+(a/b+b/a)+(b/c+c/b)+(c/a+a/c)\ge9.
+\begin{aligned}
+&(a+b+c)(1/a+1/b+1/c)\\
+&=3+(a/b+b/a)+(b/c+c/b)+(c/a+a/c)\\
+&\ge9.
+\end{aligned}
 $$
 因此 $1/a+1/b+1/c\ge3/L$。两步合起来得到
 $$

@@ -39,6 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Prose({ text }: { text: string }) {
   return (
     <ReactMarkdown
+      components={{
+        span({ node, ...props }) {
+          if (node && props.className === "katex-display") {
+            return (
+              <span {...props} tabIndex={0} role="group" aria-label="公式" />
+            );
+          }
+          return <span {...props} />;
+        },
+      }}
       remarkPlugins={[remarkMath]}
       rehypePlugins={[
         [rehypeKatex, { strict: "error", throwOnError: true, trust: false }],
