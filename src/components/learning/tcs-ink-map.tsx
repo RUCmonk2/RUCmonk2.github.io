@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { TcsAutomataLesson } from "@/components/learning/tcs-automata-lesson";
 import { TcsCosmos } from "@/components/learning/tcs-cosmos";
@@ -23,6 +24,28 @@ import {
 } from "@/data/tcs-constellations";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
+
+import type { CosmosProps } from "./tcs-cosmos-stage";
+
+const Cosmos3D = dynamic(() => import("./tcs-cosmos-3d"), {
+  ssr: false,
+  loading: () => <div className="tcs-cosmos" aria-busy="true" />,
+});
+const skyMedia =
+  "(min-width: 720px) and (prefers-reduced-motion: no-preference)";
+function subscribeSkyMedia(update: () => void) {
+  const media = matchMedia(skyMedia);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+function TcsOverview(props: CosmosProps) {
+  const use3D = useSyncExternalStore(
+    subscribeSkyMedia,
+    () => matchMedia(skyMedia).matches,
+    () => false,
+  );
+  return use3D ? <Cosmos3D {...props} /> : <TcsCosmos {...props} />;
+}
 
 const allEdges = [...tcsEdges, ...skyLinks];
 const byId = new Map(
@@ -308,7 +331,7 @@ export function TcsInkMap({
         className="tcs-map"
         aria-label={en ? "Subject map" : "学科地图"}
       >
-        <TcsCosmos
+        <TcsOverview
           locale={locale}
           lens={view}
           title={pageTitle}

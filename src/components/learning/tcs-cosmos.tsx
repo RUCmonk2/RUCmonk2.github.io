@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
-import type { LearningLocale } from "@/data/learning/types";
-import { tcsSatellites } from "@/data/tcs-constellations";
 import {
   cosmosNebulae,
   cosmosPlanets,
@@ -11,23 +9,19 @@ import {
   researchLens,
   type Rgb,
 } from "@/data/tcs-cosmos";
-import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
+import { tcsEdges } from "@/data/tcs-map";
 
-export type CosmosLens = "research" | "classic" | "fields";
+import {
+  cosmosElements,
+  type CosmosLens,
+  cosmosNodeById as nodeById,
+  type CosmosProps,
+  CosmosStage,
+  updatePeek,
+} from "./tcs-cosmos-stage";
 
-const nodeById = new Map(
-  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
-    node.id,
-    node,
-  ]),
-);
 const nebulaById = new Map(cosmosNebulae.map((n) => [n.id, n]));
 const starById = new Map(cosmosStars.map((s) => [s.id, s]));
-const degree = new Map<string, number>();
-for (const [a, b] of tcsEdges) {
-  degree.set(a, (degree.get(a) ?? 0) + 1);
-  degree.set(b, (degree.get(b) ?? 0) + 1);
-}
 const edges = tcsEdges.filter(
   ([a, b]) =>
     (starById.has(a) || nebulaById.has(a)) &&
@@ -81,56 +75,20 @@ const lodAlpha = (importance: number, z: number) =>
       ? smooth(0.55, 0.8, z)
       : smooth(1.25, 1.55, z);
 
-type Props = {
-  locale: LearningLocale;
-  lens: CosmosLens;
-  title: string;
-  subtitle: string;
-  paperCount: number;
-  onLens: (lens: CosmosLens) => void;
-  onSelect: (node: TcsNode) => void;
-};
-
-export function TcsCosmos({
-  locale,
-  lens,
-  title,
-  subtitle,
-  paperCount,
-  onLens,
-  onSelect,
-}: Props) {
-  const en = locale === "en";
+export function TcsCosmos(props: CosmosProps) {
+  const { locale, lens } = props;
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const far = useRef<HTMLDivElement>(null);
-  const peek = useRef<HTMLDivElement>(null);
-  const scale = useRef<HTMLElement>(null);
-  const labels = useRef(new Map<string, HTMLElement>());
   const lensRef = useRef(lens);
   lensRef.current = lens;
-  const selectRef = useRef(onSelect);
-  selectRef.current = onSelect;
-
-  // Pull the sky up under the floating navigation so it fills the viewport.
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const fit = () => {
-      el.style.marginTop = "0px";
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.marginTop = `${-top}px`;
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
 
   useEffect(() => {
     const maybeSection = root.current;
-    const maybeCanvas = canvas.current;
+    if (!maybeSection) return;
+    const maybeCanvas = maybeSection.querySelector<HTMLCanvasElement>("canvas");
+    const { peek, labels, scale } = cosmosElements(maybeSection);
+    const far = maybeSection.querySelector<HTMLElement>(".tcs-cosmos-far");
     const maybeCtx = maybeCanvas?.getContext("2d");
-    if (!maybeSection || !maybeCanvas || !maybeCtx) return;
+    if (!maybeCanvas || !maybeCtx) return;
     const section: HTMLElement = maybeSection;
     const cv: HTMLCanvasElement = maybeCanvas;
     const ctx: CanvasRenderingContext2D = maybeCtx;
@@ -194,30 +152,7 @@ export function TcsCosmos({
     };
 
     function showPeek(id: string | null) {
-      const box = peek.current;
-      if (!box) return;
-      const node = id ? nodeById.get(id) : null;
-      const pos = id ? at(id) : null;
-      if (!node || !pos) {
-        box.dataset.on = "false";
-        return;
-      }
-      const kind = {
-        research: en ? "Research line" : "研究主线",
-        case: en ? "Classic problem" : "经典问题",
-        core: en ? "Field" : "学科",
-        branch: en ? "Field" : "学科分支",
-      }[node.kind];
-      const links = degree.get(node.id) ?? 0;
-      box.querySelector("b")!.textContent = node.title[locale];
-      box.querySelector("span")!.textContent = node.question[locale];
-      box.querySelector("em")!.textContent =
-        `${kind} · ${links} ${en ? "links" : "条连线"}`;
-      const left = pos[0] < 380;
-      box.dataset.side = left ? "right" : "left";
-      box.style.left = `${left ? pos[0] + 34 : pos[0] - 34 - 260}px`;
-      box.style.top = `${pos[1] - 46}px`;
-      box.dataset.on = "true";
+      updatePeek(peek, id, id ? at(id) : null, locale);
     }
     function setHover(id: string | null) {
       if (hover === id) return;
@@ -234,8 +169,8 @@ export function TcsCosmos({
         lensAlpha.set(id, a + (lit(id, lens) - a) * 0.08);
       }
       ctx.clearRect(0, 0, W, H);
-      if (far.current)
-        far.current.style.transform = `translate(${-cam.x * 0.12 * cam.z}px,${-cam.y * 0.12 * cam.z}px) scale(${1 + (cam.z - 1) * 0.08})`;
+      if (far)
+        far.style.transform = `translate(${-cam.x * 0.12 * cam.z}px,${-cam.y * 0.12 * cam.z}px) scale(${1 + (cam.z - 1) * 0.08})`;
 
       // nebulae
       ctx.globalCompositeOperation = "lighter";
@@ -373,7 +308,7 @@ export function TcsCosmos({
       }
 
       // HTML labels follow the camera
-      for (const [id, el] of labels.current) {
+      for (const [id, el] of labels) {
         const kind = el.dataset.kind;
         let alpha = 1;
         let pos: readonly [number, number] | null;
@@ -401,7 +336,7 @@ export function TcsCosmos({
         el.tabIndex = alpha > 0.3 ? 0 : -1;
       }
       if (hover) showPeek(hover);
-      scale.current?.style.setProperty(
+      scale?.style.setProperty(
         "--p",
         `${clamp(((cam.z - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)) * 100, 0, 100)}%`,
       );
@@ -598,7 +533,8 @@ export function TcsCosmos({
     section.addEventListener("pointermove", hoverMove);
     section.addEventListener("pointerup", up);
     section.addEventListener("pointercancel", up);
-    section.addEventListener("pointerleave", () => setHover(null));
+    const leave = () => setHover(null);
+    section.addEventListener("pointerleave", leave);
     section.addEventListener("wheel", wheel, { passive: false });
     section.addEventListener("gesturestart", gStart, { passive: false });
     section.addEventListener("gesturechange", gChange, { passive: false });
@@ -614,6 +550,7 @@ export function TcsCosmos({
       section.removeEventListener("pointerdown", down);
       section.removeEventListener("pointermove", move);
       section.removeEventListener("pointermove", hoverMove);
+      section.removeEventListener("pointerleave", leave);
       section.removeEventListener("pointerup", up);
       section.removeEventListener("pointercancel", up);
       section.removeEventListener("wheel", wheel);
@@ -624,122 +561,9 @@ export function TcsCosmos({
       section.removeEventListener("focusin", focusIn);
       window.removeEventListener("keydown", key);
     };
-  }, [en, locale]);
+  }, [locale]);
 
-  const register = (id: string) => (el: HTMLElement | null) => {
-    if (el) labels.current.set(id, el);
-    else labels.current.delete(id);
-  };
-  const choose = (id: string) => () => {
-    const node = nodeById.get(id);
-    if (node) selectRef.current(node);
-  };
-  const label = (id: string) => {
-    const node = nodeById.get(id)!;
-    return node.mapLabel?.[locale] ?? node.title[locale];
-  };
-
-  return (
-    <section
-      ref={root}
-      className="tcs-cosmos"
-      tabIndex={0}
-      aria-label={en ? "Explore the TCS sky" : "探索 TCS 星空"}
-    >
-      <div className="tcs-cosmos-far" ref={far} aria-hidden="true" />
-      <canvas className="tcs-cosmos-canvas" ref={canvas} aria-hidden="true" />
-      <div className="tcs-cosmos-labels">
-        {cosmosNebulae.map((n) => (
-          <button
-            key={n.id}
-            ref={register(n.id)}
-            data-id={n.id}
-            data-kind="field"
-            className="tcs-cosmos-field"
-            onClick={choose(n.id)}
-          >
-            {label(n.id)}
-          </button>
-        ))}
-        {cosmosStars.map((s) => (
-          <button
-            key={s.id}
-            ref={register(s.id)}
-            data-id={s.id}
-            data-kind="star"
-            data-primary={s.importance === 1}
-            className="tcs-cosmos-star"
-            onClick={choose(s.id)}
-          >
-            <span className="tcs-cosmos-hit" aria-hidden="true" />
-            <span className="tcs-cosmos-name">{label(s.id)}</span>
-          </button>
-        ))}
-        {cosmosPlanets.map((p) => (
-          <button
-            key={p.id}
-            ref={register(p.id)}
-            data-id={p.id}
-            data-kind="planet"
-            className="tcs-cosmos-planet"
-            onClick={choose(p.id)}
-          >
-            {label(p.id)}
-          </button>
-        ))}
-      </div>
-      <div
-        className="tcs-cosmos-peek"
-        ref={peek}
-        data-on="false"
-        aria-hidden="true"
-      >
-        <b />
-        <span />
-        <em />
-      </div>
-      <div className="tcs-cosmos-vignette" aria-hidden="true" />
-
-      <header className="tcs-cosmos-title" data-chrome>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
-      </header>
-      <a className="tcs-cosmos-papers" href="#papers" data-chrome>
-        {en ? `Paper index · ${paperCount} ↓` : `论文索引 · ${paperCount} 篇 ↓`}
-      </a>
-      <div
-        className="tcs-cosmos-lens"
-        data-chrome
-        role="group"
-        aria-label={en ? "Lens" : "透镜"}
-      >
-        <small>{en ? "LENS" : "透镜"}</small>
-        {(["research", "classic", "fields"] as const).map((key) => (
-          <button
-            key={key}
-            aria-pressed={lens === key}
-            onClick={() => onLens(key)}
-          >
-            {
-              {
-                research: en ? "Research" : "研究主线",
-                classic: en ? "Classics" : "经典问题",
-                fields: en ? "Fields" : "学科分支",
-              }[key]
-            }
-          </button>
-        ))}
-      </div>
-      <div className="tcs-cosmos-scale" data-chrome aria-hidden="true">
-        {en ? "far" : "远"}
-        <i ref={scale} />
-        {en ? "near" : "近"}
-      </div>
-      <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
-        {en
-          ? "Drag to roam · pinch to zoom · click a star to read"
-          : "拖动漫游 · 双指捏合缩放 · 点击星辰深读"}
-      </p>
-    </section>
-  );
+  return <CosmosStage {...props} root={root} mode="flat" />;
 }
+
+export type { CosmosLens } from "./tcs-cosmos-stage";

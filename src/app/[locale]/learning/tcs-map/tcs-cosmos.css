@@ -318,3 +318,37 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #e9e4d8;
 }
+
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-vignette {
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    transparent 50%,
+    rgba(3, 4, 6, 0.6) 100%
+  );
+}
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-labels button {
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-hit {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-name {
+  margin-top: 12px;
+}
+.tcs-cosmos[data-mode="3d"] [data-primary="true"] .tcs-cosmos-name {
+  margin-top: 16px;
+}
+@media (min-width: 720px) and (max-width: 1100px) {
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-hint {
+    bottom: 72px;
+  }
+}

@@ -1,0 +1,217 @@
+"use client";
+
+import { type MouseEvent, type RefObject, useLayoutEffect } from "react";
+
+import type { LearningLocale } from "@/data/learning/types";
+import { tcsSatellites } from "@/data/tcs-constellations";
+import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
+import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
+
+export type CosmosLens = "research" | "classic" | "fields";
+export const cosmosNodeById = new Map(
+  [...tcsNodes, ...tcsSatellites.map((item) => item.node)].map((node) => [
+    node.id,
+    node,
+  ]),
+);
+const degree = new Map<string, number>();
+for (const [a, b] of tcsEdges) {
+  degree.set(a, (degree.get(a) ?? 0) + 1);
+  degree.set(b, (degree.get(b) ?? 0) + 1);
+}
+export type CosmosProps = {
+  locale: LearningLocale;
+  lens: CosmosLens;
+  title: string;
+  subtitle: string;
+  paperCount: number;
+  onLens: (lens: CosmosLens) => void;
+  onSelect: (node: TcsNode) => void;
+};
+
+export function cosmosElements(root: HTMLElement) {
+  const labels = new Map(
+    Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-id]"),
+      (el) => [el.dataset.id!, el] as const,
+    ),
+  );
+  return {
+    labels,
+    peek: root.querySelector<HTMLElement>(".tcs-cosmos-peek")!,
+    scale: root.querySelector<HTMLElement>(".tcs-cosmos-scale i")!,
+  };
+}
+
+export function updatePeek(
+  box: HTMLElement,
+  id: string | null,
+  pos: readonly [number, number] | null,
+  locale: LearningLocale,
+) {
+  const node = id ? cosmosNodeById.get(id) : null;
+  if (!node || !pos) {
+    box.dataset.on = "false";
+    return;
+  }
+  if (box.dataset.node !== id || box.lang !== locale) {
+    box.lang = locale;
+    const en = locale === "en";
+    const kind = {
+      research: en ? "Research line" : "研究主线",
+      case: en ? "Classic problem" : "经典问题",
+      core: en ? "Field" : "学科",
+      branch: en ? "Field" : "学科分支",
+    }[node.kind];
+    box.querySelector("b")!.textContent = node.title[locale];
+    box.querySelector("span")!.textContent = node.question[locale];
+    box.querySelector("em")!.textContent =
+      `${kind} · ${degree.get(node.id) ?? 0} ${en ? "links" : "条连线"}`;
+    box.dataset.node = node.id;
+  }
+  const left = pos[0] < 380;
+  box.dataset.side = left ? "right" : "left";
+  box.style.left = `${left ? pos[0] + 34 : pos[0] - 294}px`;
+  box.style.top = `${pos[1] - 46}px`;
+  box.dataset.on = "true";
+}
+
+export function CosmosStage({
+  root,
+  mode,
+  locale,
+  lens,
+  title,
+  subtitle,
+  paperCount,
+  onLens,
+  onSelect,
+}: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
+  const en = locale === "en";
+  // Pull the sky up under the floating navigation so it fills the viewport.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.marginTop = "0px";
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.marginTop = `${-top}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [root]);
+
+  const choose = (id: string) => (event: MouseEvent<HTMLButtonElement>) => {
+    // The 3D pointer handler waits for a potential second tap before opening the reader.
+    if (mode === "flat" || event.detail === 0)
+      onSelect(cosmosNodeById.get(id)!);
+  };
+  const label = (id: string) => {
+    const node = cosmosNodeById.get(id)!;
+    return node.mapLabel?.[locale] ?? node.title[locale];
+  };
+
+  return (
+    <section
+      ref={root}
+      className="tcs-cosmos"
+      data-mode={mode}
+      tabIndex={0}
+      aria-label={en ? "Explore the TCS sky" : "探索 TCS 星空"}
+    >
+      {mode === "flat" && <div className="tcs-cosmos-far" aria-hidden="true" />}
+      {mode === "flat" && (
+        <canvas className="tcs-cosmos-canvas" aria-hidden="true" />
+      )}
+      <div className="tcs-cosmos-labels">
+        {cosmosNebulae.map((n) => (
+          <button
+            key={n.id}
+            data-id={n.id}
+            data-kind="field"
+            className="tcs-cosmos-field"
+            onClick={choose(n.id)}
+          >
+            {label(n.id)}
+          </button>
+        ))}
+        {cosmosStars.map((s) => (
+          <button
+            key={s.id}
+            data-id={s.id}
+            data-kind="star"
+            data-primary={s.importance === 1}
+            className="tcs-cosmos-star"
+            onClick={choose(s.id)}
+          >
+            <span className="tcs-cosmos-hit" aria-hidden="true" />
+            <span className="tcs-cosmos-name">{label(s.id)}</span>
+          </button>
+        ))}
+        {cosmosPlanets.map((p) => (
+          <button
+            key={p.id}
+            data-id={p.id}
+            data-kind="planet"
+            className="tcs-cosmos-planet"
+            onClick={choose(p.id)}
+          >
+            {label(p.id)}
+          </button>
+        ))}
+      </div>
+      <div className="tcs-cosmos-peek" data-on="false" aria-hidden="true">
+        <b />
+        <span />
+        <em />
+      </div>
+      <div className="tcs-cosmos-vignette" aria-hidden="true" />
+
+      <header className="tcs-cosmos-title" data-chrome>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
+      </header>
+      <a className="tcs-cosmos-papers" href="#papers" data-chrome>
+        {en ? `Paper index · ${paperCount} ↓` : `论文索引 · ${paperCount} 篇 ↓`}
+      </a>
+      <div
+        className="tcs-cosmos-lens"
+        data-chrome
+        role="group"
+        aria-label={en ? "Lens" : "透镜"}
+      >
+        <small>{en ? "LENS" : "透镜"}</small>
+        {(["research", "classic", "fields"] as const).map((key) => (
+          <button
+            key={key}
+            aria-pressed={lens === key}
+            onClick={() => onLens(key)}
+          >
+            {
+              {
+                research: en ? "Research" : "研究主线",
+                classic: en ? "Classics" : "经典问题",
+                fields: en ? "Fields" : "学科分支",
+              }[key]
+            }
+          </button>
+        ))}
+      </div>
+      <div className="tcs-cosmos-scale" data-chrome aria-hidden="true">
+        {en ? "far" : "远"}
+        <i />
+        {en ? "near" : "近"}
+      </div>
+      <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
+        {mode === "3d"
+          ? en
+            ? "Drag to orbit · Shift-drag to pan · Click to read · Double-click to fly"
+            : "拖动转向 · Shift 拖动平移 · 单击阅读 · 双击飞近"
+          : en
+            ? "Drag to roam · pinch to zoom · click a star to read"
+            : "拖动漫游 · 双指捏合缩放 · 点击星辰深读"}
+      </p>
+    </section>
+  );
+}
