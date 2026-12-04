@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { LearningLocale } from "@/data/learning/types";
-import { clrsCourses, clrsNodes, sameTheme } from "@/data/tcs-clrs";
+import { clrsNodes, sameTheme } from "@/data/tcs-clrs";
 import { tcsSatellites } from "@/data/tcs-constellations";
 import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
@@ -250,22 +250,6 @@ export function CosmosStage({
           </button>
         ))}
       </div>
-      <nav
-        className="clrs-course-entry"
-        data-chrome
-        inert={reading}
-        aria-label={en ? "CLRS study paths" : "算法导论学习路线"}
-      >
-        {clrsCourses.map((course) => (
-          <button
-            key={course.id}
-            type="button"
-            onClick={() => onSelect(cosmosNodeById.get(course.id)!)}
-          >
-            {label(course.id)}
-          </button>
-        ))}
-      </nav>
       {reading && peers.size > 0 && (
         <nav
           className="clrs-theme-rail"

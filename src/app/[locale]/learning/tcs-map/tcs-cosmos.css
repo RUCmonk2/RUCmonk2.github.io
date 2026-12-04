@@ -837,27 +837,6 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   }
 }
 
-.clrs-course-entry {
-  position: absolute;
-  z-index: 8;
-  left: clamp(16px, 4vw, 62px);
-  bottom: clamp(76px, 13vh, 140px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: min(560px, calc(100% - 32px));
-}
-.clrs-course-entry button {
-  padding: 7px 12px;
-  border: 1px solid #d5ba837a;
-  border-radius: 3px;
-  color: #f7ddb0;
-  background: #102125d9;
-  font-size: clamp(12px, 1.2vw, 15px);
-}
-.tcs-cosmos[data-reading="true"] .clrs-course-entry {
-  display: none;
-}
 .tcs-cosmos [data-same-theme="true"] {
   color: #ffe0a1;
   text-shadow: 0 0 12px #f3c871;
@@ -1066,9 +1045,6 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   font-weight: 700;
 }
 @media (max-width: 720px) {
-  .clrs-course-entry {
-    bottom: 70px;
-  }
   .clrs-recall-card {
     margin: auto;
   }
