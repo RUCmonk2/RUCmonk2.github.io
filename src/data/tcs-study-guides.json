@@ -1,0 +1,2051 @@
+{
+  "boolean-fourier": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用八行真值表算出三位多数函数的傅里叶展开。",
+        "en": "Can compute the Fourier expansion of three-bit majority from its eight-row truth table."
+      },
+      {
+        "zh": "能从系数平方和算出三位多数函数每一位的影响力。",
+        "en": "Can sum squared coefficients to find the influence of each bit in three-bit majority."
+      },
+      {
+        "zh": "能从各阶谱权重算出相关系数为 0.8 时三位多数函数的噪声稳定度。",
+        "en": "Can compute the noise stability of three-bit majority at correlation 0.8 from its spectral weight at each degree."
+      },
+      {
+        "zh": "能用 Parseval 恒等式求出舍去高阶项后的均方误差。",
+        "en": "Can use Parseval’s identity to compute the mean squared error after discarding high-degree terms."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "傅里叶系数为负，这一项的谱权重也为负。",
+          "en": "A negative Fourier coefficient gives a negative spectral weight."
+        },
+        "fix": {
+          "zh": "谱权重等于系数的平方。三位多数函数中，x₁x₂x₃ 的系数为 −½，这一项占总权重的 ¼。",
+          "en": "Spectral weight is the coefficient squared. The coefficient of x₁x₂x₃ in three-bit majority is −½, so the term carries ¼ of the total weight."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "噪声稳定度就是扰动后输出不变的概率。",
+          "en": "Noise stability is the probability that the output stays the same."
+        },
+        "fix": {
+          "zh": "对取值为 ±1 的函数，两次输出相同时乘积为 1，相异时为 −1。若稳定度为 s，输出相同的概率就是 (1+s)/2。",
+          "en": "For a ±1-valued function, the product of the outputs is 1 when they agree and −1 when they differ. If stability is s, the agreement probability is (1+s)/2."
+        }
+      }
+    ]
+  },
+  "circuit-lower-bounds": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按门的类型和前驱的选法，给出固定规模电路的数量上界。",
+        "en": "Can bound the number of circuits of a given size by counting gate types and predecessor choices."
+      },
+      {
+        "zh": "能比较电路数与真值表数，证明有些函数至少需要 Ω(2ⁿ/n) 个门。",
+        "en": "Can compare counts of truth tables and circuits to prove that some functions need Ω(2ⁿ/n) gates."
+      },
+      {
+        "zh": "能证明 n 位奇偶函数的最小 DNF 恰有 2ⁿ⁻¹ 项。",
+        "en": "Can prove that a smallest DNF for n-bit parity has exactly 2ⁿ⁻¹ terms."
+      },
+      {
+        "zh": "能说明随机限制后，奇偶函数为何仍需查询每个自由变量。",
+        "en": "Can explain why parity still requires querying every free variable after a random restriction."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "几乎所有函数都需要大电路，所以计数法也给出了 SAT 的下界。",
+          "en": "Almost all functions need large circuits, so counting also gives a lower bound for SAT."
+        },
+        "fix": {
+          "zh": "计数只限制有小电路的真值表总数。要给 SAT 证明下界，还须证明它自己的真值表不在这些表中。",
+          "en": "Counting bounds the total number of truth tables with small circuits. A lower bound for SAT must also rule out its specific truth table."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "写成 DNF 时奇偶函数需要指数多个项，换成二元门电路也省不了多少。",
+          "en": "Parity needs exponentially many terms in DNF, so switching to a binary-gate circuit cannot save much."
+        },
+        "fix": {
+          "zh": "依次把各位异或，n−1 个二元异或门就够了。写成 DNF 时，每个能取真的合取项只能覆盖一个真输入。",
+          "en": "Chaining n−1 binary XOR gates suffices. In a DNF for parity, each satisfiable conjunction can cover only one true input."
+        }
+      }
+    ]
+  },
+  "communication": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用差多项式的根数给出相等性指纹协议的误判概率上界。",
+        "en": "Can bound the error of a polynomial fingerprint for equality by counting roots of the difference polynomial."
+      },
+      {
+        "zh": "能算出两个不同串通过 k 次独立公共随机奇偶校验的概率。",
+        "en": "Can compute the probability that two different strings pass k independent public random parity checks."
+      },
+      {
+        "zh": "能沿与或公式运行 KW 游戏，找出两输入取值不同的一位。",
+        "en": "Can follow an AND/OR formula in the KW game to find a coordinate where the two inputs differ."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个多项式在随机点上的值相同，就能断定原串相同。",
+          "en": "Equal polynomial evaluations at a random point prove that the strings are equal."
+        },
+        "fix": {
+          "zh": "不同串的差多项式也可能在所选点取零。对 n 位串，在素域的 p 个点中均匀抽一个，碰撞概率至多为 (n−1)/p。",
+          "en": "The nonzero difference polynomial for distinct strings may vanish at the chosen point. For n-bit strings and a uniform point in a prime field of size p, the collision probability is at most (n−1)/p."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "协议用到多少随机比特，就要为这些比特付多少通信代价。",
+          "en": "Every random bit used by a protocol counts as a communicated bit."
+        },
+        "fix": {
+          "zh": "公共随机串对双方可见。做一次公共随机奇偶校验时，Alice 只需发出内积的一位结果，Bob 就能用同一随机串核对。",
+          "en": "Both parties can see the public random string. For one public parity check, Alice sends a single inner-product bit and Bob checks it using the same string."
+        }
+      }
+    ]
+  },
+  "decision-trees": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能画出三位多数函数的决策树，算出最坏查询次数和均匀输入下的平均次数。",
+        "en": "Can draw a decision tree for three-bit majority and compute its worst-case and uniform-average query counts."
+      },
+      {
+        "zh": "能用一个未查询的位证明 n 位奇偶函数的决策树深度为 n。",
+        "en": "Can use an unqueried bit to prove that n-bit parity has decision-tree depth n."
+      },
+      {
+        "zh": "能把通往输出 1 的路径写成多项式，推出 deg(f) ≤ D(f)。",
+        "en": "Can turn paths to 1-leaves into polynomial terms and derive deg(f) ≤ D(f)."
+      },
+      {
+        "zh": "能用 Huang 定理由多项式次数给出灵敏度下界。",
+        "en": "Can use Huang’s theorem to lower-bound sensitivity from polynomial degree."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "一个函数依赖全部 n 位，每次求值就都得查询 n 位。",
+          "en": "If a function depends on all n bits, every evaluation must query all n."
+        },
+        "fix": {
+          "zh": "三位选择器先读 x₃，再按它的值读 x₁ 或 x₂。三位都能影响函数，每次求值却只查两位。",
+          "en": "A three-bit selector reads x₃ first, then either x₁ or x₂ according to its value. All three bits can affect the function, yet each evaluation uses just two queries."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "灵敏度是把所有能影响函数的输入位数一遍。",
+          "en": "Sensitivity counts all coordinates that can affect the function."
+        },
+        "fix": {
+          "zh": "先固定同一个输入，只数单独翻转后能改变输出的位，再对输入取最大值。三位多数函数在 110 处有两个灵敏位，没有哪个输入有三个。",
+          "en": "Fix one input, count the individual flips that change its output, then maximize over inputs. Three-bit majority has two sensitive bits at 110 and no input with three."
+        }
+      }
+    ]
+  },
+  "derandomization": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用边的指示变量算出随机割的期望大小 m/2。",
+        "en": "Can sum edge indicators to compute the expected random cut size m/2."
+      },
+      {
+        "zh": "能逐点比较两个条件期望，构造至少切断一半边的割。",
+        "en": "Can compare two conditional expectations at each vertex to construct a cut crossing at least half the edges."
+      },
+      {
+        "zh": "能对每个子句含三个不同变量的 3-CNF 构造满足至少 7/8 子句的赋值。",
+        "en": "Can construct an assignment satisfying at least 7/8 of the clauses in a 3-CNF with three distinct variables per clause."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "要求随机割大小的期望，各条边是否被切断必须相互独立。",
+          "en": "Computing the expected cut size requires all edge-crossing events to be mutually independent."
+        },
+        "fix": {
+          "zh": "期望可以逐边相加。只要每条边的两端以 ½ 的概率分居两侧，m 条边的贡献加起来就是 m/2。",
+          "en": "Expectations add edge by edge. If each edge crosses with probability ½, the m contributions sum to m/2."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "每步都选条件期望较大的分支，最后就一定得到最大割。",
+          "en": "Choosing the larger conditional expectation at each step guarantees a maximum cut."
+        },
+        "fix": {
+          "zh": "这条规则只保证最终割至少等于初始期望（边数的一半），不保证是最优割。文中的例子可以自己检验：算法停下时的割，未必是能找到的最大割。",
+          "en": "The rule only guarantees a final cut at least the initial expectation (half the edges), not an optimal one. Check it on the example in the article: where the algorithm stops need not be the largest cut."
+        }
+      }
+    ]
+  },
+  "descriptive-complexity": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用三个一元关系和一阶约束写出图可三染色的 ESO 句子。",
+        "en": "Can express graph 3-colorability as an ESO sentence with three unary relations and first-order constraints."
+      },
+      {
+        "zh": "能从空关系开始迭代最小不动点规则，求出图中的可达点对。",
+        "en": "Can iterate the least fixed-point rule from the empty relation to compute reachable pairs in a graph."
+      },
+      {
+        "zh": "能按关系的元数计算证书长度，说明固定 ESO 句子为何可在 NP 中判定。",
+        "en": "Can count certificate bits from relation arities to show why a fixed ESO sentence can be evaluated in NP."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "用最小不动点逻辑描述任意多项式时间性质，输入结构可以不带序。",
+          "en": "Least fixed-point logic can express every polynomial-time property even when the input has no order."
+        },
+        "fix": {
+          "zh": "Immerman–Vardi 定理要求有限结构带线性序。模拟机器时，可以按这个序给时间步和带格编号。",
+          "en": "The Immerman–Vardi theorem requires a linear order on the finite structure. The machine simulation uses it to index time steps and tape cells."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "ESO 里猜的关系都是顶点集合，所以描述一个关系只用 n 个比特。",
+          "en": "Every guessed relation in ESO is a set of vertices, so n bits suffice to describe any one relation."
+        },
+        "fix": {
+          "zh": "三染色用的是一元关系。ESO 也能猜二元关系，例如论域上的线性序。有 n 个元素时，二元关系表要给 n² 个有序对各记一位。",
+          "en": "Three-colorability uses unary relations. ESO can also guess a binary relation, such as an order on the domain. On n elements, a binary relation table has one bit for each of n² ordered pairs."
+        }
+      }
+    ]
+  },
+  "differential-privacy": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用随机应答的上报概率算出 ε，并从上报比例估计真实比例。",
+        "en": "Can derive ε from randomized-response probabilities and estimate the true proportion from the reported proportion."
+      },
+      {
+        "zh": "能按查询的 ℓ₁ 敏感度和 ε 确定 Laplace 噪声的尺度。",
+        "en": "Can set the Laplace noise scale from a query’s ℓ₁ sensitivity and ε."
+      },
+      {
+        "zh": "能用相邻数据库的输出密度比证明 Laplace 机制满足纯差分隐私。",
+        "en": "Can prove pure differential privacy for the Laplace mechanism by bounding the output density ratio on adjacent databases."
+      },
+      {
+        "zh": "能用基本组合定理计算多次发布的总隐私预算。",
+        "en": "Can apply basic composition to compute a privacy budget for multiple releases."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "做计数查询时，数据库越大，为同一个 ε 加的噪声也要越大。",
+          "en": "A count on a larger database needs more noise for the same ε."
+        },
+        "fix": {
+          "zh": "若查询统计满足某条件的人数，一条记录最多让计数变化 1。Laplace 噪声的尺度是 1/ε，与总人数无关。",
+          "en": "For a count of people satisfying a condition, one record changes the count by at most 1. The Laplace scale is 1/ε regardless of the population size."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "在同一份数据上把带噪计数独立重算十次再取平均，属于免费后处理。",
+          "en": "Independently recomputing a noisy count ten times on the same data and averaging is free post-processing."
+        },
+        "fix": {
+          "zh": "每次重算都要读取原始数据。若每次满足纯 ε-差分隐私，基本组合给出 10ε 的上界。对已有的十个结果取平均才是后处理。",
+          "en": "Each fresh computation accesses the data. If each satisfies pure ε-differential privacy, basic composition gives a 10ε bound. Averaging the ten existing results is post-processing."
+        }
+      }
+    ]
+  },
+  "dynamic-programming": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按最优对齐的最后一列推导编辑距离的三种转移和边界值。",
+        "en": "Can derive the three edit-distance transitions from the last alignment column and give the boundary values."
+      },
+      {
+        "zh": "能填出 kitten 到 sitting 的前缀距离表，回溯出最优编辑步骤。",
+        "en": "Can fill the prefix-distance table for kitten and sitting and trace back an optimal sequence of edits."
+      },
+      {
+        "zh": "能在只求距离时按较短串安排表的列，用两行完成计算。",
+        "en": "Can compute just the distance with two rows by assigning columns to the shorter string."
+      },
+      {
+        "zh": "能沿 SAT 到正交向量再到编辑距离的归约，说明真正亚二次算法为何会推翻 SETH。",
+        "en": "Can trace the reductions from SAT through Orthogonal Vectors to edit distance to explain why a truly subquadratic algorithm would refute SETH."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个前缀的末位不同，最优的最后一步就是替换。",
+          "en": "When two prefixes end in different characters, the optimal last edit is a substitution."
+        },
+        "fix": {
+          "zh": "还要比较插入和删除。把 a 变成 ab 只需在末尾插入 b，若把最后两个字母对齐并替换，就要多付一次编辑的代价。",
+          "en": "Insertion and deletion must also be considered. Turning a into ab takes one final insertion. Aligning and substituting their last characters would cost one extra edit."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "SETH 成立就能排除编辑距离的一切 o(n²) 精确算法。",
+          "en": "If SETH holds, it rules out every exact o(n²) algorithm for edit distance."
+        },
+        "fix": {
+          "zh": "归约排除的是对某个固定 ε>0 达到 O(n^(2−ε)) 的算法。O(n²/log n) 虽然比二次时间快，却仍慢于任意这样的幂次界。",
+          "en": "The reduction rules out O(n^(2−ε)) time for a fixed ε>0. The bound n²/log n is subquadratic but grows faster than any such power."
+        }
+      }
+    ]
+  },
+  "entropy": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能由四种天气的概率算出熵，并核对给定前缀码的平均码长。",
+        "en": "Can compute the entropy of the four weather outcomes and check the average length of the given prefix code."
+      },
+      {
+        "zh": "能用 Kraft–McMillan 不等式和 Gibbs 不等式证明平均码长的熵下界。",
+        "en": "Can derive the entropy lower bound on average code length from the Kraft–McMillan and Gibbs inequalities."
+      },
+      {
+        "zh": "能证明独立同分布信源按 n 个符号一块编码时，最优码率与熵之差小于 1/n。",
+        "en": "Can show that optimal block coding of n i.i.d. symbols has less than 1/n bit of overhead per symbol above entropy."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "硬币只有两种结果，所以每次抛掷的熵都是 1 比特。",
+          "en": "A coin has two outcomes, so every toss has one bit of entropy."
+        },
+        "fix": {
+          "zh": "等概率时二元熵才达到 1 比特。若正面概率为 0.1，把两种结果的信息量按各自概率加权，得到约 0.469 比特。",
+          "en": "Binary entropy reaches one bit only for equally likely outcomes. With heads probability 0.1, weighting the two information values by their probabilities gives about 0.469 bits."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "熵是 0.469 比特，就能给单次抛掷设计平均码长 0.469 的二进制前缀码。",
+          "en": "Entropy of 0.469 bits means a binary prefix code for a single toss can average 0.469 bits."
+        },
+        "fix": {
+          "zh": "两种结果都可能出现时，两个前缀码字都至少长一位。把多个独立抛掷合成一块编码，才可把每次抛掷分摊的平均码长降到接近熵。",
+          "en": "With two possible outcomes, both prefix codewords need at least one bit. Coding blocks of independent tosses lets the average number of bits per toss approach entropy."
+        }
+      }
+    ]
+  },
+  "error-correcting-codes": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能为消息 1011 编出 Hamming [7,4] 码，用伴随式定位单比特错误。",
+        "en": "Can encode 1011 with the Hamming [7,4] code and use the syndrome to locate a single-bit error."
+      },
+      {
+        "zh": "能用 Hamming 球是否相交推导最小距离 d 对应的唯一纠错半径。",
+        "en": "Can derive the unique-decoding radius from minimum distance d by examining when Hamming balls overlap."
+      },
+      {
+        "zh": "能用非零多项式的根数证明 Reed–Solomon 码达到 Singleton 界。",
+        "en": "Can use the root bound for nonzero polynomials to show that Reed–Solomon codes attain the Singleton bound."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "码字之间至少差三位，所以任意两位翻转都能纠正。",
+          "en": "If codewords differ in at least three positions, any two flips can be corrected."
+        },
+        "fix": {
+          "zh": "最小距离恰为 3 时，两位翻转一定能检出。若两个码字恰差三位，沿着其中两位翻转，第一个码字就会变成离第二个只差一位的串。",
+          "en": "Minimum distance exactly 3 guarantees detection of two flips. For codewords three positions apart, flipping two of their differing positions in the first leaves the received string just one bit from the second."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "码率低于二元对称信道容量，就能纠正任意翻转模式。",
+          "en": "A rate below binary symmetric channel capacity guarantees correction of every flip pattern."
+        },
+        "fix": {
+          "zh": "容量定理保证存在一列码，在各位按给定概率独立翻转时，译码错误概率随码长趋于零。任意指定位置的最坏情形纠错保证取决于最小距离。",
+          "en": "The capacity theorem provides a sequence of codes whose error probability vanishes under independent flips at the specified rate. Worst-case correction at arbitrary positions depends on minimum distance."
+        }
+      }
+    ]
+  },
+  "eth": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能算出 cⁿ 在对数时间图上的斜率，并用 s₃>0 表述 ETH。",
+        "en": "Can find the slope of the log-time plot for cⁿ and state ETH as s₃>0."
+      },
+      {
+        "zh": "能按三文字子句中第一个为真的文字分支，写出搜索树规模的递推上界。",
+        "en": "Can branch on the first true literal of a three-literal clause to derive a recurrence bounding the search tree size."
+      },
+      {
+        "zh": "能追踪稀疏化后的子句数和归约后的顶点数，推出独立集的 ETH 下界。",
+        "en": "Can track clause counts after sparsification and vertex counts after reduction to derive the ETH lower bound for Independent Set."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "只要证明 P≠NP，就排除了 3-SAT 的一切次指数时间算法。",
+          "en": "Proving P≠NP would rule out every subexponential-time algorithm for 3-SAT."
+        },
+        "fix": {
+          "zh": "2^√n 比任意多项式增长得快，却仍是次指数时间。P≠NP 允许这种复杂度，ETH 排除它。",
+          "en": "Two to the power √n grows faster than any polynomial but is still subexponential. P≠NP allows such a running time, while ETH rules it out."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要归约是多项式时间的，指数下界就能按原来的指数传过去。",
+          "en": "Any polynomial-time reduction transfers an exponential lower bound with the same exponent."
+        },
+        "fix": {
+          "zh": "还要看输出规模。若 n 个变量变成 N=O(n²) 个顶点，目标算法用时 2^o(√N) 就能给出 2^o(n) 的源问题算法。仅有 2^o(N) 的保证还不够。",
+          "en": "Output size matters. If n variables become N=O(n²) vertices, a 2^o(√N) target algorithm yields a 2^o(n) source algorithm. A 2^o(N) bound alone is insufficient."
+        }
+      }
+    ]
+  },
+  "expanders": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能数出 Petersen 图外圈的跨割边，再用 Cheeger 下界确定边扩张。",
+        "en": "Can count edges leaving the outer cycle of the Petersen graph and use Cheeger’s lower bound to determine its edge expansion."
+      },
+      {
+        "zh": "能从正则图的邻接谱算出 λ，用混合引理估计两个点集之间的边数。",
+        "en": "Can compute λ from the adjacency spectrum of a regular graph and use the mixing lemma to estimate the edge count between two sets."
+      },
+      {
+        "zh": "能用 λ/d 估计随机游走分布到均匀分布的 ℓ₂ 距离。",
+        "en": "Can use λ/d to bound the ℓ₂ distance of the random walk distribution from uniform."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "看到一个集合向外伸出很多边，就能断定整张图的边扩张很大。",
+          "en": "Finding one set with many outgoing edges proves that the whole graph has large edge expansion."
+        },
+        "fix": {
+          "zh": "对每个非空且至多含一半顶点的集合，用离开它的边数除以它的点数，再取最小值。只看一个集合能给出上界，要证明下界则需对每个集合成立。",
+          "en": "Edge expansion minimizes boundary edges per vertex over all nonempty sets of at most half the vertices. One set gives an upper bound. A lower bound must cover every such set."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "控制简单随机游走收敛速度，只需看第二大邻接特征值 μ₂。",
+          "en": "The second-largest adjacency eigenvalue μ₂ alone controls convergence of the simple random walk."
+        },
+        "fix": {
+          "zh": "还要看最小特征值的绝对值。Petersen 图有 μ₂=1、μₙ=−2，控制收敛的比值是 2/3。二部正则图的简单游走甚至会在两侧间交替。",
+          "en": "The magnitude of the smallest eigenvalue matters too. The Petersen graph has μ₂=1 and μₙ=−2, giving a convergence factor of 2/3. A simple walk on a regular bipartite graph even alternates sides."
+        }
+      }
+    ]
+  },
+  "finite-automata": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用余数更新式构造判定二进制数能否被 3 整除的自动机。",
+        "en": "Can build an automaton for divisibility of binary numbers by 3 using the remainder update rule."
+      },
+      {
+        "zh": "能为前缀 ε、1、10 两两找出区分后缀，证明余数自动机至少需要三个状态。",
+        "en": "Can find distinguishing suffixes for each pair among ε, 1, and 10 to prove that the remainder automaton needs at least three states."
+      },
+      {
+        "zh": "能用两两可区分的前缀证明语言 {0ⁿ1ⁿ | n≥0} 非正则。",
+        "en": "Can prove that {0ⁿ1ⁿ | n≥0} is nonregular using pairwise distinguishable prefixes."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个前缀目前都被拒绝，它们就可以共用一个状态。",
+          "en": "Two prefixes that are both rejected can share a state."
+        },
+        "fix": {
+          "zh": "共用状态要求接上任意相同后缀后的结果都一致。在模 3 自动机中，1 和 10 都被拒绝，接上 1 后，11 被接受，101 仍被拒绝。",
+          "en": "Sharing a state requires agreement after every common suffix. In the mod-3 automaton, 1 and 10 are both rejected. Appending 1 gives 11, which is accepted, and 101, which is rejected."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "非确定自动机可以分支，所以能识别确定自动机识别不了的语言。",
+          "en": "Branching lets nondeterministic automata recognize languages beyond deterministic automata."
+        },
+        "fix": {
+          "zh": "确定自动机可用一个状态记录非确定自动机当前可能处于的状态集合。原机有 n 个状态，这样的集合至多有 2ⁿ 个。",
+          "en": "A deterministic state can record the set of states the nondeterministic machine might currently occupy. With n original states there are at most 2ⁿ such sets."
+        }
+      }
+    ]
+  },
+  "graph-streams": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用并查集在只插入的边流上单遍维护生成森林。",
+        "en": "Can maintain a spanning forest in one pass over an insertion-only edge stream using union–find."
+      },
+      {
+        "zh": "能给边的两端记相反的符号，求和后读出点集的跨割边。",
+        "en": "Can give an edge opposite signs at its endpoints and sum incidence vectors to identify a set’s crossing edges."
+      },
+      {
+        "zh": "能说明 Borůvka 每轮怎样从分量的线性摘要中采样出边。",
+        "en": "Can explain how each Borůvka round samples an outgoing edge from a component’s linear sketch."
+      },
+      {
+        "zh": "能把 INDEX 的一位编码成图是否连通，推出单遍空间下界。",
+        "en": "Can encode one INDEX bit as graph connectivity to derive a one-pass space lower bound."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "只保存一片生成森林就够了，流里出现删边时把相应树边去掉即可。",
+          "en": "Keeping a spanning forest suffices under deletions if each deleted tree edge is removed."
+        },
+        "fix": {
+          "zh": "三角形里第三条边可能因成环被丢弃。后来若删掉一条树边，原图仍连通，存下来的森林却分成了两块。",
+          "en": "The third edge of a triangle may be discarded because it closes a cycle. If a tree edge is later deleted, the graph stays connected while the stored forest splits in two."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "Borůvka 每轮都用同一份采样摘要，每次采到出边的概率保证也一样。",
+          "en": "One sampling sketch retains its original success guarantee when reused in every Borůvka round."
+        },
+        "fix": {
+          "zh": "后续分量取决于先前采到的边，再查询同一摘要时，点集已依赖它的随机性。每轮用独立摘要，才能对该轮分量套用固定点集的采样保证。",
+          "en": "Later components depend on previously sampled edges, so the new query set depends on the same sketch’s randomness. Independent sketches per round let the fixed-set guarantee apply to that round’s components."
+        }
+      }
+    ]
+  },
+  "halting-problem": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用通用机的逐步模拟构造 HALT 的识别器。",
+        "en": "Can construct a recognizer for HALT by simulating the given machine step by step."
+      },
+      {
+        "zh": "能从假设的停机判定器构造程序 D，推出 D 读入自身描述时的矛盾。",
+        "en": "Can construct a program D from a hypothetical halting decider and derive the contradiction when D reads its own description."
+      },
+      {
+        "zh": "能用交替模拟两个识别器的办法证明 HALT 的补集不可识别。",
+        "en": "Can prove that the complement of HALT is unrecognizable by interleaving the HALT recognizer with a hypothetical recognizer for its complement."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "模拟达到预设步数还没停，就可以判定程序永远不会停。",
+          "en": "If a simulation reaches its preset step limit, the program can be classified as nonhalting."
+        },
+        "fix": {
+          "zh": "程序可能恰好在下一步停机。模拟能在停机发生时给出肯定答案，超时只说明在已经模拟的步数内没有观察到停机。",
+          "en": "The program might halt on the very next step. Simulation confirms halting when it occurs. A timeout only records that no halt was observed in the simulated steps."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "把 HALT 识别器的接受和拒绝互换，就能识别它的补集。",
+          "en": "Swapping acceptance and rejection in a HALT recognizer gives a recognizer for its complement."
+        },
+        "fix": {
+          "zh": "互换只影响已经停机的分支。对于永远运行的输入，原来的模拟没有答案可以翻转，改过的程序仍不会接受。",
+          "en": "Swapping outcomes affects only computations that halt. On an input where the simulation runs forever, there is no answer to reverse, so the modified program still never accepts."
+        }
+      }
+    ]
+  },
+  "index": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用鸽巢原理说明：若消息少于 n 位，必有两个不同输入串产生同一消息，Bob 在它们不同的位置上必答错。",
+        "en": "Can use pigeonhole to show that with fewer than n bits two distinct strings share a message, so Bob errs on an index where they differ."
+      },
+      {
+        "zh": "能对每个输入位应用 Fano 不等式，给出允许误差 ε 时的单向通信下界。",
+        "en": "Can apply Fano’s inequality to each input bit to derive the one-way communication lower bound at error ε."
+      },
+      {
+        "zh": "能用追加下标前后的不同元素计数读出一位，把单向下界转成单遍空间下界。",
+        "en": "Can recover an INDEX bit from distinct counts before and after appending an index, turning the one-way lower bound into a one-pass space bound."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "Bob 只想知道一位，先把下标告诉 Alice 就能得到很短的单向协议。",
+          "en": "Bob needs only one bit, so sending the index first gives a short one-way protocol."
+        },
+        "fix": {
+          "zh": "单向 INDEX 只允许 Alice 向 Bob 发送消息。她发送时还不知道下标，这条消息必须让 Bob 对任意给定下标都能作答。",
+          "en": "One-way INDEX allows only a message from Alice to Bob. She does not know the index when she sends it, so the message must support Bob’s answer at any given index."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要不同元素计数的相对误差很小，追加一个元素后就能判断它是否出现过。",
+          "en": "A small relative error in a distinct count suffices to tell whether an appended element was already present."
+        },
+        "fix": {
+          "zh": "精确计数在 k 和 k+1 之间只差 1。固定一个正的相对误差，k 足够大时两者允许的估计区间会重叠，读出该位的归约就失效了。",
+          "en": "The exact counts k and k+1 differ by just one. For any fixed positive relative error, their allowed estimate intervals overlap for large enough k, so this reduction no longer recovers the bit."
+        }
+      }
+    ]
+  },
+  "information-complexity": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能对文中的 AND 协议和输入分布，分别算出 Alice 和 Bob 各自获得多少新信息。",
+        "en": "Can calculate, for the article’s AND protocol and input distribution, how much new information Alice and Bob each gain."
+      },
+      {
+        "zh": "能用互信息的链式法则说明每传一位最多贡献一比特内部信息。",
+        "en": "Can use the chain rule for mutual information to show that each transmitted bit contributes at most one bit of internal information."
+      },
+      {
+        "zh": "能把一个输入嵌入随机选中的独立副本，用链式法则推出摊还通信下界。",
+        "en": "Can embed one input in a randomly chosen coordinate of an independent batch and use the chain rule to lower-bound amortized communication."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "每发一个比特，接收者就多知道一比特关于对方输入的信息。",
+          "en": "Every transmitted bit reveals one bit about the sender’s input."
+        },
+        "fix": {
+          "zh": "在均匀取自 00、01、10 的 AND 例子中，Alice 发出 1 后，已能断定 Bob 的位为 0。Bob 仍按协议发一位，这一位带来的新信息为零。",
+          "en": "In the AND example uniform on 00, 01, and 10, once Alice sends 1 she can already deduce that Bob’s bit is 0. Bob still sends a bit as prescribed, but it conveys no new information."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "测出一个协议的信息代价，就得到了这个函数在该分布下的信息复杂度。",
+          "en": "Measuring one protocol’s information cost gives the function’s information complexity under that distribution."
+        },
+        "fix": {
+          "zh": "信息复杂度对满足误差要求的所有协议取下确界。若输入只可能是 00、01、10，并只要求在此分布上答对 AND，直接输出 0 的信息代价就是零。",
+          "en": "Information complexity takes the infimum over all protocols meeting the error requirement. If only 00, 01, and 10 can occur and correctness is required only on that distribution, always outputting 0 computes AND at zero information cost."
+        }
+      }
+    ]
+  },
+  "interactive-proofs": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能计算图非同构协议中，证明者面对同构图和非同构图时的最大获胜概率。",
+        "en": "Can compute the prover’s maximum success probability on isomorphic and nonisomorphic graphs in the graph nonisomorphism protocol."
+      },
+      {
+        "zh": "能在有限域中逐轮核验 sum-check 的求和等式和最后一次求值。",
+        "en": "Can check each sum identity and the final evaluation in a finite-field sum-check transcript."
+      },
+      {
+        "zh": "能用一元多项式的根数和并集界推导 sum-check 的可靠性误差。",
+        "en": "Can use the univariate root bound and a union bound to derive the soundness error of sum-check."
+      },
+      {
+        "zh": "能把 3-CNF 算术化，写出其满足赋值数在布尔立方体上的求和式。",
+        "en": "Can arithmetize a 3-CNF and express its number of satisfying assignments as a sum over the Boolean cube."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个图的顶点标号不同，证明者就能认出验证者选了哪一个图。",
+          "en": "Different vertex labels let the prover identify which graph the verifier selected."
+        },
+        "fix": {
+          "zh": "验证者会均匀随机地重新标号。若两图同构，两种选择产生完全相同的分布，证明者猜中隐藏选择的概率只有 ½。",
+          "en": "The verifier relabels uniformly at random. If the graphs are isomorphic, both choices give exactly the same distribution, so the prover guesses the hidden choice with probability ½."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "sum-check 中只要各轮满足 gᵢ(0)+gᵢ(1) 的检查，就能认可最初的总和。",
+          "en": "Passing the gᵢ(0)+gᵢ(1) check in every sum-check round certifies the initial sum."
+        },
+        "fix": {
+          "zh": "这项检查只把当前断言传给下一轮。验证者还要限制所报多项式的次数，在收到它后随机选点，并在最后亲自计算原多项式的值核对。",
+          "en": "That check only propagates the claim. The verifier also bounds the reported degree, chooses a random point after receiving the polynomial, and checks the original polynomial’s value at the end."
+        }
+      }
+    ]
+  },
+  "kolmogorov": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能在玩具语言 D 中比较原样输出和重复输出，求出给定短串的最短描述。",
+        "en": "Can compare literal and repeated output in the toy language D to find the shortest description of a given short string."
+      },
+      {
+        "zh": "能通过数短程序，给出 n 位串中可压缩超过 c 位的比例上界。",
+        "en": "Can count short programs to bound the fraction of n-bit strings compressible by more than c bits."
+      },
+      {
+        "zh": "能用固定长度的解释器证明更换通用前缀自由机只造成加性常数差。",
+        "en": "Can use a fixed-length interpreter to prove that changing universal prefix-free machines changes complexity by at most an additive constant."
+      },
+      {
+        "zh": "能用搜索第一个高复杂度串的程序反证 K 可计算的假设。",
+        "en": "Can refute computability of K using a program that searches for the first string above a complexity threshold."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "找到一个能输出 x 的短程序，就得到了 K(x) 的精确值。",
+          "en": "Finding a short program for x gives the exact value of K(x)."
+        },
+        "fix": {
+          "zh": "长度为 k 的程序输出 x 并停机，只能推出 K(x)≤k。要取等号，还须排除每个长度小于 k 的程序。",
+          "en": "A length-k program that outputs x and halts establishes K(x)≤k. Equality also requires ruling out every shorter program."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "把短程序并行运行，等最短描述的长度不再下降时就可以停了。",
+          "en": "Run short programs in parallel and stop when the shortest description length stops decreasing."
+        },
+        "fix": {
+          "zh": "已有的最短长度给出上界。即使它很久没变，仍可能有更短的程序尚未停机，随后才输出 x。没有通用办法判断上界何时已经达到 K(x)。",
+          "en": "The shortest length seen gives an upper bound. Even after a long plateau, a shorter program may still be running and later output x. There is no general test for when the bound has reached K(x)."
+        }
+      }
+    ]
+  },
+  "lattice-crypto": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能在同一个格的两组基下分别取整，比较所得格点到目标的距离。",
+        "en": "Can round in two bases of the same lattice and compare the distances from the resulting lattice points to the target."
+      },
+      {
+        "zh": "能计算模 17 的 LWE 样本残差，检验给定向量是否符合误差范围。",
+        "en": "Can compute residuals for LWE samples modulo 17 and test whether a candidate vector meets the error bound."
+      },
+      {
+        "zh": "能展开 Regev 解密式，说明相减后剩下的噪声来自哪些样本。",
+        "en": "Can expand Regev’s decryption expression to identify which sample errors remain after subtraction."
+      },
+      {
+        "zh": "能说明 Regev 如何用平均情形 LWE 求解器得到最坏情形格问题的量子算法。",
+        "en": "Can explain how Regev’s reduction uses an average-case LWE solver to obtain a quantum algorithm for worst-case lattice problems."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "同一个格换一组基，把目标的坐标逐个取整也会得到同一个格点。",
+          "en": "Rounding the target coordinates in another basis of the same lattice gives the same lattice point."
+        },
+        "fix": {
+          "zh": "换基保留格点集合，却会改变目标的坐标。在近乎正交的基下逐坐标取整通常落在最近格点附近；在很斜的基下，取整得到的格点可能离目标远得多。",
+          "en": "Changing basis preserves the lattice points but changes the target’s coordinates. Rounding in a nearly orthogonal basis usually lands near the closest point; in a skewed basis it can land far away."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "每个 LWE 方程的误差最多为 1，消去一个变量后误差仍最多为 1。",
+          "en": "If each LWE equation has error at most 1 in magnitude, eliminating a variable leaves the same error bound."
+        },
+        "fix": {
+          "zh": "消元也会对误差作同样的线性组合。用第二个方程减去第一个的三倍，误差变成 e₂ − 3e₁；即使 |e₁|, |e₂| ≤ 1，它的绝对值也可能到 4。",
+          "en": "Elimination applies the same linear combination to the errors. Subtracting three times the first equation from the second gives error e₂ − 3e₁, which can reach 4 in magnitude even when |e₁|, |e₂| ≤ 1."
+        }
+      }
+    ]
+  },
+  "linear-programming": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能为 Ax≤b、x≥0 下的线性最大化问题写出对偶。",
+        "en": "Can write the dual of a linear maximization problem with Ax≤b and x≥0."
+      },
+      {
+        "zh": "能给两条资源约束选取非负乘子，证明例中利润的最大值为 21。",
+        "en": "Can choose nonnegative multipliers for the two resource constraints to certify that the maximum profit in the example is 21."
+      },
+      {
+        "zh": "能用互补松弛检验一对原问题和对偶问题的可行解是否同时最优。",
+        "en": "Can use complementary slackness to test whether a primal and a dual feasible solution are both optimal."
+      },
+      {
+        "zh": "能按 ½ 阈值取整顶点覆盖的松弛解，证明所得覆盖满足二倍近似保证。",
+        "en": "Can round a fractional vertex cover at threshold ½ and prove the resulting cover has a factor-two approximation guarantee."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "对偶问题里只要找到一组可行价格，算出来的总价就是最大利润。",
+          "en": "Any feasible set of dual prices gives the maximum profit."
+        },
+        "fix": {
+          "zh": "对偶可行价格给出利润上界。文中问题（max 5x+4y，6x+4y ≤ 24，x+2y ≤ 6）里，价格 (1,1) 给出上界 30，价格 (0.75,0.5) 给出上界 21，而方案 (3,1.5) 恰好达到 21。",
+          "en": "Feasible dual prices give an upper bound. In the article’s problem (max 5x+4y, 6x+4y ≤ 24, x+2y ≤ 6), prices (1,1) give 30, prices (0.75,0.5) give 21, and the plan (3,1.5) attains 21."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "最优解处约束取等号，它的对偶乘子就一定为正。",
+          "en": "A tight constraint at an optimum must have a positive dual multiplier."
+        },
+        "fix": {
+          "zh": "互补松弛要求乘子与松弛量的乘积为零。松弛量为正时乘子必须为零，松弛量为零时乘子也可以为零。",
+          "en": "Complementary slackness requires the multiplier times the slack to vanish. Positive slack forces a zero multiplier, and a tight constraint can also have a zero multiplier."
+        }
+      }
+    ]
+  },
+  "markov-chains": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用细致平衡求出两状态链的平稳分布，算出从状态 1 出发的全变差距离。",
+        "en": "Can use detailed balance to find the stationary law of the two-state chain and compute total variation distance starting from state 1."
+      },
+      {
+        "zh": "能用可逆链的非平凡特征值求绝对谱隙，并用谱界估算混合时间。",
+        "en": "Can find a reversible chain’s absolute spectral gap from its nontrivial eigenvalues and use the spectral bound to estimate mixing time."
+      },
+      {
+        "zh": "能由 n 点圈上懒惰游走的特征值推出其谱隙随 n 增大的量级。",
+        "en": "Can use the eigenvalues of the lazy walk on an n-cycle to derive how its spectral gap scales with n."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "找到唯一平稳分布，就能保证从每个起点出发都收敛到它。",
+          "en": "A unique stationary distribution guarantees convergence to it from every starting state."
+        },
+        "fix": {
+          "zh": "两个状态每步必定互换的链有唯一平稳分布 (½,½)。从任一状态出发，分布却来回交替。有限不可约链还需非周期才能保证这种收敛。",
+          "en": "A chain that switches between two states every step has the unique stationary law (½,½), but a point start alternates forever. A finite irreducible chain also needs aperiodicity for this convergence."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "从一个起点出发，分布离平稳分布足够近，就已经到达混合时间了。",
+          "en": "The mixing time has been reached as soon as one starting state gives a distribution close to stationarity."
+        },
+        "fix": {
+          "zh": "混合时间要求所有起点都达到指定的全变差阈值。例中的两状态链在第零步从状态 1 出发距离为 0.4，从状态 2 出发则为 0.6，须取较大者。",
+          "en": "Mixing time requires the total variation threshold to hold for all starts. At time zero in the example, the distances from starts 1 and 2 are 0.4 and 0.6, so the larger one counts."
+        }
+      }
+    ]
+  },
+  "matrix-exponent": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用 Strassen 的七个乘积还原两个二阶矩阵乘积的四个元素。",
+        "en": "Can reconstruct all four entries of a 2×2 matrix product from Strassen’s seven products."
+      },
+      {
+        "zh": "能把七次块乘和十八次块加减写成递推式，算出增长指数 log₂7。",
+        "en": "Can turn seven block products and eighteen block additions or subtractions into a recurrence and derive the exponent log₂7."
+      },
+      {
+        "zh": "能从 m 阶矩阵乘法的秩 r 双线性算法推出 ω≤logₘr。",
+        "en": "Can derive ω≤logₘr from a rank-r bilinear algorithm for m×m matrix multiplication."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "二阶矩阵相乘少用一次乘法，总运算次数也就少一次。",
+          "en": "Saving one multiplication in a 2×2 product saves one operation overall."
+        },
+        "fix": {
+          "zh": "按域运算逐次计数，标准算法是八次乘法和四次加法，Strassen 是七次乘法和十八次加减。递归到大块时，少做一次块乘的收益才逐渐显现。",
+          "en": "Counting field operations, the standard method uses eight multiplications and four additions. Strassen uses seven multiplications and eighteen additions or subtractions. Saving a block multiplication pays off as the blocks grow."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "如果矩阵乘法指数等于 2，就必定有一个只做 O(n²) 次运算的算法。",
+          "en": "If the matrix multiplication exponent equals 2, an O(n²)-operation algorithm must exist."
+        },
+        "fix": {
+          "zh": "ω 是可达指数的下确界。ω=2 保证对每个固定 ε>0 都有 O(n^(2+ε)) 的算法，下确界本身未必能取到。",
+          "en": "The exponent is an infimum. If ω=2, there is an O(n^(2+ε)) algorithm for every fixed ε>0. The infimum need not be attained."
+        }
+      }
+    ]
+  },
+  "max-flow": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能为给定流画出正反向残量边，沿增广路径更新流量。",
+        "en": "Can construct forward and backward residual edges for a given flow and update the flow along an augmenting path."
+      },
+      {
+        "zh": "能在没有增广路径时找出源点的残量可达集，用割容量核对最大流值。",
+        "en": "Can find the vertices reachable from the source in the final residual network and check the maximum flow value against the resulting cut capacity."
+      },
+      {
+        "zh": "能用最短增广路径上关键边再次饱和的条件解释 Edmonds–Karp 的增广次数界。",
+        "en": "Can bound the number of Edmonds–Karp augmentations using the condition for a critical edge to saturate again on a shortest augmenting path."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "原图没有反向边，增广时就不能沿着已经送过流的边往回走。",
+          "en": "An augmentation cannot traverse a used edge backward unless the original graph contains that reverse edge."
+        },
+        "fix": {
+          "zh": "原边已有 f 单位流量，就能撤回其中至多 f 单位。反向残量边记录这个余地，沿它增广会减少原边流量。",
+          "en": "An original edge carrying f units allows up to f units to be canceled. Its reverse residual edge records that room, and traversing it reduces the original flow."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "割的容量要把两个方向上所有跨割边的容量都加起来。",
+          "en": "Cut capacity sums capacities of crossing edges in both directions."
+        },
+        "fix": {
+          "zh": "有向 s–t 割只计从源点一侧指向汇点一侧的边容量。对源点一侧求和时，流值等于流出量减流入量，反向跨割流量从中扣除。",
+          "en": "A directed s–t cut counts only capacity from the source side to the sink side. Summing on the source side gives outgoing flow minus incoming flow, so flow entering that side is subtracted."
+        }
+      }
+    ]
+  },
+  "log-rank": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按一段对话逐次筛去行或列，找出确定性协议叶子对应的单色矩形。",
+        "en": "Can follow a transcript to eliminate rows or columns and identify the monochromatic rectangle at a deterministic protocol leaf."
+      },
+      {
+        "zh": "能把输出 1 的叶子矩形写成秩一矩阵，用秩的次可加性证明通信下界。",
+        "en": "Can express 1-leaf rectangles as rank-one matrices and use rank subadditivity to prove the communication lower bound."
+      },
+      {
+        "zh": "能对「x ≥ y」的 4×4 表计算实数秩，区分秩下界与示例协议的最坏通信量。",
+        "en": "Can compute the real rank of the 4×4 table of x ≥ y and distinguish the rank lower bound from the example protocol’s worst-case cost."
+      },
+      {
+        "zh": "能用矩阵的实数秩写出 log-rank 猜想对确定性通信量的预言。",
+        "en": "Can state the log-rank conjecture’s predicted upper bound on deterministic communication in terms of real matrix rank."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "矩阵的实数秩为 r，只要把秩分解的 r 项编号，就有 log₂r 比特的协议。",
+          "en": "A real rank-r decomposition gives a log₂r-bit protocol by numbering its r terms."
+        },
+        "fix": {
+          "zh": "一般秩分解允许各项在同一格重叠、正负抵消。协议的叶子必须把输入分割成互不重叠的单色矩形，秩分解并未给出这种划分。",
+          "en": "Rank-one terms may overlap at an entry and cancel in sign. Protocol leaves must partition inputs into disjoint monochromatic rectangles, which a rank decomposition need not provide."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "示例协议最坏要四比特，所以四阶比较矩阵有四比特的通信下界。",
+          "en": "The example protocol can take four bits, so the 4×4 comparison matrix has a four-bit lower bound."
+        },
+        "fix": {
+          "zh": "构造一个深度为 4 的协议只能给最优代价提供上界。「x ≥ y」这张 4×4 表的实数秩为 4，由秩直接推出的下界是 log₂4 = 2 比特。",
+          "en": "A depth-four protocol gives an upper bound on the optimal cost. The 4×4 table of x ≥ y has real rank 4, so the rank argument gives a lower bound of log₂4 = 2 bits."
+        }
+      }
+    ]
+  },
+  "mst": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用加边成环再换边的论证，证明唯一最轻的跨割边属于每棵最小生成树。",
+        "en": "Can add an edge to make a cycle and exchange edges to prove that a cut’s unique lightest edge belongs to every minimum spanning tree."
+      },
+      {
+        "zh": "能按 Kruskal、Prim 和 Borůvka 的规则，在给定图上依次选边。",
+        "en": "Can trace the edge choices of Kruskal’s, Prim’s, and Borůvka’s algorithms on a given graph."
+      },
+      {
+        "zh": "能证明在连通图上，只要森林还有多个分量，一轮 Borůvka 合并就使分量数至少减半。",
+        "en": "Can explain why a Borůvka round at least halves the component count in a connected graph with multiple components."
+      },
+      {
+        "zh": "能比较非树边与样本森林中的路径，判断 KKT 算法可以删掉哪些重边。",
+        "en": "Can compare a non-tree edge with its path in the sampled forest to identify heavy edges that KKT can discard."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "割上有两条并列最轻的边，割性质就保证两条都属于每棵最小生成树。",
+          "en": "If two edges tie for lightest across a cut, the cut property puts both in every minimum spanning tree."
+        },
+        "fix": {
+          "zh": "割上唯一最轻的边才由严格的交换论证强制选入。等权三角形中，取单点为割的一侧，两条出边并列最轻，其中任何一条都可以省去。",
+          "en": "The strict exchange argument forces a cut’s unique lightest edge. In an equal-weight triangle, both edges leaving a singleton tie for lightest, and either one can be omitted."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "KKT 抽样时没被选到的边，之后都可以删掉。",
+          "en": "KKT can discard every edge that was missed by sampling."
+        },
+        "fix": {
+          "zh": "若两端在样本森林中不连通，加入这条边就没有环可用。两端已连通时，还要确认它严格重于森林路径上的每条边，才能用环性质删去它。",
+          "en": "If the endpoints are disconnected in the sampled forest, adding the edge creates no cycle. When they are connected, the edge must be strictly heavier than every edge on that forest path to discard it by the cycle rule."
+        }
+      }
+    ]
+  },
+  "nash-ppad": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能从双方最优反应的交点找出“性别之战”的全部均衡。",
+        "en": "Can find all equilibria of Battle of the Sexes where the players’ best responses intersect."
+      },
+      {
+        "zh": "能列出让对手两种纯策略收益相等的方程，求出混合概率。",
+        "en": "Can solve for the mixing probabilities by equating the payoffs of the opponent’s two pure strategies."
+      },
+      {
+        "zh": "能在三位顶点名的 End-of-Line 图中找到另一端点，并解释它为何存在。",
+        "en": "Can find another endpoint in the three-bit End-of-Line graph and explain why one must exist."
+      },
+      {
+        "zh": "能用归约方向说明，两人博弈求均衡若有多项式算法，对整个 PPAD 有何影响。",
+        "en": "Can use the direction of reduction to explain what a polynomial-time equilibrium algorithm for two-player games would imply for all of PPAD."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "纳什定理保证每个有限博弈都有纯策略均衡。",
+          "en": "Nash’s theorem guarantees a pure equilibrium in every finite game."
+        },
+        "fix": {
+          "zh": "猜硬币时，每种纯策略组合里都有一方愿意换面。允许混合策略后，双方各以一半概率选正面，就都无法靠单方面改变策略获利。",
+          "en": "In matching pennies, one player wants to switch at every pure profile. If each chooses heads with probability ½, neither can gain by changing strategy alone."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "每一步都能很快算出后继，沿路径找端点就只需多项式时间。",
+          "en": "If each successor is easy to compute, following the path takes polynomial time."
+        },
+        "fix": {
+          "zh": "n 位顶点名能表示 2ⁿ 个顶点。路径必有尽头，但走到尽头可能要经过指数多个顶点。",
+          "en": "An n-bit name can represent any of 2ⁿ vertices. The path must end, but reaching its end can take exponentially many steps."
+        }
+      }
+    ]
+  },
+  "one-way-functions": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用反复平方法算出 5¹³ mod 23。",
+        "en": "Can compute 5¹³ mod 23 by repeated squaring."
+      },
+      {
+        "zh": "能写出单向函数求逆实验的取样方式、成功条件和概率上界。",
+        "en": "Can specify the sampling rule, success condition and probability bound in the one-way function inversion experiment."
+      },
+      {
+        "zh": "能在 P = NP 的假设下，用前缀查询逐位找出一个原像。",
+        "en": "Can use prefix queries to recover a preimage one bit at a time under the assumption P = NP."
+      },
+      {
+        "zh": "能把 ⟨x, r⟩ 与 ⟨x, r ⊕ eᵢ⟩ 异或，还原 x 的第 i 位。",
+        "en": "Can recover the i-th bit of x from its inner products modulo 2 with r and with r ⊕ eᵢ."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "求逆必须猜中当初抽到的那个输入。",
+          "en": "Inversion requires guessing the exact input originally sampled."
+        },
+        "fix": {
+          "zh": "给定 y = f(x)，只要输出的 x′ 满足 f(x′) = y，就算求逆成功。一个输出可以有多个原像。",
+          "en": "Given y = f(x), any x′ satisfying f(x′) = y counts as a successful inversion. An output may have several preimages."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要有些输出特别难求逆，函数就具有单向性。",
+          "en": "A function is one-way if some outputs are especially hard to invert."
+        },
+        "fix": {
+          "zh": "实验先均匀抽取 n 位输入 x，再把 f(x) 交给算法。单向性要求每个概率多项式时间算法在这个实验中的成功率都可忽略。",
+          "en": "The experiment samples an n-bit input x uniformly and gives the algorithm f(x). Every probabilistic polynomial-time algorithm must have negligible success probability in this experiment."
+        }
+      }
+    ]
+  },
+  "online-algorithms": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用离线最优代价 min(N, B) 算出租雪具策略的最坏代价比。",
+        "en": "Can use the offline optimum min(N, B) to compute a ski-rental strategy’s worst-case cost ratio."
+      },
+      {
+        "zh": "能用买入当天结束的雪季，证明最优确定性策略是先租 B − 1 天再买。",
+        "en": "Can use a season ending on the purchase day to prove that the optimal deterministic strategy rents for B − 1 days before buying."
+      },
+      {
+        "zh": "能把请求序列分段，证明容量为 k 的 LRU 每段至多缺页 k 次。",
+        "en": "Can partition a request sequence into phases and prove that LRU with capacity k faults at most k times per phase."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "买价是 10，就该先租满 10 天，第 11 天再买。",
+          "en": "If buying costs 10, I should rent for 10 days and buy on day 11."
+        },
+        "fix": {
+          "zh": "若第 11 天结束，这样共付 20，离线最优只付 10。改为先租 9 天，第 10 天买，最坏代价比就从 2 降到 1.9。",
+          "en": "If the season ends on day 11, this costs 20 against an offline optimum of 10. Renting for nine days and buying on day 10 lowers the worst-case ratio from 2 to 1.9."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "随机在线算法的竞争比要对所有可能的请求序列取平均。",
+          "en": "The competitive ratio of a randomized online algorithm averages over possible request sequences."
+        },
+        "fix": {
+          "zh": "对手事先固定请求序列 σ，期望只对算法自己的随机选择取。竞争保证要求每个 σ 都满足 E[ALG(σ)] ≤ c·OPT(σ) + α，其中 α 是常数。",
+          "en": "An oblivious adversary fixes σ in advance. The expectation is over the algorithm’s random choices, and every σ must satisfy E[ALG(σ)] ≤ c·OPT(σ) + α for a fixed constant α."
+        }
+      }
+    ]
+  },
+  "p-vs-np": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能为旅行商判定问题写出证书，并说明如何在多项式时间内核对。",
+        "en": "Can give a certificate for the traveling salesperson decision problem and explain how to verify it in polynomial time."
+      },
+      {
+        "zh": "能用忽略证书和枚举证书两个办法证明 P ⊆ NP ⊆ EXP。",
+        "en": "Can prove P ⊆ NP ⊆ EXP by ignoring certificates for the first inclusion and enumerating them for the second."
+      },
+      {
+        "zh": "能用至多 n + 1 次 SAT 判定，在有解时找出 n 个变量的满足赋值。",
+        "en": "Can use at most n + 1 SAT decision queries to find a satisfying assignment for n variables when one exists."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "一个问题属于 NP，就说明它没有多项式时间算法。",
+          "en": "If a problem is in NP, it has no polynomial-time algorithm."
+        },
+        "fix": {
+          "zh": "P 中的判定器本身就能充当 NP 验证器，直接运行即可，证书可以忽略。因此每个 P 问题都属于 NP。",
+          "en": "A P decider serves as an NP verifier by running directly on the input and ignoring the certificate. Thus every problem in P is in NP."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "SAT 判定器只返回是或否，用它找赋值仍要试遍所有组合。",
+          "en": "A SAT decider only returns yes or no, so finding an assignment with it still takes exhaustive search."
+        },
+        "fix": {
+          "zh": "确认有解后，把下一个变量固定为 0 再问一次。若仍有解就保留 0，否则取 1。每一步都保留了可延拓为解的前缀。",
+          "en": "After confirming satisfiability, fix the next variable to 0 and query again. Keep 0 if the result is satisfiable and use 1 otherwise. Each prefix still extends to a solution."
+        }
+      }
+    ]
+  },
+  "pac-learning": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能区分 PAC 保证中对训练样本和对新样本取的两次概率。",
+        "en": "Can distinguish probability over training samples from probability over a fresh example in the PAC guarantee."
+      },
+      {
+        "zh": "能用均匀分布下的最小正例估计阈值，并算出所得规则的误差。",
+        "en": "Can estimate a threshold from the smallest observed positive under the uniform distribution and compute the resulting error."
+      },
+      {
+        "zh": "能对有限假设类中的坏假设用并集界，推出一致学习所需的样本量上界。",
+        "en": "Can use a union bound over bad hypotheses in a finite class to derive a sample-size bound for consistent learning."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "ε 和 δ 都表示学到的规则给新样本分错类的概率。",
+          "en": "Both ε and δ measure how often the learned rule misclassifies a fresh example."
+        },
+        "fix": {
+          "zh": "ε 限制规则在新样本上的错误率。换一批训练样本可能学出另一条规则，δ 限制学到错误率超过 ε 的规则的概率。",
+          "en": "ε bounds the error rate on fresh examples. A different training sample may yield a different rule, and δ bounds the probability of learning one whose error rate exceeds ε."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要多项式个样本够用，就能在多项式时间内找出一致假设。",
+          "en": "If polynomially many samples suffice, a consistent hypothesis can be found in polynomial time."
+        },
+        "fix": {
+          "zh": "样本量限制的是需要多少数据。即使目标是三项 DNF，从带标签样本中找一个一致的三项 DNF 仍是 NP 困难的搜索任务。",
+          "en": "Sample complexity measures how much data is needed. Even for a three-term DNF target, finding a consistent three-term DNF from labeled examples is NP-hard."
+        }
+      }
+    ]
+  },
+  "pcp-theorem": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能对二元 AND 的真值表做三点线性性检验，算出拒绝概率。",
+        "en": "Can apply the three-query linearity test to the two-bit AND truth table and compute its rejection probability."
+      },
+      {
+        "zh": "能分别写出 PCP 验证者对真命题和假命题的接受条件。",
+        "en": "Can state the PCP verifier’s acceptance conditions for true and false statements."
+      },
+      {
+        "zh": "能从至少 ε 比例的子句被违反，推出 k 次独立抽查的漏检概率上界。",
+        "en": "Can bound the probability that k independent checks miss every violation when at least an ε fraction of clauses are violated."
+      },
+      {
+        "zh": "能用间隙归约说明，区分全部可满足与至多 1 − ε 比例可满足为何是 NP 难的。",
+        "en": "Can use the gap reduction to explain why distinguishing full satisfiability from an optimum of at most 1 − ε is NP-hard."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "PCP 定理说明普通证明也可以只随机抽查几行。",
+          "en": "The PCP theorem lets me check an ordinary proof by sampling just a few lines."
+        },
+        "fix": {
+          "zh": "抽查能否发现错误取决于证明的写法。若赋值只违反 1000 个子句中的一个，随机抽一个只有 1/1000 的概率发现它。PCP 定理保证可以换一种证明格式，使假命题的任何证明都容易被抽查揭穿。",
+          "en": "Detection depends on the proof format. If an assignment violates just one of 1,000 clauses, one uniform check catches it with probability 1/1,000. The PCP theorem provides a format in which every purported proof of a false claim has a constant chance of rejection."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "验证者只查常数个比特，所以整个 PCP 证明也只有常数长。",
+          "en": "If the verifier reads a constant number of bits, the whole PCP proof has constant length."
+        },
+        "fix": {
+          "zh": "查询数只计算单次运行读了多少位。不同随机串可以指定不同位置，验证者用 O(log n) 个随机比特就能在多项式多个位置中选取要读的位。",
+          "en": "The query count measures bits read in one run. Different random strings can select different positions, and O(log n) random bits suffice to choose among polynomially many positions."
+        }
+      }
+    ]
+  },
+  "pit": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能把两个代数电路的恒等性问题化为对差多项式的零检验。",
+        "en": "Can reduce equality of two arithmetic circuits’ polynomials to a zero test on their difference."
+      },
+      {
+        "zh": "能数出文中两条交于 (3, 3) 的零点直线在 7 × 7 网格上共占 13 个点，并验证 13/49 不超过 Schwartz–Zippel 给出的 2/7。",
+        "en": "Can count the 13 grid points on the article’s two zero lines meeting at (3, 3) in the 7 × 7 grid, and check that 13/49 stays below the Schwartz–Zippel bound 2/7."
+      },
+      {
+        "zh": "能按首项系数是否取零分情形，从一元根数界归纳推出 Schwartz–Zippel 界。",
+        "en": "Can derive the Schwartz–Zippel bound inductively from the univariate root bound by separating the case where the leading coefficient vanishes."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "一次随机求值得到零，就可以确定多项式恒为零。",
+          "en": "One zero at a random point certifies that the polynomial is identically zero."
+        },
+        "fix": {
+          "zh": "非零多项式也有可能取零。若总次数为 d，且各坐标独立均匀取自 S，误判概率至多为 d/|S|。一次非零求值就足以确定多项式非零。",
+          "en": "A nonzero polynomial can evaluate to zero. For total degree d and coordinates drawn independently and uniformly from S, the error probability is at most d/|S|. One nonzero evaluation certifies nonidentity."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "在有限域的每个元素上都取零，一元多项式的系数必定全为零。",
+          "en": "A univariate polynomial that vanishes on every element of a finite field must have all coefficients zero."
+        },
+        "fix": {
+          "zh": "在素数域 𝔽ₚ 上，xᵖ − x 的首项系数为 1，但每个域元素都满足 xᵖ = x。PIT 检验的是形式多项式的系数是否全为零。",
+          "en": "Over the prime field 𝔽ₚ, xᵖ − x has leading coefficient 1, yet every field element satisfies xᵖ = x. PIT tests whether all coefficients of the formal polynomial vanish."
+        }
+      }
+    ]
+  },
+  "prefix-codes": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能沿二叉码树逐位译码，在每个叶子处输出符号并回到根。",
+        "en": "Can decode a bitstream down a binary code tree, emitting a symbol and returning to the root at each leaf."
+      },
+      {
+        "zh": "能用 Kraft 不等式判定一组码长能否构成二进制前缀码。",
+        "en": "Can use Kraft’s inequality to decide whether a list of lengths admits a binary prefix code."
+      },
+      {
+        "zh": "能按字母频数构造 abracadabra 的 Huffman 树，算出编码总位数。",
+        "en": "Can build a Huffman tree from the letter counts in abracadabra and compute the total encoded length."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "一串码字只要能唯一拆开，就一定能在读到每个码字末尾时立即译出。",
+          "en": "Unique decodability guarantees that each codeword can be decoded as soon as its last bit is read."
+        },
+        "fix": {
+          "zh": "用 {0, 01} 编码时，每个 1 都必须和前面的 0 组成 01，剩下的 0 各自成字，所以拆法唯一。但刚读到 0 时，还得看后面是否跟着 1。",
+          "en": "With {0, 01}, each 1 must pair with the preceding 0, and each remaining 0 stands alone. This gives a unique parse, but after reading a 0 the decoder must check whether a 1 follows."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要码长满足 Kraft 不等式，手上这组码字就是前缀码。",
+          "en": "If the lengths satisfy Kraft’s inequality, the given codewords form a prefix code."
+        },
+        "fix": {
+          "zh": "不等式保证这些长度可以配出一组前缀码。例如 {0, 00} 的码长和式为 3/4，但 0 是 00 的前缀。换成 {0, 10} 就满足前缀条件。",
+          "en": "The inequality guarantees that a prefix code with those lengths exists. For {0, 00} the sum is 3/4, yet 0 is a prefix of 00. The same lengths work with {0, 10}."
+        }
+      }
+    ]
+  },
+  "primality": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能沿模 561 的平方链找出 1 的非平凡平方根，并用最大公因数取出因子。",
+        "en": "Can find a nontrivial square root of 1 along the squaring chain modulo 561 and extract a factor using a gcd."
+      },
+      {
+        "zh": "能从单轮误判界推出 k 轮独立 Miller–Rabin 检验的误判界。",
+        "en": "Can derive the error bound for k independent Miller–Rabin rounds from the single-round bound."
+      },
+      {
+        "zh": "能用二项式系数得到 (x + a)ᵖ ≡ xᵖ + aᵖ（模 p），再用费马小定理 aᵖ ≡ a 推出 (x + a)ᵖ ≡ xᵖ + a。",
+        "en": "Can use binomial coefficients to get (x + a)ᵖ ≡ xᵖ + aᵖ mod p, then Fermat’s little theorem aᵖ ≡ a to reach (x + a)ᵖ ≡ xᵖ + a."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "只要把所有互素底数都试过，Fermat 检验就能断定一个数是素数。",
+          "en": "Passing the Fermat test for every coprime base certifies primality."
+        },
+        "fix": {
+          "zh": "561 = 3 × 11 × 17 是合数，却对每个与它互素的 a 都有 a⁵⁶⁰ ≡ 1（模 561）。只看幂的最终余数就会漏掉这个例子。",
+          "en": "The composite 561 = 3 × 11 × 17 satisfies a⁵⁶⁰ ≡ 1 modulo 561 for every coprime base a. Checking only the final residue misses this example."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "通过 k 轮 Miller–Rabin 后，这个数是合数的概率至多为 4⁻ᵏ。",
+          "en": "After k Miller–Rabin passes, the probability that the number is composite is at most 4⁻ᵏ."
+        },
+        "fix": {
+          "zh": "4⁻ᵏ 限制的是对一个给定奇合数独立随机选底数时，轮轮通过的概率。要从通过检验推断输入为合数的概率，还需要知道输入是怎样抽取的。",
+          "en": "The bound 4⁻ᵏ is the probability bound for a fixed odd composite passing every round with independent random bases. A probability of compositeness given the passes also requires a distribution on inputs."
+        }
+      }
+    ]
+  },
+  "proof-simplification": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能核对两份证明的假设、目标和可引用引理，再在同一系统中比较证明长度。",
+        "en": "Can check two proofs’ assumptions, target and allowed lemmas before comparing their lengths in the same proof system."
+      },
+      {
+        "zh": "能从奇数求和推广到同余情形，证明 n 项都与 a 模 m 同余时，其和与 na 同余。",
+        "en": "Can generalize the odd-sum argument by proving that if all n terms are congruent to a modulo m, their sum is congruent to na."
+      },
+      {
+        "zh": "能选取阈值，把比较器网络输出中的逆序变成一个 0/1 反例。",
+        "en": "Can choose a threshold that turns an inversion in a comparator network’s output into a binary counterexample."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个数都不能被 3 整除，就可以分别写成 3a + 1 和 3b + 2。",
+          "en": "If neither number is divisible by 3, I can write one as 3a + 1 and the other as 3b + 2."
+        },
+        "fix": {
+          "zh": "这种表示额外假定两数的余数不同。1 和 4 除以 3 都余 1，和为 5，直接反驳了用这一步推出的整除结论。",
+          "en": "This representation adds the assumption that the residues differ. Both 1 and 4 leave remainder 1 modulo 3, and their sum, 5, refutes the claimed divisibility."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "把中间引理的调用展开，消去切规则后，证明总会更短。",
+          "en": "Expanding intermediate lemmas and eliminating cuts always shortens a proof."
+        },
+        "fix": {
+          "zh": "同一引理若在多处复用，展开时就可能重复推导。一阶相继式演算中，有些公式族在带切的系统里有多项式规模的证明，其任何无切证明的规模却都有非初等下界。",
+          "en": "Inlining a reused lemma can duplicate its derivation. In the first-order sequent calculus, some formula families have polynomial-size proofs with cut, yet every cut-free proof of them has nonelementary size."
+        }
+      }
+    ]
+  },
+  "pseudorandom-functions": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按输入 101 从根到叶计算 GGM 函数值，并指出查询 100 可复用哪段路径。",
+        "en": "Can evaluate the GGM function on 101 from root to leaf and identify the path segment reused for 100."
+      },
+      {
+        "zh": "能用惰性采样模拟随机函数，为新输入抽值，为重复输入查表。",
+        "en": "Can simulate a random function by lazy sampling, drawing a value for each new input and looking up repeated inputs."
+      },
+      {
+        "zh": "能写出 n·q 个混合分布，并推出 Adv_PRG ≥ Adv_GGM /(n·q)。",
+        "en": "Can write down the n·q hybrid distributions and derive Adv_PRG ≥ Adv_GGM /(n·q)."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "向真正的随机函数重复查询同一个输入，每次都该重新抽取输出。",
+          "en": "Repeated queries to the same input of a truly random function should get fresh random outputs."
+        },
+        "fix": {
+          "zh": "一个随机函数在抽定后，每个输入的函数值就固定了。惰性采样只在首次查询某个输入时抽取输出，并把它存下来供后续查询使用。",
+          "en": "Once a random function is drawn, its value at each input is fixed. Lazy sampling draws an output on the first query to an input and stores it for later queries."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "GGM 树有 2ⁿ 个叶子，所以算出一个函数值也得先展开整棵树。",
+          "en": "Since a GGM tree has 2ⁿ leaves, evaluating even one input requires building the entire tree."
+        },
+        "fix": {
+          "zh": "输入的每一位都指定下一步取生成器输出的哪一半。沿这一条路径调用 n 次生成器就能得到叶子值，其他路径可以留到查询时再算。",
+          "en": "Each input bit selects one half of the generator output. Following this single path takes n generator calls. Other paths can be evaluated if they are queried."
+        }
+      }
+    ]
+  },
+  "public-key": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能在模 23 的例子中分别算出双方的 Diffie–Hellman 共享密钥。",
+        "en": "Can compute the Diffie–Hellman shared key from each party’s perspective in the example modulo 23."
+      },
+      {
+        "zh": "能分别在模 p 和模 q 下证明 RSA 解密正确，再用中国剩余定理合并。",
+        "en": "Can prove RSA decryption correct modulo p and modulo q, then combine the results using the Chinese remainder theorem."
+      },
+      {
+        "zh": "能解释 ElGamal 证明中用独立均匀群元素替换共享因子后，密文为何与消息无关。",
+        "en": "Can explain why replacing the shared factor in the ElGamal proof with an independent uniform group element makes the ciphertext independent of the message."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "共享密钥难以计算，就已经说明它和随机群元素无法区分。",
+          "en": "If the shared key is hard to compute, it must also be indistinguishable from a random group element."
+        },
+        "fix": {
+          "zh": "计算性 DH 假设给定 gᵃ、gᵇ 难以求出 gᵃᵇ。判定性 DH 还要求难以判断候选元素是 gᵃᵇ 还是独立随机值。ElGamal 的安全性证明用到了这一更强的假设。",
+          "en": "Computational DH assumes gᵃᵇ is hard to compute from gᵃ and gᵇ. Decisional DH also requires it to be hard to distinguish gᵃᵇ from an independent random group element. The ElGamal security proof uses this stronger assumption."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "RSA 的解密公式只对与 n 互素的消息成立。",
+          "en": "The RSA decryption formula works only for messages coprime to n."
+        },
+        "fix": {
+          "zh": "设 n = pq，其中 p、q 是不同素数。若 p 整除 m，加密再解密的结果和 m 模 p 都为 0，否则由费马小定理可知两者模 p 相等。模 q 同理，合并便得到原消息。",
+          "en": "Let n = pq for distinct primes p and q. If p divides m, both the decrypted result and m are zero modulo p, and otherwise Fermat’s little theorem shows they agree modulo p. Applying the same reasoning modulo q recovers m modulo n."
+        }
+      }
+    ]
+  },
+  "pushdown-automata": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能逐个符号记录栈高，指出括号串第一次下溢的位置或末尾未闭合的括号数。",
+        "en": "Can trace stack height one symbol at a time to find the first underflow or count the opening parentheses left unmatched at the end."
+      },
+      {
+        "zh": "能在偶数长度回文 abba 上写出猜中点、逐个出栈匹配的接受运行。",
+        "en": "Can trace an accepting run on the even palindrome abba by guessing the midpoint and matching symbols as they pop."
+      },
+      {
+        "zh": "能把上下文无关文法的最左推导改写成下推自动机的压栈、匹配与出栈步骤。",
+        "en": "Can translate a context-free grammar’s leftmost derivation into stack expansions and terminal matches in a pushdown automaton."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "左右括号总数相等，栈机就会接受。",
+          "en": "A stack machine accepts whenever the two parenthesis counts agree."
+        },
+        "fix": {
+          "zh": "串 ())( 中两种括号各有两个，但读到第三个符号时栈已空。配对要求每个前缀的栈高都非负，并且读完整串后栈高为零。",
+          "en": "The string ())( has two of each kind, but its third symbol tries to pop an empty stack. Every prefix must have nonnegative height, and the final height must be zero."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "非确定型下推自动机只要有一条分支猜错回文中点，就会拒绝整串。",
+          "en": "A nondeterministic pushdown automaton rejects the whole palindrome if one branch guesses the wrong midpoint."
+        },
+        "fix": {
+          "zh": "接受只需要有一条分支读完输入并满足接受条件。对 abba，在第二个符号后转入匹配的那条分支就能依次弹出 b、a 并接受。",
+          "en": "Acceptance requires one branch that consumes the input and meets the acceptance condition. On abba, the branch that starts matching after the second symbol pops b and then a and accepts."
+        }
+      }
+    ]
+  },
+  "quantum-shor": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能从 7 的幂模 15 的循环读出阶，再用两个最大公因数求出因子。",
+        "en": "Can read the order of 7 from its powers modulo 15 and recover the factors using two gcds."
+      },
+      {
+        "zh": "能在周期为 4 的十六点例子中，算出傅里叶变换后可能测到的四个频率。",
+        "en": "Can calculate the four possible frequency outcomes after the Fourier transform in the 16-point example of period 4."
+      },
+      {
+        "zh": "能用连分数从 y/Q 恢复候选分母，并说明当 |y/Q − k/r| < 1/(2r²)、且 gcd(k, r) = 1 时，它就等于阶 r。",
+        "en": "Can recover a candidate denominator from y/Q by continued fractions, and state that it equals the order r when |y/Q − k/r| < 1/(2r²) and gcd(k, r) = 1."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "傅里叶变换后，测到的数就是周期 r。",
+          "en": "Measuring after the Fourier transform directly returns the period r."
+        },
+        "fix": {
+          "zh": "在 Q = 16、r = 4 的例子中，可能测到 0、4、8、12。测到 8 时，8/16 约成 1/2，只给出分母 2。测到 12 时，12/16 约成 3/4，分母才是完整的阶。",
+          "en": "For Q = 16 and r = 4, possible outcomes are 0, 4, 8 and 12. An outcome of 8 gives 8/16 = 1/2, with denominator 2. An outcome of 12 gives 12/16 = 3/4 and reveals the full order."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要求出的阶是偶数，就一定能用最大公因数分解 N。",
+          "en": "Every even order yields a factorization of N through the gcd step."
+        },
+        "fix": {
+          "zh": "还需 a 的 r/2 次幂模 N 不等于 −1。例如 14 模 15 的阶是 2，但 14 ≡ −1（模 15），两次最大公因数计算只得到 1 和 15。",
+          "en": "The r/2 power of a must also differ from −1 modulo N. For example, 14 has order 2 modulo 15, but 14 ≡ −1 modulo 15, so the two gcds are just 1 and 15."
+        }
+      }
+    ]
+  },
+  "rectangles": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能用两个对角格的交叉格，证明相等函数的对角线构成迷惑集。",
+        "en": "Can use the crossed cells of two diagonal entries to prove that the equality function’s diagonal is a fooling set."
+      },
+      {
+        "zh": "能从两比特相等函数至少需要五片单色叶子，推出三比特通信下界。",
+        "en": "Can derive a three-bit communication lower bound for two-bit equality from the need for at least five monochromatic leaves."
+      },
+      {
+        "zh": "能把各叶子上答对与答错的概率差相加，用差异度推出随机通信下界。",
+        "en": "Can derive a randomized communication lower bound from discrepancy by summing the difference between correct and incorrect probability mass over the leaves."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "证明迷惑集时，每对格子交叉得到的两个位置都必须变色。",
+          "en": "To prove a fooling set, both crossed cells for each pair must have the opposite color."
+        },
+        "fix": {
+          "zh": "至少一个交叉格异色就够了。同一个矩形一旦含有原来的两格，就必含两个交叉格，其中一个异色便足以破坏单色性。",
+          "en": "One opposite-colored crossed cell suffices. A rectangle containing the original two cells contains both crossed cells, so either one can break monochromaticity."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "相等函数的迷惑集有 2ⁿ 个元素，所以允许常数错误率也要传 n 比特。",
+          "en": "Equality has a fooling set of size 2ⁿ, so even with constant error it needs n bits of communication."
+        },
+        "fix": {
+          "zh": "迷惑集论证要求叶子单色。允许出错时，一个叶子可以含两种答案。对相等函数，双方借助公共随机数比较常数个随机奇偶校验位，就能把错误率压到 1/3 以下。",
+          "en": "The fooling-set argument needs monochromatic leaves. With error, a leaf can contain both answers. For equality, comparing a constant number of parity checks chosen with public randomness gives error below 1/3."
+        }
+      }
+    ]
+  },
+  "resolution": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能从含 x、y 的四个二文字子句出发，用三次归结推出空子句。",
+        "en": "Can derive the empty clause in three resolution steps from the four two-literal clauses on x and y."
+      },
+      {
+        "zh": "能数出归结反驳的子句条数，再找出最宽的子句，分别求出规模与宽度。",
+        "en": "Can determine the size and width of a resolution refutation by counting clause lines and finding the largest clause."
+      },
+      {
+        "zh": "能从不可满足公式的 DPLL 搜索树出发，自底向上构造树状归结反驳。",
+        "en": "Can construct a tree-like resolution refutation bottom-up from a DPLL search tree for an unsatisfiable formula."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "两个子句间有两对互补文字时，一次归结可以把两对都消去。",
+          "en": "If two clauses contain two complementary pairs, one resolution step can cancel both pairs."
+        },
+        "fix": {
+          "zh": "每次只能选一个变量归结。从 (x ∨ y) 与 (¬x ∨ ¬y) 对 x 归结得到 y ∨ ¬y。若两对都删，就会从能同时满足的子句错误地推出空子句。",
+          "en": "A resolution step chooses one pivot. Resolving (x ∨ y) and (¬x ∨ ¬y) on x gives y ∨ ¬y. Canceling both pairs would derive the empty clause from jointly satisfiable premises."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "鸽笼公式的归结反驳都很长，这就证明了 NP ≠ coNP。",
+          "en": "Long resolution refutations of the pigeonhole formulas prove NP ≠ coNP."
+        },
+        "fix": {
+          "zh": "Haken 的下界针对归结系统。Cook–Reckhow 定理说，只要存在一种命题证明系统，使每个重言式都有多项式规模的证明，就有 NP = coNP。单个系统的下界仍允许其他系统有短证明。",
+          "en": "Haken’s lower bound applies to resolution. By Cook–Reckhow, NP = coNP if some propositional proof system has polynomial-size proofs for every tautology. A lower bound for one system still allows short proofs in another."
+        }
+      }
+    ]
+  },
+  "rice-theorem": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能检验程序性质是否只取决于所算的部分函数，并举例核对它是否非平凡。",
+        "en": "Can test whether a property depends only on the partial function computed and use examples to check nontriviality."
+      },
+      {
+        "zh": "能构造先模拟 M(x)、停机后再运行指定程序的机器，把停机问题归约到性质判定。",
+        "en": "Can reduce halting to a property test by constructing a machine that simulates M(x) and runs a chosen program only after the simulation halts."
+      },
+      {
+        "zh": "能根据处处无定义的函数是否具有该性质，选定指标集或其补集作为归约目标。",
+        "en": "Can choose the index set or its complement as the reduction target according to whether the nowhere-defined function has the property."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "“程序在输入 0 上是否于 1000 步内停机”也能用 Rice 定理判为不可判定。",
+          "en": "Rice’s theorem makes halting within 1,000 steps on input 0 undecidable."
+        },
+        "fix": {
+          "zh": "计算同一部分函数的两个程序可以有不同的运行步数，所以这个性质不满足语义性条件。直接模拟至多 1000 步就能判定。",
+          "en": "Two programs computing the same partial function can take different numbers of steps, so this property is not extensional. Simulating at most 1,000 steps decides it."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "Rice 定理说，拿到一个具体程序也无法证明它只输出偶数。",
+          "en": "Rice’s theorem prevents me from proving that a particular program outputs only even numbers."
+        },
+        "fix": {
+          "zh": "对直接返回 2 的程序，可以证明它只输出偶数。定理排除的是对所有程序都停机、又能正确判定这一性质的通用算法。",
+          "en": "For a program that simply returns 2, the property is provable. The theorem rules out a general algorithm that halts and decides the property correctly for every program."
+        }
+      }
+    ]
+  },
+  "sat-completeness": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能从有 m 个子句的 3-CNF 构造团问题实例，为每次出现的文字建点并按相容性连边。",
+        "en": "Can build a clique instance from a 3-CNF with m clauses by creating a vertex for each literal occurrence and adding the compatibility edges."
+      },
+      {
+        "zh": "能从满足赋值选出 m 团，也能从 m 团补全一个满足赋值。",
+        "en": "Can select an m-clique from a satisfying assignment and extend the literals in an m-clique to a satisfying assignment."
+      },
+      {
+        "zh": "能用新变量把长子句拆成宽度至多三的子句，并证明拆分保留可满足性。",
+        "en": "Can split a long clause into clauses of width at most three with fresh variables and prove that satisfiability is preserved."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "要用 3-SAT 证明团问题是 NP 难的，应把团问题归约到 3-SAT。",
+          "en": "To prove CLIQUE is NP-hard using 3-SAT, I should reduce CLIQUE to 3-SAT."
+        },
+        "fix": {
+          "zh": "应把每个 3-SAT 实例翻译成答案相同的团实例。这样，一个团判定器就能解 3-SAT。要再得到 NP 完全性，还需说明给定的 k 个顶点可在多项式时间内核对。",
+          "en": "Translate each 3-SAT instance into a clique instance with the same answer. A CLIQUE decider then solves 3-SAT. NP-completeness also requires showing that a proposed set of k vertices can be verified in polynomial time."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "同一个文字在多个子句里重复出现，建图时可以合并成一个点。",
+          "en": "Repeated occurrences of the same literal in different clauses can share one vertex."
+        },
+        "fix": {
+          "zh": "每个点都代表某个子句中的一次选择。例如 (x) ∧ (x) 应产生两个相邻的点，才能用大小为 2 的团表示两个子句都选了 x。合并后这个可满足公式就失去了对应的团。",
+          "en": "Each vertex represents a choice in one clause. For (x) ∧ (x), two adjacent vertices form a 2-clique that selects x in both clauses. Merging them removes the required clique from this satisfiable instance."
+        }
+      }
+    ]
+  },
+  "seth": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能写出 SETH 中 ε 与宽度 k 的量词顺序，判断给定的提速能否反驳该假设。",
+        "en": "Can state the order of the quantifiers on ε and clause width k in SETH and use it to decide whether a speedup would refute the hypothesis."
+      },
+      {
+        "zh": "能把每个半赋值编码为子句向量，证明两向量正交等价于合并赋值满足公式。",
+        "en": "Can encode each half-assignment as a clause vector and prove that orthogonality is equivalent to the combined assignment satisfying the formula."
+      },
+      {
+        "zh": "能把每侧 N = 2^{n/2} 个半赋值代入 N^{2−ε} 时间的正交向量算法，算出 k-SAT 的指数节省；并说明朴素 N² 算法没有任何节省。",
+        "en": "Can plug N = 2^{n/2} half-assignments per side into an N^{2−ε} orthogonal vectors algorithm to get the saving in the k-SAT exponent, and explain why the naive N² algorithm saves nothing."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "每个固定宽度 k 的 SAT 都能把指数底数降到 2 以下，所以 SETH 已经被反驳。",
+          "en": "Since every fixed-width k-SAT admits an exponential base below 2, SETH is already false."
+        },
+        "fix": {
+          "zh": "节省幅度可以随 k 增大而趋于零。反驳 SETH 需要某个固定的 ε > 0，使每个固定宽度 k 都能达到底数 2 − ε。多项式因子可以随 k 改变。",
+          "en": "The saving can tend to zero as k grows. Refuting SETH requires a fixed ε > 0 such that base 2 − ε is attainable for every fixed k. The polynomial factor may depend on k."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "折半枚举时，两个向量都把同一坐标标为 1，说明这个子句被两边同时满足。",
+          "en": "In the split-and-list reduction, a shared 1 means both halves satisfy that clause."
+        },
+        "fix": {
+          "zh": "坐标为 1 表示这一半没有让该子句中的任何文字为真。两边同为 1，这个子句就被违反。因此要求普通内积为零，也就是没有任何共同的 1。",
+          "en": "A 1 means that this half makes no literal of the clause true. Two 1s in the same position leave the clause unsatisfied. The ordinary dot product must therefore be zero, with no shared 1."
+        }
+      }
+    ]
+  },
+  "shortest-paths": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能在六点图上逐步松弛边，从最终的前驱指针读出一条最短路。",
+        "en": "Can relax edges step by step on the six-vertex graph and recover a shortest path from the final predecessor pointers."
+      },
+      {
+        "zh": "能用最短路上第一条离开已确定集合的边，证明 Dijkstra 取出的最小标号正确。",
+        "en": "Can use the first edge of a shortest path leaving the settled set to prove that Dijkstra’s minimum extracted label is correct."
+      },
+      {
+        "zh": "能用简单路径至多含 n − 1 条边，解释无可达负环时 Bellman–Ford 的轮数。",
+        "en": "Can explain why n − 1 Bellman–Ford rounds suffice without a reachable negative cycle by bounding the length of a simple path."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "Dijkstra 第一次给顶点标上有限距离时，就找到了它的最短路。",
+          "en": "Dijkstra finds a vertex’s shortest path as soon as it first receives a finite label."
+        },
+        "fix": {
+          "zh": "设 s→a 权 4，s→b 权 2，b→a 权 1：a 先由 s 得到标号 4，b 被取出后经它松弛降为 3。在边权非负时，只有当 a 以最小暂定标号被取出，距离才确定。",
+          "en": "Take s→a of weight 4, s→b of weight 2 and b→a of weight 1: a first gets label 4, then drops to 3 once b is extracted. With nonnegative weights, a’s distance is settled only when it is extracted with the minimum tentative label."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要图中没有负环，Dijkstra 就能正确处理负权边。",
+          "en": "Dijkstra handles negative edges correctly as long as the graph has no negative cycle."
+        },
+        "fix": {
+          "zh": "取 s→a、s→b、b→a 三条边，权重依次为 2、3、−2。图中没有环，Dijkstra 却先以 2 确定 a，漏掉了经 b 到 a、长度为 1 的路。",
+          "en": "Take edges s→a, s→b and b→a with weights 2, 3 and −2. The graph is acyclic, yet Dijkstra settles a at 2 before seeing the path of length 1 through b."
+        }
+      }
+    ]
+  },
+  "sorting-networks": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能逐层追踪四线网络对 (4, 1, 3, 2) 的比较交换，分别数出规模和深度。",
+        "en": "Can trace the four-wire network on (4, 1, 3, 2) layer by layer and determine both size and depth."
+      },
+      {
+        "zh": "能用与比较器可交换的阈值函数，把任意未排好的输出变成 0/1 反例。",
+        "en": "Can turn any unsorted output into a binary counterexample using a threshold function that commutes with comparators."
+      },
+      {
+        "zh": "能由每层至多让一根线依赖的输入数翻倍，推出排序网络的深度下界。",
+        "en": "Can derive a depth lower bound from the fact that each layer at most doubles the number of inputs on which one wire depends."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "四线网络有五个比较器，就需要五轮比较。",
+          "en": "A four-wire network with five comparators takes five rounds."
+        },
+        "fix": {
+          "zh": "同一层可以并行执行互不共用线路的比较器。文中的四线网络前两层各有两个比较器，最后一层只比较中间两根线，深度为 3。",
+          "en": "Each layer can run comparators on disjoint wires in parallel. The four-wire network has two comparators in each of the first two layers and one on the middle wires in the last, giving depth 3."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要网络能排好 0000、1111 和所有恰含一个 1 的四位串，就可以通过验证。",
+          "en": "Sorting 0000, 1111 and every four-bit string with a single 1 suffices to verify a network."
+        },
+        "fix": {
+          "zh": "0-1 原理要求排好全部 16 个二进制输入。删去四线示例的最后一个比较器，单个 1 仍会到达末位，但 0101 会原样输出，中间两位仍逆序。",
+          "en": "The zero-one principle requires all 16 binary inputs. Without the example’s last comparator, a lone 1 still reaches the last wire, but 0101 is output unchanged with its middle pair inverted."
+        }
+      }
+    ]
+  },
+  "turing-machines": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按读写规则逐步写出输入 1011 的二进制加一过程，标出进位结束的位置。",
+        "en": "Can trace the binary increment on 1011 using the transition rules and identify where the carry stops."
+      },
+      {
+        "zh": "能在单带上用多条轨道和头位置标记表示一台多带机的格局。",
+        "en": "Can represent a multitape machine’s configuration on one tape using tracks and head markers."
+      },
+      {
+        "zh": "能按每步扫描的纸带长度求和，推出单带模拟 t 步计算的 O(t²) 时间上界。",
+        "en": "Can sum the tape lengths scanned per step to derive the O(t²) time bound for a single-tape simulation of t steps."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "通用图灵机能模拟任意程序，所以它总能给出被模拟程序的运行结果。",
+          "en": "A universal Turing machine can simulate any program, so it always returns that program’s result."
+        },
+        "fix": {
+          "zh": "被模拟的机器若在给定输入上一直运行，通用机也一直模拟下去。通用性保证复现被模拟机的停机行为，没有提供预先判断它何时停机的办法。",
+          "en": "If the simulated machine runs forever on the input, the universal machine simulates it forever. Universality preserves halting behavior without deciding it in advance."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "既然单带机和双带机的计算能力一样，换成单带最多只慢一个常数倍。",
+          "en": "Since one-tape and two-tape machines have the same computational power, using one tape can cost at most a constant factor."
+        },
+        "fix": {
+          "zh": "双带机可以在线性时间内判回文。单带机也能判定，例如反复横穿纸带来比较两端字符，但任何单带判定器在最坏情形下都需要 Ω(n²) 步。",
+          "en": "A two-tape machine can decide palindromes in linear time. A one-tape machine can decide them by repeatedly crossing the tape to compare the endpoints, but every one-tape decider for palindromes requires Ω(n²) steps in the worst case."
+        }
+      }
+    ]
+  },
+  "two-sat": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能把每个二元子句转为两条蕴含边，并为单文字子句画出相应的边。",
+        "en": "Can translate each binary clause into two implication edges and draw the edge for a unit clause."
+      },
+      {
+        "zh": "能检查强连通分量，在不可满足时找出连接 x 与 ¬x 的两条反向路径。",
+        "en": "Can inspect strongly connected components and exhibit paths in both directions between x and ¬x when the formula is unsatisfiable."
+      },
+      {
+        "zh": "能在可满足时按缩点图的拓扑序给互补文字赋值，再逐条核对子句。",
+        "en": "Can assign complementary literals using a topological order of the condensation graph when the formula is satisfiable, then check each clause."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "只要蕴含图中有从 x 到 ¬x 的路径，公式就不可满足。",
+          "en": "A path from x to ¬x makes the formula unsatisfiable."
+        },
+        "fix": {
+          "zh": "这条路径只排除了 x 为真。单文字子句 (¬x) 就给出 x → ¬x，取 x 为假可以满足它。要得到矛盾，还需从 ¬x 回到 x 的路径。",
+          "en": "That path only rules out setting x to true. The unit clause (¬x) gives x → ¬x and is satisfied by setting x to false. A contradiction also requires a path back from ¬x to x."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "只要 x 的分量编号比 ¬x 小，就该把 x 设为真，编号方式无关紧要。",
+          "en": "I should set x to true whenever its component number is smaller than that of ¬x, however the numbers were assigned."
+        },
+        "fix": {
+          "zh": "应把正向拓扑序中靠后的文字设为真。文中的 Tarjan 算法按逆拓扑序编号，所以较小编号恰好表示拓扑序靠后。",
+          "en": "Set the literal whose component comes later in a forward topological order to true. The article’s Tarjan numbering follows reverse topological order, so a smaller number means a later component."
+        }
+      }
+    ]
+  },
+  "vertex-cover": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能扫描边表构造极大匹配，用它的端点集给出一个顶点覆盖。",
+        "en": "Can scan an edge list to construct a maximal matching and use its endpoints as a vertex cover."
+      },
+      {
+        "zh": "能用匹配边互不相交证明覆盖大小的下界，并推出取全部端点的 2-近似保证。",
+        "en": "Can use disjoint matching edges to lower-bound the cover size and prove the factor-two guarantee for taking all endpoints."
+      },
+      {
+        "zh": "能把线性规划最优解中取值至少为 1/2 的顶点选入覆盖，并证明大小至多为最优值的两倍。",
+        "en": "Can round an optimal LP solution by taking vertices of value at least 1/2 and prove the cover has size at most twice the optimum."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "必须先找到边数最多的匹配，取两端点才有 2-近似保证。",
+          "en": "The endpoint algorithm needs a matching of maximum cardinality to guarantee a factor of two."
+        },
+        "fix": {
+          "zh": "任一匹配的边数都是最优覆盖大小的下界。只要匹配已经极大，每条边就都碰到一个匹配端点，取全部端点得到的覆盖大小恰是匹配边数的两倍。",
+          "en": "Every matching lower-bounds the minimum cover size. Once the matching is maximal, every edge meets a matched endpoint. Taking all endpoints gives a cover of exactly twice the matching size."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "既然覆盖每条匹配边只需一端，就能从每条匹配边任选一端（比如只取叶子）得到覆盖。",
+          "en": "Since each matching edge needs only one endpoint, taking any one endpoint per matching edge (say, just the leaf) gives a cover."
+        },
+        "fix": {
+          "zh": "在有三片叶子的星形图中，选一条边就得到极大匹配。若只取它的叶子，其余两条边都漏掉了。匹配边给出的是下界，覆盖还要照顾匹配外的边。",
+          "en": "In a star with three leaves, one edge is a maximal matching. Choosing just its leaf leaves the other two edges uncovered. Matching edges give a lower bound, while a cover must also meet edges outside the matching."
+        }
+      }
+    ]
+  },
+  "zero-knowledge": {
+    "status": "validated",
+    "goals": [
+      {
+        "zh": "能按顺序演示三着色协议中的颜色重命名、承诺、抽边和打开承诺。",
+        "en": "Can carry out a round of the three-coloring protocol in order, from permuting colors and committing to them to sampling an edge and opening its endpoints."
+      },
+      {
+        "zh": "能用 K₄ 的六条边算出单轮拒绝概率的下界，并估算顺序重复后的作弊成功率。",
+        "en": "Can use the six edges of K₄ to bound the rejection probability in one round and estimate cheating success after sequential repetition."
+      },
+      {
+        "zh": "能在只给图、不给着色的条件下，用猜边和倒带模拟可三着色图的一轮交互。",
+        "en": "Can simulate one round on a three-colorable graph by guessing an edge and rewinding, given the graph alone without a coloring."
+      }
+    ],
+    "pitfalls": [
+      {
+        "wrong": {
+          "zh": "验证者看见了一条边两端的颜色，三着色协议就已经泄露了原着色。",
+          "en": "Seeing the endpoint colors of a challenged edge reveals information about the original coloring."
+        },
+        "fix": {
+          "zh": "每轮都把三种颜色重新随机命名。对一条固定的边，打开的两个颜色均匀分布在六种不同色的有序对上，验证者自己就能抽到同样分布的颜色对。",
+          "en": "Each round uses a fresh random permutation of the three colors. For a fixed edge, the revealed pair is uniform over the six ordered pairs of distinct colors, a distribution the verifier can sample itself."
+        }
+      },
+      {
+        "wrong": {
+          "zh": "模拟器能生成一份通过的记录，说明在线交互的证明者也能同样蒙混过关。",
+          "en": "A simulator can produce an accepting transcript, so a prover in a live interaction can cheat the same way."
+        },
+        "fix": {
+          "zh": "模拟器猜错挑战边后，可以倒带重来。真实证明者先绑定颜色，再收到随机挑战，无法重选。对不可三着色的图，每种三色赋值都至少留下一条同色边。",
+          "en": "The simulator can rewind after guessing the wrong challenge edge. A live prover is bound to its colors before the random challenge and cannot redo the round. On a non-three-colorable graph, every three-color assignment leaves a monochromatic edge."
+        }
+      }
+    ]
+  }
+}

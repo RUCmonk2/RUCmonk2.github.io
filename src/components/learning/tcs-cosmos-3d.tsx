@@ -840,6 +840,16 @@ function explore(
     },
     activeOptions,
   );
+  // The search box asks the sky to fly to a star without opening its article.
+  window.addEventListener(
+    "tcs-sky-centre",
+    (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (props().selected) props().onClose?.();
+      centre(id);
+    },
+    options,
+  );
   window.addEventListener(
     "keydown",
     (e) => {

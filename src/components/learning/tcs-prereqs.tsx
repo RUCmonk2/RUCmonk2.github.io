@@ -3,7 +3,12 @@
 import type { TcsNode } from "@/data/tcs-map";
 
 import { cosmosNodeById } from "./tcs-cosmos-stage";
-import { prerequisites, successors, useProgress } from "./tcs-progress";
+import {
+  atLeast,
+  prerequisites,
+  successors,
+  useProgress,
+} from "./tcs-progress";
 
 /** "Before you start": the stars this one builds on, and where it leads next. */
 export function TcsPrereqs({
@@ -20,7 +25,7 @@ export function TcsPrereqs({
     cosmosNodeById.get(s)?.title[en ? "en" : "zh"] ?? s;
   const before = prerequisites[id] ?? [];
   const after = successors(id);
-  const missing = before.filter((s) => progress.get(s) !== "mastered");
+  const missing = before.filter((s) => !atLeast(progress.get(s), "basic"));
   if (!before.length && !after.length) return null;
 
   const chip = (s: string) => {
@@ -74,11 +79,11 @@ export function TcsPrereqs({
         <p>
           {missing.length === 0
             ? en
-              ? "You have mastered every prerequisite. Go ahead."
-              : "前置都已掌握，可以放心往下读。"
+              ? "Every prerequisite is at basic or above. Go ahead."
+              : "前置都已达到基础，可以放心往下读。"
             : en
-              ? `This article assumes ${missing.map(name).join(", ")}. Not marked as mastered yet. If unsure, start there.`
-              : `这一篇要用到 ${missing.map(name).join("、")}，${missing.length > 1 ? "它们" : "它"}还没有标记为已掌握。没把握的话，先去那里。`}
+              ? `This article assumes ${missing.map(name).join(", ")}. Not yet at basic. If unsure, start there.`
+              : `这一篇要用到 ${missing.map(name).join("、")}，${missing.length > 1 ? "它们" : "它"}还没有达到基础。没把握的话，先去那里。`}
         </p>
       )}
     </aside>

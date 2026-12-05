@@ -26,9 +26,10 @@ import { cosmosNodeById } from "./tcs-cosmos-stage";
 import { TcsPractice } from "./tcs-practice";
 import { TcsPrereqs } from "./tcs-prereqs";
 import { useProgress } from "./tcs-progress";
+import { TcsCitations, TcsGoals, TcsPitfalls } from "./tcs-study-guide";
 
-// The long-form template. Every article follows the same eight beats:
-// question → intuition → hands-on → formal → proof → neighbours → history & papers → open problems.
+// The long-form template. Every article follows the same beats:
+// question → intuition → hands-on → formal → proof → pitfalls → neighbours → history & papers → open problems.
 
 type Beat = { key: string; label: [string, string] };
 const beats: Beat[] = [
@@ -36,6 +37,7 @@ const beats: Beat[] = [
   { key: "hands-on", label: ["动手", "Hands-on"] },
   { key: "formal", label: ["形式化", "Formal"] },
   { key: "proof", label: ["证明", "Proof"] },
+  { key: "pitfalls", label: ["常见误区", "Pitfalls"] },
   { key: "neighbours", label: ["邻居", "Neighbours"] },
   { key: "history", label: ["历史与论文", "History & papers"] },
   { key: "open", label: ["开放问题", "Open problems"] },
@@ -768,6 +770,7 @@ export function TcsArticle({
       </>
     ),
     practice: <TcsPractice id={node.id} en={en} onJump={onJump} />,
+    pitfalls: <TcsPitfalls id={node.id} en={en} />,
     history: (
       <>
         <h2>{en ? "History and papers" : "历史与论文"}</h2>
@@ -797,12 +800,16 @@ export function TcsArticle({
         <p className="tcs-dek">{body.lede}</p>
         <div className="tcs-meta">{article.meta[k]}</div>
         <TcsPrereqs id={node.id} en={en} onJump={onJump} />
+        <TcsGoals id={node.id} en={en} />
         {beats.map((beat, i) => (
           <section key={beat.key} data-beat={beat.key}>
             <small className="tcs-beat">
               {String(i + 1).padStart(2, "0")} · {beat.label[k]}
             </small>
             {sections[beat.key]}
+            {(beat.key === "formal" || beat.key === "proof") && (
+              <TcsCitations id={node.id} beat={beat.key} en={en} />
+            )}
           </section>
         ))}
       </div>

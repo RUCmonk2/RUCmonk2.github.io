@@ -25,6 +25,7 @@ import {
   studyPath,
   useProgress,
 } from "./tcs-progress";
+import { TcsSearch } from "./tcs-search";
 import { TcsStudyHud } from "./tcs-study-hud";
 import { TcsTimeRiver } from "./tcs-time-river";
 
@@ -125,15 +126,19 @@ export function updatePeek(
             : "该复习"
           : mastery === "mastered"
             ? en
-              ? "mastered"
-              : "已掌握"
-            : mastery === "read"
+              ? "proficient"
+              : "熟练"
+            : mastery === "basic"
               ? en
-                ? "read"
-                : "读过"
-              : en
-                ? "new"
-                : "未读",
+                ? "basic"
+                : "基础"
+              : mastery === "read"
+                ? en
+                  ? "read"
+                  : "读过"
+                : en
+                  ? "new"
+                  : "未读",
       );
       box.dataset.state = mastery ?? "new";
       const level = weight ? Math.ceil((5 * weight) / maxFoundation) : 0;
@@ -326,6 +331,12 @@ export function CosmosStage({
       >
         {en ? `Paper index · ${paperCount} ↓` : `论文索引 · ${paperCount} 篇 ↓`}
       </a>
+      <TcsSearch
+        en={en}
+        nodes={cosmosNodeById}
+        canFly={mode === "3d"}
+        onSelect={onSelect}
+      />
       <TcsStudyHud
         en={en}
         reading={reading}

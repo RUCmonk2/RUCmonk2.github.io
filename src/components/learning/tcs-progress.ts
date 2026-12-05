@@ -2,112 +2,308 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Self-study progress for the TCS sky, kept in localStorage.
- * "read" = the reader opened the long article and reached its end;
- * "mastered" = the reader marked it as understood (after the self-checks).
+ * Levels, after Khan Academy's: "read" = reached the end of the long article;
+ * "basic" = solved its concept and computation checks; "mastered" = solved every
+ * check, the proof probes included. A failed review drops a star one level.
  */
-export type Mastery = "read" | "mastered";
+export type Mastery = "read" | "basic" | "mastered";
+const rank: Record<Mastery, number> = { read: 1, basic: 2, mastered: 3 };
+/** Has this star reached at least the given level? */
+export const atLeast = (value: Mastery | undefined, level: Mastery) =>
+  !!value && rank[value] >= rank[level];
 
-const storageKey = "tcs-sky-progress-v1";
+const keys = {
+  progress: "tcs-sky-progress-v1",
+  schedule: "tcs-sky-review-v2",
+  legacyStamps: "tcs-sky-review-v1",
+  checks: "tcs-sky-checks-v1",
+  log: "tcs-sky-log-v1",
+} as const;
 const listeners = new Set<() => void>();
-let cache: ReadonlyMap<string, Mastery> | null = null;
 const empty: ReadonlyMap<string, Mastery> = new Map();
+const day = 86_400_000;
 
-function load(): ReadonlyMap<string, Mastery> {
-  if (cache) return cache;
+function read<T>(key: string, fallback: T): T {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    const entries =
-      raw && typeof raw === "object"
-        ? Object.entries(raw).filter(
-            (entry): entry is [string, Mastery] =>
-              entry[1] === "read" || entry[1] === "mastered",
-          )
-        : [];
-    cache = new Map(entries);
+    const raw: unknown = JSON.parse(localStorage.getItem(key) || "null");
+    return (raw ?? fallback) as T;
   } catch {
-    cache = new Map();
+    return fallback;
   }
-  return cache;
 }
-
-function save(next: Map<string, Mastery>) {
-  cache = next;
+function write(key: string, value: unknown) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(next)));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Private mode or a full quota: progress stays for this visit only.
   }
+}
+// One revision counter for everything, so log and check views can re-render.
+let revision = 0;
+function changed() {
+  revision++;
   for (const listener of listeners) listener();
 }
 
+// --- Levels ---------------------------------------------------------------
+let cache: ReadonlyMap<string, Mastery> | null = null;
+function load(): ReadonlyMap<string, Mastery> {
+  if (cache) return cache;
+  const raw = read<Record<string, unknown>>(keys.progress, {});
+  cache = new Map(
+    Object.entries(raw).filter((entry): entry is [string, Mastery] =>
+      ["read", "basic", "mastered"].includes(entry[1] as string),
+    ),
+  );
+  return cache;
+}
 export function getProgress() {
   return typeof window === "undefined" ? empty : load();
 }
 
-// When each star was last mastered, and how many times: [epoch ms, reviews].
-const stampKey = "tcs-sky-review-v1";
-let stamps: Record<string, [number, number]> | null = null;
-function loadStamps() {
-  if (stamps) return stamps;
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(stampKey) || "{}");
-    stamps =
-      raw && typeof raw === "object"
-        ? (raw as Record<string, [number, number]>)
-        : {};
-  } catch {
-    stamps = {};
-  }
-  return stamps;
+// --- Spaced review: SM-2 per star ----------------------------------------
+/** due: epoch ms; interval: days; ef: SM-2 ease factor; reps: successful reviews in a row. */
+type Schedule = { due: number; interval: number; ef: number; reps: number };
+let schedules: Record<string, Schedule> | null = null;
+function loadSchedules() {
+  if (schedules) return schedules;
+  schedules = read<Record<string, Schedule>>(keys.schedule, {});
+  // Migrate the first version's stamps: [last mastered, reviews] with doubling gaps.
+  const legacy = read<Record<string, [number, number]>>(keys.legacyStamps, {});
+  for (const [id, [at, reviews]] of Object.entries(legacy))
+    if (!schedules[id]) {
+      const interval = 2 * 2 ** Math.min(reviews, 5);
+      schedules[id] = {
+        due: at + interval * day,
+        interval,
+        ef: 2.5,
+        reps: reviews + 1,
+      };
+    }
+  return schedules;
+}
+function saveSchedules(next: Record<string, Schedule>) {
+  schedules = next;
+  write(keys.schedule, next);
+}
+/** SM-2 with a two-grade scale: passed = quality 4, failed = quality 1. */
+function sm2(
+  prev: Schedule | undefined,
+  passed: boolean,
+  now: number,
+): Schedule {
+  const q = passed ? 4 : 1;
+  const ef = Math.max(
+    1.3,
+    (prev?.ef ?? 2.5) + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)),
+  );
+  const reps = passed ? (prev?.reps ?? 0) + 1 : 0;
+  const interval = !passed
+    ? 1
+    : reps === 1
+      ? 2
+      : reps === 2
+        ? 6
+        : Math.round((prev?.interval ?? 6) * ef);
+  return { due: now + interval * day, interval, ef, reps };
 }
 
+// --- Learning log ----------------------------------------------------------
+export type LogEvent = {
+  t: number;
+  id: string;
+  kind:
+    "read" | "basic" | "mastered" | "unmark" | "check" | "review" | "credit";
+  ok?: boolean;
+};
+let log: LogEvent[] | null = null;
+export function getLog(): readonly LogEvent[] {
+  if (typeof window === "undefined") return [];
+  log ??= read<LogEvent[]>(keys.log, []);
+  return log;
+}
+function record(event: Omit<LogEvent, "t">, now = Date.now()) {
+  log = [...getLog(), { t: now, ...event }].slice(-600);
+  write(keys.log, log);
+}
+
+// --- Setting levels ----------------------------------------------------------
+function saveProgress(next: Map<string, Mastery>) {
+  cache = next;
+  write(keys.progress, Object.fromEntries(next));
+}
 export function setMastery(id: string, value: Mastery | null) {
+  const before = load().get(id);
+  if (before === value) return;
   const next = new Map(load());
   if (value) next.set(id, value);
   else next.delete(id);
-  if (value === "mastered") {
-    const all = { ...loadStamps() };
-    all[id] = [Date.now(), (all[id]?.[1] ?? -1) + 1];
-    stamps = all;
-    try {
-      localStorage.setItem(stampKey, JSON.stringify(all));
-    } catch {
-      // Same as progress: this visit only.
-    }
+  saveProgress(next);
+  // Reaching basic or mastered for the first time starts the review clock.
+  if (value && value !== "read" && !atLeast(before, "basic")) {
+    const all = { ...loadSchedules() };
+    all[id] = sm2(undefined, true, Date.now());
+    saveSchedules(all);
   }
-  save(next);
+  record({
+    id,
+    kind: value && atLeast(value, before ?? "read") ? value : "unmark",
+  });
+  changed();
 }
 
-const day = 86_400_000;
+/** Opening an article to its end counts as read, but never downgrades a level. */
+export function markRead(id: string) {
+  if (!load().has(id)) setMastery(id, "read");
+}
+
 /**
- * Mastered stars due for spaced review: 2 days after the first mastery,
- * then 4, 8, 16… — each successful review doubles the gap.
+ * A spaced review of a star: passing pushes the next one further out and lends a
+ * little credit to its direct prerequisites (after Math Academy's implicit
+ * repetition); failing drops the star one level and brings it back tomorrow.
  */
+export function review(id: string, passed: boolean, now = Date.now()) {
+  const all = { ...loadSchedules() };
+  all[id] = sm2(all[id], passed, now);
+  const level = load().get(id);
+  if (passed) {
+    for (const parent of prerequisites[id] ?? []) {
+      const s = all[parent];
+      if (!s || !atLeast(load().get(parent), "basic")) continue;
+      // Only part of a review: push the due date by a third of the gap, never past one full gap.
+      const due = Math.min(
+        s.due + (s.interval * day) / 3,
+        now + s.interval * day,
+      );
+      if (due > s.due) {
+        all[parent] = { ...s, due };
+        record({ id: parent, kind: "credit" }, now);
+      }
+    }
+  }
+  saveSchedules(all);
+  record({ id, kind: "review", ok: passed }, now);
+  if (!passed && level && level !== "read") {
+    const next = new Map(load());
+    next.set(id, level === "mastered" ? "basic" : "read");
+    saveProgress(next);
+  }
+  changed();
+}
+
+/** Stars at basic or above whose next review is due, in study-path order. */
 export function dueReviews(
   progress: ReadonlyMap<string, Mastery>,
   now = Date.now(),
 ): string[] {
   if (typeof window === "undefined") return [];
-  const all = loadStamps();
-  return studyPath.filter((id) => {
-    const stamp = all[id];
-    if (progress.get(id) !== "mastered" || !stamp) return false;
-    return now - stamp[0] > 2 * day * 2 ** Math.min(stamp[1], 5);
-  });
+  const all = loadSchedules();
+  return studyPath.filter(
+    (id) =>
+      atLeast(progress.get(id), "basic") && (all[id]?.due ?? Infinity) <= now,
+  );
+}
+/** Upcoming reviews, soonest first. */
+export function upcomingReviews(progress: ReadonlyMap<string, Mastery>) {
+  if (typeof window === "undefined") return [];
+  const all = loadSchedules();
+  return studyPath
+    .filter((id) => atLeast(progress.get(id), "basic") && all[id])
+    .map((id) => [id, all[id].due] as const)
+    .sort((a, b) => a[1] - b[1]);
 }
 
-/** Opening an article to its end counts as read, but never downgrades "mastered". */
-export function markRead(id: string) {
-  if (!load().has(id)) setMastery(id, "read");
+// --- Per-question results ------------------------------------------------------
+/** Keyed by the question's index in tcs-self-checks.json. */
+export type CheckResult = { ok: boolean; at: number };
+let checks: Record<string, CheckResult> | null = null;
+export function getChecks(): Readonly<Record<string, CheckResult>> {
+  if (typeof window === "undefined") return {};
+  checks ??= read<Record<string, CheckResult>>(keys.checks, {});
+  return checks;
+}
+export function setCheck(id: string, index: number, ok: boolean | null) {
+  const next = { ...getChecks() };
+  if (ok === null) delete next[index];
+  else next[index] = { ok, at: Date.now() };
+  checks = next;
+  write(keys.checks, next);
+  if (ok !== null) record({ id, kind: "check", ok });
+  changed();
+}
+/** Clear a star's answers so a review starts fresh. */
+export function clearChecks(indices: readonly number[]) {
+  const next = { ...getChecks() };
+  for (const index of indices) delete next[index];
+  checks = next;
+  write(keys.checks, next);
+  changed();
+}
+
+// --- Backup ----------------------------------------------------------------
+const schemaVersion = 2;
+type Backup = {
+  app: "tcs-sky";
+  schemaVersion: number;
+  exportedAt: string;
+  data: Record<string, unknown>;
+};
+// Each step upgrades a backup's data from version i+1 to i+2.
+const migrations: ((
+  data: Record<string, unknown>,
+) => Record<string, unknown>)[] = [
+  (data) => ({
+    ...data,
+    schedule: data.schedule ?? {},
+    checks: data.checks ?? {},
+    log: data.log ?? [],
+  }),
+];
+export function exportProgress() {
+  const backup: Backup = {
+    app: "tcs-sky",
+    schemaVersion,
+    exportedAt: new Date().toISOString(),
+    data: {
+      progress: Object.fromEntries(load()),
+      schedule: loadSchedules(),
+      checks: getChecks(),
+      log: getLog(),
+    },
+  };
+  return JSON.stringify(backup, null, 1);
+}
+export function importProgress(
+  text: string,
+): { ok: true } | { ok: false; error: string } {
+  let backup: Backup;
+  try {
+    backup = JSON.parse(text) as Backup;
+  } catch {
+    return { ok: false, error: "json" };
+  }
+  if (backup?.app !== "tcs-sky" || typeof backup.schemaVersion !== "number")
+    return { ok: false, error: "format" };
+  if (backup.schemaVersion > schemaVersion)
+    return { ok: false, error: "newer" };
+  let data = backup.data ?? {};
+  for (let v = backup.schemaVersion; v < schemaVersion; v++)
+    data = migrations[v - 1](data);
+  write(keys.progress, data.progress ?? {});
+  write(keys.schedule, data.schedule ?? {});
+  write(keys.checks, data.checks ?? {});
+  write(keys.log, data.log ?? []);
+  cache = schedules = checks = log = null;
+  changed();
+  return { ok: true };
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== storageKey && event.key !== stampKey) return;
-    cache = null;
-    stamps = null;
-    listener();
+    if (!event.key || !Object.values(keys).includes(event.key as never)) return;
+    cache = schedules = checks = log = null;
+    changed();
   };
   window.addEventListener("storage", onStorage);
   return () => {
@@ -118,6 +314,14 @@ function subscribe(listener: () => void) {
 
 export function useProgress() {
   return useSyncExternalStore(subscribe, getProgress, () => empty);
+}
+/** Re-render on any change: levels, schedules, answers or the log. */
+export function useStudyRevision() {
+  return useSyncExternalStore(
+    subscribe,
+    () => revision,
+    () => 0,
+  );
 }
 
 /**

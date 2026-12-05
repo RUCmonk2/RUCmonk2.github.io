@@ -16,6 +16,7 @@ import { births } from "@/data/tcs-timeline";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
 import {
+  atLeast,
   foundation,
   type Mastery,
   maxFoundation,
@@ -854,7 +855,7 @@ export function createCosmosScene(
             geometry,
             new LineMaterial({
               ...additive,
-              color: progress?.get(parent) === "mastered" ? gold : 0x8fd3ee,
+              color: atLeast(progress?.get(parent), "basic") ? gold : 0x8fd3ee,
               linewidth: d === 1 ? 2.2 : 1.5,
               dashed: true,
               dashSize: 10,
@@ -948,18 +949,24 @@ export function createCosmosScene(
       const position = positions.get(id);
       if (!position) continue;
       let mark = marks.get(id);
-      const texture = mastery === "mastered" ? orbit : ring;
-      if (!mark || mark.material.map !== texture) {
+      // read: a cool ring; basic: a pale, slow orbit; mastered: the bright gold orbit.
+      const texture = mastery === "read" ? ring : orbit;
+      if (!mark || mark.userData.level !== mastery) {
         if (mark) {
           scene.remove(mark);
           mark.material.dispose();
         }
         mark = sprite(
           texture,
-          mastery === "mastered" ? gold : 0x9fd8c8,
+          mastery === "mastered"
+            ? gold
+            : mastery === "basic"
+              ? 0xd8cfae
+              : 0x9fd8c8,
           1,
           position,
         );
+        mark.userData.level = mastery;
         marks.set(id, mark);
       }
       const planet = planetById.get(id);
@@ -969,12 +976,14 @@ export function createCosmosScene(
           ? 22
           : 34
         : (star?.size ?? 4) * 14;
-      const size = base * (mastery === "mastered" ? 1.6 : 1);
+      const size =
+        base * (mastery === "mastered" ? 1.6 : mastery === "basic" ? 1.35 : 1);
       mark.position.copy(position);
       mark.scale.set(size, size, 1);
-      if (mastery === "mastered") mark.material.rotation = time * 0.25;
+      if (mastery !== "read")
+        mark.material.rotation = time * (mastery === "mastered" ? 0.25 : 0.08);
       mark.material.opacity =
-        (mastery === "mastered" ? 0.8 : 0.5) *
+        (mastery === "mastered" ? 0.8 : mastery === "basic" ? 0.45 : 0.5) *
         visibility(id, distance) *
         (planet ? Math.min(1, planet.spread) : 1);
     }

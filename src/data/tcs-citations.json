@@ -1,0 +1,1384 @@
+{
+  "descriptive-complexity": {
+    "formal": [
+      {
+        "text": "R. Fagin. Generalized first-order spectra and polynomial-time recognizable sets. In Complexity of Computation, SIAM–AMS Proceedings 7, 1974, pp. 43–73.",
+        "note": {
+          "zh": "在有限结构上，存在二阶逻辑恰好刻画 NP。",
+          "en": "On finite structures, existential second-order logic captures NP."
+        },
+        "verified": false
+      },
+      {
+        "text": "M. Y. Vardi. The complexity of relational query languages. Proceedings of the 14th ACM Symposium on Theory of Computing (STOC), 1982, pp. 137–146.",
+        "note": {
+          "zh": "在带线性序的有限结构上，最小不动点逻辑恰好刻画 P。",
+          "en": "On ordered finite structures, least fixed-point logic captures P."
+        },
+        "doi": "10.1145/800070.802186",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "N. Immerman. Relational queries computable in polynomial time. Information and Control 68(1–3), 1986, pp. 86–104.",
+        "note": {
+          "zh": "借助输入上的线性序，最小不动点可以逐步构造多项式时间机器的计算表。",
+          "en": "The input order lets a least fixed point build the computation tableau of a polynomial-time machine."
+        },
+        "doi": "10.1016/s0019-9958(86)80029-8",
+        "verified": true
+      }
+    ]
+  },
+  "markov-chains": {
+    "formal": [
+      {
+        "text": "D. A. Levin, Y. Peres, E. L. Wilmer. Markov Chains and Mixing Times. American Mathematical Society, 2009.",
+        "note": {
+          "zh": "可逆链的绝对谱隙给出总变差混合时间的上下界。",
+          "en": "The absolute spectral gap bounds the total variation mixing time of a reversible ergodic chain from both sides."
+        },
+        "doi": "10.1090/mbk/058",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Sinclair, M. Jerrum. Approximate counting, uniform generation and rapidly mixing Markov chains. Information and Computation 82(1).",
+        "note": {
+          "zh": "将转移矩阵按特征值展开，可以估计各状态的概率趋近平稳分布的速度。",
+          "en": "Expanding the transition matrix in eigenvectors bounds the rate at which individual state probabilities approach stationarity."
+        },
+        "doi": "10.1016/0890-5401(89)90067-9",
+        "verified": true
+      }
+    ]
+  },
+  "pcp-theorem": {
+    "formal": [
+      {
+        "text": "S. Arora, C. Lund, R. Motwani, M. Sudan, M. Szegedy. Proof verification and the hardness of approximation problems. Journal of the ACM 45(3).",
+        "note": {
+          "zh": "NP 验证器只需对数个随机位和常数次查询，就能以常数概率发现假命题的伪证。",
+          "en": "An NP verifier using logarithmically many random bits and constantly many queries rejects any proof of a false claim with constant probability."
+        },
+        "doi": "10.1145/278298.278306",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Blum, M. Luby, R. Rubinfeld. Self-testing/correcting with applications to numerical problems. Journal of Computer and System Sciences 47(3).",
+        "note": {
+          "zh": "三次查询的线性测试检查 f(x)+f(y)=f(x+y)，同一恒等式也可用于自纠错。",
+          "en": "The three-query linearity test checks f(x)+f(y)=f(x+y), an identity that also enables self-correction."
+        },
+        "doi": "10.1016/0022-0000(93)90044-w",
+        "verified": true
+      },
+      {
+        "text": "I. Dinur. The PCP theorem by gap amplification. Journal of the ACM 54(3), Article 12.",
+        "note": {
+          "zh": "对约束图取幂以放大违反约束的比例，再缩小字母表，就能反复放大间隙。",
+          "en": "Powering the constraint graph amplifies its unsatisfied fraction, and reducing the alphabet allows the amplification to repeat."
+        },
+        "doi": "10.1145/1236457.1236459",
+        "verified": true
+      }
+    ]
+  },
+  "decision-trees": {
+    "formal": [
+      {
+        "text": "H. Buhrman, R. de Wolf. Complexity measures and decision tree complexity: a survey. Theoretical Computer Science 288(1).",
+        "note": {
+          "zh": "区分敏感度、块敏感度和证书复杂度，并给出它们与决策树深度的关系。",
+          "en": "The survey relates sensitivity, block sensitivity, and certificate complexity to decision-tree depth."
+        },
+        "doi": "10.1016/s0304-3975(01)00144-x",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "C. Gotsman, N. Linial. The equivalence of two problems on the cube. Journal of Combinatorial Theory, Series A 61(1).",
+        "note": {
+          "zh": "把布尔函数的次数与敏感度问题转化为超立方体诱导子图的最大度问题。",
+          "en": "The reduction turns the degree–sensitivity question into a maximum-degree problem for induced subgraphs of the cube."
+        },
+        "doi": "10.1016/0097-3165(92)90060-8",
+        "verified": true
+      },
+      {
+        "text": "H. Huang. Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture. Annals of Mathematics 190(3).",
+        "note": {
+          "zh": "对带符号的超立方体邻接矩阵应用特征值交错定理，得到敏感度的下界。",
+          "en": "Eigenvalue interlacing for a signed cube adjacency matrix gives the sensitivity lower bound."
+        },
+        "doi": "10.4007/annals.2019.190.3.6",
+        "verified": true
+      }
+    ]
+  },
+  "primality": {
+    "formal": [
+      {
+        "text": "M. O. Rabin. Probabilistic algorithm for testing primality. Journal of Number Theory 12(1): 128–138.",
+        "note": {
+          "zh": "对奇合数，一轮随机选底的强素性检验误判为素数的概率至多为 1/4。",
+          "en": "For an odd composite, one strong primality test with a uniformly random base errs with probability at most 1/4."
+        },
+        "doi": "10.1016/0022-314x(80)90084-0",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Agrawal, N. Kayal, N. Saxena. PRIMES is in P. Annals of Mathematics 160(2): 781–793.",
+        "note": {
+          "zh": "AKS 对通过多项式同余检验的输入构造乘法群，由群大小的上下界排除合数。",
+          "en": "AKS bounds the size of a multiplicative group in two ways to rule out composite inputs that pass its tests."
+        },
+        "doi": "10.4007/annals.2004.160.781",
+        "verified": true
+      }
+    ]
+  },
+  "error-correcting-codes": {
+    "formal": [
+      {
+        "text": "R. W. Hamming. Error detecting and error correcting codes. Bell System Technical Journal 29(2).",
+        "note": {
+          "zh": "最小汉明距离 d 保证能纠正任意 ⌊(d−1)/2⌋ 个符号错误。",
+          "en": "Minimum Hamming distance d guarantees correction of any ⌊(d−1)/2⌋ symbol errors."
+        },
+        "doi": "10.1002/j.1538-7305.1950.tb00463.x",
+        "verified": true
+      },
+      {
+        "text": "C. E. Shannon. A mathematical theory of communication. Bell System Technical Journal 27.",
+        "note": {
+          "zh": "交叉概率为 p 的二元对称信道容量为每次使用 1−h₂(p) 比特。",
+          "en": "A binary symmetric channel with crossover probability p has capacity 1−h₂(p) bits per use."
+        },
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "I. S. Reed, G. Solomon. Polynomial codes over certain finite fields. Journal of the SIAM 8(2).",
+        "note": {
+          "zh": "两个次数小于 k 的不同多项式至多在 k−1 个点取值相同，因此码距至少为 n−k+1。",
+          "en": "Distinct polynomials of degree below k agree at at most k−1 evaluation points, giving distance at least n−k+1."
+        },
+        "doi": "10.1137/0108018",
+        "verified": true
+      }
+    ]
+  },
+  "pseudorandom-functions": {
+    "formal": [
+      {
+        "text": "J. Håstad, R. Impagliazzo, L. A. Levin, M. Luby. A pseudorandom generator from any one-way function. SIAM Journal on Computing 28(4).",
+        "note": {
+          "zh": "从任意单向函数都能构造伪随机生成器，供 GGM 树使用。",
+          "en": "Any one-way function yields a pseudorandom generator suitable for the GGM tree."
+        },
+        "doi": "10.1137/s0097539793244708",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "O. Goldreich, S. Goldwasser, S. Micali. How to construct random functions. Journal of the ACM 33(4).",
+        "note": {
+          "zh": "逐层把生成器输出换成随机种子，可将区分整棵树的算法转化为区分生成器的算法。",
+          "en": "Replacing generator outputs with random seeds level by level turns a distinguisher for the tree into one for the generator."
+        },
+        "doi": "10.1145/6490.6503",
+        "verified": true
+      }
+    ]
+  },
+  "finite-automata": {
+    "formal": [
+      {
+        "text": "M. O. Rabin, D. Scott. Finite automata and their decision problems. IBM Journal of Research and Development 3(2), 1959.",
+        "note": {
+          "zh": "子集构造把 n 状态的非确定有限自动机变为至多有 2ⁿ 个状态的确定有限自动机。",
+          "en": "The subset construction turns an n-state nondeterministic automaton into a deterministic one with at most 2ⁿ states."
+        },
+        "doi": "10.1147/rd.32.0114",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Nerode. Linear automaton transformations. Proceedings of the American Mathematical Society 9, 1958.",
+        "note": {
+          "zh": "把任何后缀都无法区分的前缀归为一类，这些等价类恰好构成最小确定自动机的状态。",
+          "en": "Grouping prefixes that no suffix distinguishes gives exactly the states of the minimal deterministic automaton."
+        },
+        "doi": "10.1090/s0002-9939-1958-0135681-9",
+        "verified": true
+      }
+    ]
+  },
+  "pac-learning": {
+    "formal": [
+      {
+        "text": "L. G. Valiant. A theory of the learnable. Communications of the ACM 27(11), 1984.",
+        "note": {
+          "zh": "PAC 学习要求对每个目标概念和样本分布，都以高概率学到误差小的假设。",
+          "en": "PAC learning requires low error with high probability for every target concept and example distribution."
+        },
+        "doi": "10.1145/1968.1972",
+        "verified": true
+      },
+      {
+        "text": "S. Hanneke. The optimal sample complexity of PAC learning. Journal of Machine Learning Research 17, 2016.",
+        "note": {
+          "zh": "在可实现情形下，由 VC 维数、容许误差和失败概率给出最优样本复杂度。",
+          "en": "The optimal realizable sample complexity is determined by VC dimension, target error, and failure probability."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Blumer, A. Ehrenfeucht, D. Haussler, M. K. Warmuth. Learnability and the Vapnik–Chervonenkis dimension. Journal of the ACM 36(4), 1989.",
+        "note": {
+          "zh": "用增长函数控制样本上可能出现的标记数，证明有限 VC 维足以保证 PAC 可学。",
+          "en": "Bounding the number of sample labelings by the growth function shows why finite VC dimension suffices for PAC learnability."
+        },
+        "doi": "10.1145/76359.76371",
+        "verified": true
+      }
+    ]
+  },
+  "online-algorithms": {
+    "formal": [
+      {
+        "text": "D. D. Sleator, R. E. Tarjan. Amortized efficiency of list update and paging rules. Communications of the ACM 28(2).",
+        "note": {
+          "zh": "缓存容量为 k 时，LRU 的竞争比为 k，确定性分页算法无法取得更小的最坏情形竞争比。",
+          "en": "With a cache of size k, LRU achieves the optimal deterministic competitive ratio of k."
+        },
+        "doi": "10.1145/2786.2793",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Fiat, R. M. Karp, M. Luby, L. A. McGeoch, D. D. Sleator, N. E. Young. Competitive paging algorithms. Journal of Algorithms 12(4).",
+        "note": {
+          "zh": "逐阶段估计未标记旧页引发缺页的概率，得到随机标记算法的 2Hₖ 竞争比。",
+          "en": "Summing fault probabilities for unmarked old pages within each phase gives the randomized marking algorithm a 2Hₖ competitive ratio."
+        },
+        "doi": "10.1016/0196-6774(91)90041-v",
+        "verified": true
+      }
+    ]
+  },
+  "graph-streams": {
+    "formal": [
+      {
+        "text": "J. Nelson, H. Yu. Optimal lower bounds for distributed and streaming spanning forest computation. SODA, 2019.",
+        "note": {
+          "zh": "在单遍动态边流中，高概率输出生成森林需要 Ω(n log³ n) 比特空间。",
+          "en": "Producing a spanning forest with high probability in a one-pass dynamic edge stream requires Ω(n log³ n) bits."
+        },
+        "doi": "10.1137/1.9781611975482.111",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "K. J. Ahn, S. Guha, A. McGregor. Analyzing graph structure via linear measurements. SODA, 2012.",
+        "note": {
+          "zh": "把分量内各顶点的线性草图相加，内部边会抵消，从而可以采样一条出边。",
+          "en": "Summing the vertex sketches of a component cancels internal edges and allows an outgoing edge to be sampled."
+        },
+        "doi": "10.1137/1.9781611973099.40",
+        "verified": true
+      }
+    ]
+  },
+  "p-vs-np": {
+    "formal": [
+      {
+        "text": "M. Sipser. Introduction to the Theory of Computation, 3rd ed. Chapter 7: \"Time Complexity\".",
+        "note": {
+          "zh": "NP 恰好由具有多项式长度证书、且证书可在多项式时间内验证的语言组成。",
+          "en": "NP consists exactly of languages with polynomial-length certificates verifiable in polynomial time."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "T. Baker, J. Gill, R. Solovay. Relativizations of the P =? NP question. SIAM Journal on Computing 4(4), 1975.",
+        "note": {
+          "zh": "构造两个预言机，使 P 与 NP 在一个预言机下相等，在另一个预言机下分离。",
+          "en": "Two oracle constructions make P and NP coincide relative to one oracle and differ relative to the other."
+        },
+        "doi": "10.1137/0204037",
+        "verified": true
+      }
+    ]
+  },
+  "vertex-cover": {
+    "formal": [
+      {
+        "text": "R. M. Karp. Reducibility among combinatorial problems. In Complexity of Computer Computations, Plenum Press.",
+        "note": {
+          "zh": "给定图和整数 k，判定图是否有至多 k 个顶点的顶点覆盖是 NP 完全问题。",
+          "en": "Deciding whether a graph has a vertex cover of size at most k is NP-complete."
+        },
+        "doi": "10.1007/978-1-4684-2001-2_9",
+        "verified": true
+      },
+      {
+        "text": "G. L. Nemhauser, L. E. Trotter Jr. Vertex packings: structural properties and algorithms. Mathematical Programming 8(1).",
+        "note": {
+          "zh": "顶点覆盖的线性规划松弛总有一个最优解，其坐标都属于 {0, 1/2, 1}。",
+          "en": "The vertex-cover relaxation has an optimal solution with every coordinate in {0, 1/2, 1}."
+        },
+        "doi": "10.1007/bf01580444",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein. Introduction to Algorithms, 4th ed. Chapter 35: \"Approximation Algorithms\".",
+        "note": {
+          "zh": "极大匹配的端点覆盖所有边，而任一覆盖至少要为每条匹配边选一个端点，由此得到因子 2。",
+          "en": "The endpoints of a maximal matching cover every edge, while any cover needs one vertex per matched edge, giving the factor of two."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "shortest-paths": {
+    "formal": [
+      {
+        "text": "M. L. Fredman, R. E. Tarjan. Fibonacci heaps and their uses in improved network optimization algorithms. Journal of the ACM 34(3).",
+        "note": {
+          "zh": "用斐波那契堆实现优先队列，可将 Dijkstra 算法的运行时间降至 O(m+n log n)。",
+          "en": "A Fibonacci-heap priority queue gives Dijkstra’s algorithm a running time of O(m+n log n)."
+        },
+        "doi": "10.1145/28869.28874",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "E. W. Dijkstra. A note on two problems in connexion with graphs. Numerische Mathematik 1.",
+        "note": {
+          "zh": "边权非负时，最短路首次离开已确定集合的位置说明，下一个取出的顶点已有正确距离。",
+          "en": "With nonnegative weights, the first edge leaving the settled set on a shortest path shows why the next extracted distance is final."
+        },
+        "doi": "10.1007/bf01386390",
+        "verified": true
+      }
+    ]
+  },
+  "two-sat": {
+    "formal": [
+      {
+        "text": "B. Aspvall, M. F. Plass, R. E. Tarjan. A linear-time algorithm for testing the truth of certain quantified boolean formulas. Information Processing Letters 8(3).",
+        "note": {
+          "zh": "2-CNF 可满足，当且仅当蕴含图中每个变量与其否定分属不同的强连通分量。",
+          "en": "A 2-CNF is satisfiable exactly when every variable and its negation lie in different strongly connected components of the implication graph."
+        },
+        "doi": "10.1016/0020-0190(79)90002-4",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "R. E. Tarjan. Depth-first search and linear graph algorithms. SIAM Journal on Computing 1(2).",
+        "note": {
+          "zh": "一次深度优先搜索即可按逆拓扑序找出强连通分量，供算法在线性时间内构造赋值。",
+          "en": "One depth-first search finds the strongly connected components in reverse topological order for the linear-time assignment step."
+        },
+        "doi": "10.1137/0201010",
+        "verified": true
+      }
+    ]
+  },
+  "eth": {
+    "formal": [
+      {
+        "text": "R. Impagliazzo, R. Paturi. On the complexity of k-SAT. Journal of Computer and System Sciences 62(2), 2001.",
+        "note": {
+          "zh": "ETH 断言按变量数 n 衡量时，3-SAT 的最优指数常数 s₃ 严格为正。",
+          "en": "ETH asserts that the optimal exponential rate s₃ for 3-SAT, measured in the number of variables, is positive."
+        },
+        "doi": "10.1006/jcss.2000.1727",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "R. Impagliazzo, R. Paturi, F. Zane. Which problems have strongly exponential complexity? Journal of Computer and System Sciences 63(4), 2001.",
+        "note": {
+          "zh": "稀疏化把 k-CNF 拆成至多 2^(εn) 个稀疏公式，使按子句数线性增长的归约可以传递 ETH 下界。",
+          "en": "Sparsification gives at most 2^(εn) sparse formulas, allowing reductions linear in the clause count to transfer ETH lower bounds."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "proof-simplification": {
+    "formal": [
+      {
+        "text": "G. Gentzen. Untersuchungen über das logische Schließen. Mathematische Zeitschrift 39, 1935.",
+        "note": {
+          "zh": "一阶相继式演算中的每个证明都可以化为同一相继式的无切证明。",
+          "en": "Every first-order sequent-calculus proof can be transformed into a cut-free proof of the same sequent."
+        },
+        "doi": "10.1007/bf01201353",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "D. E. Knuth. The Art of Computer Programming, Volume 3: Sorting and Searching, 2nd ed. Section 5.3.4: \"Networks for Sorting\".",
+        "note": {
+          "zh": "阈值映射与比较器的最小值、最大值运算可交换，因此排序失败时一定能找到一个 0–1 反例。",
+          "en": "Threshold maps commute with comparator minima and maxima, turning any sorting failure into a binary counterexample."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "rectangles": {
+    "formal": [
+      {
+        "text": "E. Kushilevitz, N. Nisan. Communication Complexity. Cambridge University Press, 1997.",
+        "note": {
+          "zh": "单色矩形划分给出确定性通信下界，矩形偏差则给出有界误差随机通信下界。",
+          "en": "Monochromatic rectangle partitions lower-bound deterministic communication, while rectangle discrepancy lower-bounds bounded-error randomized communication."
+        },
+        "doi": "10.1017/cbo9780511574948",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "B. Chor, O. Goldreich. Unbiased bits from sources of weak randomness and probabilistic communication complexity. SIAM Journal on Computing 17(2), 1988.",
+        "note": {
+          "zh": "模 2 内积的符号矩阵具有正交行，因此每个矩形在均匀分布下的偏差都很小。",
+          "en": "Orthogonal rows in the sign matrix of inner product modulo two bound the discrepancy of every rectangle under the uniform distribution."
+        },
+        "doi": "10.1137/0217015",
+        "verified": true
+      }
+    ]
+  },
+  "rice-theorem": {
+    "formal": [
+      {
+        "text": "H. G. Rice. Classes of recursively enumerable sets and their decision problems. Transactions of the American Mathematical Society 74(2).",
+        "note": {
+          "zh": "对可识别语言的任何非平凡性质，都无法仅凭机器的编码判定它识别的语言是否具有该性质。",
+          "en": "For any nontrivial property of recognizable languages, it is undecidable from a machine’s code whether its language has that property."
+        },
+        "doi": "10.1090/s0002-9947-1953-0053041-6",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "H. Rogers Jr. Theory of Recursive Functions and Effective Computability. McGraw-Hill, 1967.",
+        "note": {
+          "zh": "用参数定理把待模拟的机器和输入写入新程序，使新程序计算的偏函数取决于模拟是否停机。",
+          "en": "The parameter theorem builds the machine and input into a new program whose partial function depends on whether the simulation halts."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "nash-ppad": {
+    "formal": [
+      {
+        "text": "X. Chen, X. Deng, S.-H. Teng. Settling the complexity of computing two-player Nash equilibria. Journal of the ACM 56(3).",
+        "note": {
+          "zh": "对有理收益的双人博弈，求一个纳什均衡是 PPAD 完全问题。",
+          "en": "Finding a Nash equilibrium of a two-player game with rational payoffs is PPAD-complete."
+        },
+        "doi": "10.1145/1516512.1516516",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "J. Nash. Non-cooperative games. Annals of Mathematics 54(2).",
+        "note": {
+          "zh": "将有利偏离带来的收益写成连续映射，用不动点证明有限博弈存在混合策略均衡。",
+          "en": "A continuous map built from gains under unilateral deviations yields a fixed-point proof of mixed equilibrium existence."
+        },
+        "doi": "10.2307/1969529",
+        "verified": true
+      },
+      {
+        "text": "C. H. Papadimitriou. On the complexity of the parity argument and other inefficient proofs of existence. Journal of Computer and System Sciences 48(3).",
+        "note": {
+          "zh": "把 Sperner 引理中的路径追踪写成有向端点搜索，说明相应的奇偶性论证为何属于 PPAD。",
+          "en": "Encoding the paths in Sperner’s lemma as a directed endpoint search places the parity argument in PPAD."
+        },
+        "doi": "10.1016/s0022-0000(05)80063-7",
+        "verified": true
+      }
+    ]
+  },
+  "derandomization": {
+    "formal": [
+      {
+        "text": "P. Raghavan. Probabilistic construction of deterministic algorithms: approximating packing integer programs. Journal of Computer and System Sciences, 1988.",
+        "note": {
+          "zh": "用条件概率逐步固定随机选择，可以把概率法的存在性证明转为确定性构造。",
+          "en": "Fixing random choices successively by conditional probabilities turns a probabilistic existence proof into a deterministic construction."
+        },
+        "doi": "10.1016/0022-0000(88)90003-7",
+        "verified": true
+      },
+      {
+        "text": "R. Impagliazzo, A. Wigderson. P = BPP if E requires exponential circuits: derandomizing the XOR lemma. STOC, 1997.",
+        "note": {
+          "zh": "若 E 中某个语言需要指数大小的电路，则 BPP 可以去随机化为 P。",
+          "en": "If some language in E requires exponential-size circuits, then P equals BPP."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "N. Alon, J. H. Spencer. The Probabilistic Method. Wiley, 1992.",
+        "note": {
+          "zh": "每次固定一个随机位并保留条件期望较大的分支，就能找到至少切开一半边的割。",
+          "en": "Fixing each bit on the branch with larger conditional expectation produces a cut containing at least half the edges."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "halting-problem": {
+    "formal": [
+      {
+        "text": "A. M. Turing. On computable numbers, with an application to the Entscheidungsproblem. Proceedings of the London Mathematical Society, s2-42, 1936–37.",
+        "note": {
+          "zh": "图灵关于机器是否持续输出的不可判定性结果，是现代停机定理的历史表述。",
+          "en": "Turing’s undecidability result for machines that keep producing output is a historical precursor to the modern halting theorem."
+        },
+        "doi": "10.1112/plms/s2-42.1.230",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Sipser. Introduction to the Theory of Computation, 3rd ed. Chapter 4: \"Decidability\".",
+        "note": {
+          "zh": "交替运行一个语言及其补集的识别器即可作出判定，因此停机问题的补集不可识别。",
+          "en": "Dovetailing recognizers for a language and its complement gives a decider, so the complement of the halting problem is unrecognizable."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "differential-privacy": {
+    "formal": [
+      {
+        "text": "C. Dwork, F. McSherry, K. Nissim, A. Smith. Calibrating noise to sensitivity in private data analysis. Theory of Cryptography Conference (TCC), LNCS 3876.",
+        "note": {
+          "zh": "各坐标独立加入尺度为 Δf/ε 的拉普拉斯噪声，可使 ℓ₁ 敏感度为 Δf 的查询满足 ε-差分隐私。",
+          "en": "Independent Laplace noise of scale Δf/ε per coordinate gives ε-differential privacy for a query of ℓ₁-sensitivity Δf."
+        },
+        "doi": "10.1007/11681878_14",
+        "verified": true
+      },
+      {
+        "text": "C. Dwork, G. N. Rothblum, S. Vadhan. Boosting and differential privacy. IEEE Symposium on Foundations of Computer Science (FOCS).",
+        "note": {
+          "zh": "高级组合定理给出多次自适应调用纯差分隐私机制后的隐私损失界。",
+          "en": "Advanced composition bounds the privacy loss of repeated adaptive calls to pure differentially private mechanisms."
+        },
+        "doi": "10.1109/focs.2010.12",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "C. Dwork, A. Roth. The algorithmic foundations of differential privacy. Foundations and Trends in Theoretical Computer Science 9(3–4).",
+        "note": {
+          "zh": "用三角不等式把相邻数据库的输出密度比控制在 e^ε 以内，即可证明拉普拉斯机制的隐私保证。",
+          "en": "The triangle inequality bounds the output density ratio for neighboring databases by e^ε, proving privacy for the Laplace mechanism."
+        },
+        "doi": "10.1561/0400000042",
+        "verified": true
+      }
+    ]
+  },
+  "dynamic-programming": {
+    "formal": [
+      {
+        "text": "R. A. Wagner, M. J. Fischer. The string-to-string correction problem. Journal of the ACM 21(1).",
+        "note": {
+          "zh": "按对齐的最后一列区分删除、插入或配对，取三种代价的最小值即可得到前缀编辑距离。",
+          "en": "The prefix edit-distance recurrence takes the minimum over deleting, inserting, or pairing the final symbols."
+        },
+        "doi": "10.1145/321796.321811",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Backurs, P. Indyk. Edit distance cannot be computed in strongly subquadratic time (unless SETH is false). STOC 2015.",
+        "note": {
+          "zh": "将正交向量实例编码为两个字符串，使一个正交向量对足以让编辑距离降至阈值以内。",
+          "en": "Encoding an Orthogonal Vectors instance as two strings makes an orthogonal pair detectable by an edit-distance threshold."
+        },
+        "doi": "10.1145/2746539.2746612",
+        "verified": true
+      }
+    ]
+  },
+  "linear-programming": {
+    "formal": [
+      {
+        "text": "D. Gale, H. W. Kuhn, A. W. Tucker. Linear programming and the theory of games. In Activity Analysis of Production and Allocation, Wiley, 1951.",
+        "note": {
+          "zh": "原问题和对偶问题都有可行解时，两者都能取到最优值，且最优值相等。",
+          "en": "When the primal and dual linear programs are both feasible, they attain equal optimal values."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "D. Bertsimas, J. N. Tsitsiklis. Introduction to Linear Optimization, 1st ed. Chapter 4: \"Duality theory\".",
+        "note": {
+          "zh": "要求原问题达到一个高于最优值的目标，再用 Farkas 引理从这个系统的不可行性推出强对偶。",
+          "en": "Applying Farkas’ lemma to an infeasible target above the primal optimum yields strong duality."
+        },
+        "verified": true
+      }
+    ]
+  },
+  "sorting-networks": {
+    "formal": [
+      {
+        "text": "K. E. Batcher. Sorting networks and their applications. AFIPS Spring Joint Computer Conference, 1968.",
+        "note": {
+          "zh": "Batcher 的奇偶归并排序网络在 n 为 2 的幂时具有 O(log² n) 深度。",
+          "en": "Batcher’s odd–even mergesort network has depth O(log² n) on a power-of-two number of wires."
+        },
+        "doi": "10.1145/1468075.1468121",
+        "verified": true
+      },
+      {
+        "text": "M. Ajtai, J. Komlós, E. Szemerédi. An O(n log n) sorting network. STOC, 1983.",
+        "note": {
+          "zh": "AKS 排序网络同时达到 O(log n) 深度和 O(n log n) 个比较器。",
+          "en": "The AKS sorting network achieves logarithmic depth with O(n log n) comparators."
+        },
+        "doi": "10.1145/800061.808726",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "D. E. Knuth. The Art of Computer Programming, Vol. 3: Sorting and Searching. Addison-Wesley, 1973.",
+        "note": {
+          "zh": "对输出中的逆序取阈值，可以把任意排序反例变成一个二元输入反例。",
+          "en": "Thresholding an output inversion turns any counterexample to a sorting network into a binary one."
+        },
+        "doi": "10.2307/2005383",
+        "verified": true
+      }
+    ]
+  },
+  "information-complexity": {
+    "formal": [
+      {
+        "text": "M. Braverman, A. Rao. Information equals amortized communication. FOCS, 2011.",
+        "note": {
+          "zh": "在独立输入副本上逐个控制错误率时，每份任务的摊还通信量趋于内部信息复杂度。",
+          "en": "With independent copies and a per-copy error bound, amortized communication converges to internal information complexity."
+        },
+        "doi": "10.1109/focs.2011.86",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Braverman. Interactive information complexity. STOC, 2012.",
+        "note": {
+          "zh": "用互信息链式法则分析嵌入的一份随机输入，得到独立副本的内部信息成本直和下界。",
+          "en": "Applying the mutual information chain rule to an embedded random coordinate gives the direct-sum lower bound for internal information cost."
+        },
+        "doi": "10.1145/2213977.2214025",
+        "verified": true
+      }
+    ]
+  },
+  "expanders": {
+    "formal": [
+      {
+        "text": "S. Hoory, N. Linial, A. Wigderson. Expander graphs and their applications. Bulletin of the AMS 43(4): 439–561.",
+        "note": {
+          "zh": "对正则图，Cheeger 不等式用第二特征值与最大特征值之差给出边扩张率的上下界。",
+          "en": "For regular graphs, Cheeger’s inequality bounds edge expansion from both sides using the gap between the two largest eigenvalues."
+        },
+        "doi": "10.1090/s0273-0979-06-01126-8",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "O. Reingold. Undirected connectivity in log-space. Journal of the ACM 55(4): Article 17.",
+        "note": {
+          "zh": "交替使用图幂和 zig-zag 积，在控制度数的同时扩大谱隙，从而用对数空间判定无向连通性。",
+          "en": "Alternating graph powering and zig-zag products amplifies the spectral gap while controlling degree in the log-space connectivity algorithm."
+        },
+        "doi": "10.1145/1391289.1391291",
+        "verified": true
+      }
+    ]
+  },
+  "communication": {
+    "formal": [
+      {
+        "text": "E. Kushilevitz, N. Nisan. Communication Complexity. Cambridge University Press, 1997.",
+        "note": {
+          "zh": "相等性问题在确定性、私有随机和公共随机协议下具有不同的通信复杂度。",
+          "en": "Equality has different communication costs in the deterministic, private-coin, and public-coin models."
+        },
+        "doi": "10.1017/cbo9780511574948",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Karchmer, A. Wigderson. Monotone circuits for connectivity require super-logarithmic depth. SIAM Journal on Discrete Mathematics 3(2), 1990.",
+        "note": {
+          "zh": "沿公式从根走到叶可得到通信协议，反向从协议树构造公式则给出深度下界。",
+          "en": "Following a formula from root to leaf gives a protocol, and reconstructing a formula from the protocol tree gives the depth lower bound."
+        },
+        "doi": "10.1137/0403021",
+        "verified": true
+      }
+    ]
+  },
+  "public-key": {
+    "formal": [
+      {
+        "text": "T. ElGamal. A public key cryptosystem and a signature scheme based on discrete logarithms. IEEE Transactions on Information Theory 31(4).",
+        "note": {
+          "zh": "ElGamal 用一次性随机指数生成共享群元素，并用它乘上消息得到密文的第二个分量。",
+          "en": "ElGamal uses a fresh exponent to derive a shared group element that multiplies the message in the second ciphertext component."
+        },
+        "doi": "10.1109/tit.1985.1057074",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "J. Katz, Y. Lindell. Introduction to Modern Cryptography, 3rd ed. Chapter 12: \"Public-Key Encryption\".",
+        "note": {
+          "zh": "把 DDH 挑战嵌入密文，随机群元素会完全掩盖挑战消息，从而证明 ElGamal 的 IND-CPA 安全性。",
+          "en": "Embedding a DDH challenge in the ciphertext makes a random group element mask the message, proving IND-CPA security for ElGamal."
+        },
+        "verified": true
+      },
+      {
+        "text": "R. L. Rivest, A. Shamir, L. Adleman. A method for obtaining digital signatures and public-key cryptosystems. Communications of the ACM 21(2).",
+        "note": {
+          "zh": "分别在模 p 和模 q 下证明解密恢复消息，再用中国剩余定理得到模 pq 的 RSA 正确性。",
+          "en": "Correctness modulo each prime factor and the Chinese remainder theorem show that RSA decryption recovers the message modulo pq."
+        },
+        "doi": "10.21236/ada606588",
+        "verified": true
+      }
+    ]
+  },
+  "turing-machines": {
+    "formal": [
+      {
+        "text": "A. M. Turing. On computable numbers, with an application to the Entscheidungsproblem. Proceedings of the London Mathematical Society, Series 2, 42.",
+        "note": {
+          "zh": "通用机读取另一台机器的编码和输入，逐步模拟那台机器的行为。",
+          "en": "A universal machine reads another machine’s description and input and simulates its computation."
+        },
+        "doi": "10.1112/plms/s2-42.1.230",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Sipser. Introduction to the Theory of Computation, 3rd ed. Chapter 7: \"Time Complexity\".",
+        "note": {
+          "zh": "每一步都在单带上扫描各条模拟带已用的区域，便可在 O(t²) 时间内模拟 t 步多带计算。",
+          "en": "Scanning the used portions of all simulated tapes at each step gives an O(t²) one-tape simulation of t multitape steps."
+        },
+        "verified": false
+      },
+      {
+        "text": "F. C. Hennie. One-tape, off-line Turing machine computations. Information and Control 8(6).",
+        "note": {
+          "zh": "用穿越序列计算信息跨越带格边界的代价，得到单带回文判定的二次时间下界。",
+          "en": "Crossing sequences measure the cost of moving information across tape boundaries and give a quadratic one-tape palindrome lower bound."
+        },
+        "doi": "10.1016/s0019-9958(65)90399-2",
+        "verified": true
+      }
+    ]
+  },
+  "kolmogorov": {
+    "formal": [
+      {
+        "text": "G. J. Chaitin. A theory of program size formally identical to information theory. Journal of the ACM 22(3).",
+        "note": {
+          "zh": "前缀复杂度是能输出给定字符串的最短自定界程序的长度。",
+          "en": "Prefix complexity is the length of the shortest self-delimiting program that outputs a given string."
+        },
+        "doi": "10.1145/321892.321894",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Li, P. Vitányi. An Introduction to Kolmogorov Complexity and Its Applications, 4th ed. Springer, 2019.",
+        "note": {
+          "zh": "长度小于 n−c 的程序不足 2^(n−c) 个，因此复杂度低于 n−c 的 n 位串所占比例小于 2^(−c)。",
+          "en": "Counting programs shorter than n−c bounds the fraction of n-bit strings having complexity below n−c."
+        },
+        "doi": "10.1007/978-3-030-11298-1",
+        "verified": true
+      }
+    ]
+  },
+  "boolean-fourier": {
+    "formal": [
+      {
+        "text": "R. O'Donnell. Analysis of Boolean Functions. Cambridge University Press.",
+        "note": {
+          "zh": "坐标 i 的影响度等于所有包含 i 的傅里叶系数的平方和。",
+          "en": "The influence of coordinate i equals the sum of squared Fourier coefficients over sets containing i."
+        },
+        "doi": "10.1017/cbo9781139814782",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "N. Linial, Y. Mansour, N. Nisan. Constant depth circuits, Fourier transform, and learnability. Journal of the ACM 40(3).",
+        "note": {
+          "zh": "用随机限制证明浅电路的高次傅里叶权重很小，再估计低次系数来学习电路。",
+          "en": "Random restrictions bound the high-degree Fourier weight of shallow circuits, allowing them to be learned by estimating low-degree coefficients."
+        },
+        "doi": "10.1145/174130.174138",
+        "verified": true
+      }
+    ]
+  },
+  "resolution": {
+    "formal": [
+      {
+        "text": "J. A. Robinson. A machine-oriented logic based on the resolution principle. Journal of the ACM 12(1).",
+        "note": {
+          "zh": "归结可从含互补文字的两个子句推出消去该文字的子句，并能从不可满足的子句集推出空子句。",
+          "en": "Resolution eliminates complementary literals from two clauses and can derive the empty clause from any unsatisfiable clause set."
+        },
+        "doi": "10.1145/321250.321253",
+        "verified": true
+      },
+      {
+        "text": "A. Haken. The intractability of resolution. Theoretical Computer Science 39.",
+        "note": {
+          "zh": "鸽巢原理公式的每个归结反驳都需要指数多个子句。",
+          "en": "Every resolution refutation of the pigeonhole principle requires exponentially many clauses in the number of holes."
+        },
+        "doi": "10.1016/0304-3975(85)90144-6",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "E. Ben-Sasson, A. Wigderson. Short proofs are narrow: resolution made simple. Journal of the ACM 48(2).",
+        "note": {
+          "zh": "对变量作限制，把短反驳转化为窄反驳，从而将宽度下界转为长度下界。",
+          "en": "Variable restrictions turn short refutations into narrow ones, converting a width lower bound into a size lower bound."
+        },
+        "doi": "10.1145/375827.375835",
+        "verified": true
+      }
+    ]
+  },
+  "sat-completeness": {
+    "formal": [
+      {
+        "text": "M. R. Garey, D. S. Johnson. Computers and Intractability: A Guide to the Theory of NP-Completeness. W. H. Freeman, 1979.",
+        "note": {
+          "zh": "用多项式时间多对一归约定义 NP 完全性，并据此表述 SAT 和 3-SAT 的完全性。",
+          "en": "Polynomial-time many-one reductions define NP-completeness and give the standard completeness statements for SAT and 3-SAT."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "S. A. Cook. The complexity of theorem-proving procedures. Proceedings of the 3rd ACM STOC, 1971.",
+        "note": {
+          "zh": "用布尔约束描述非确定性机器的各步计算，使公式可满足恰好对应一条接受计算。",
+          "en": "Boolean constraints encode the steps of a nondeterministic machine so that satisfiability corresponds to an accepting computation."
+        },
+        "doi": "10.1145/800157.805047",
+        "verified": true
+      },
+      {
+        "text": "R. M. Karp. Reducibility among combinatorial problems. In R. E. Miller, J. W. Thatcher (eds.), Complexity of Computer Computations, Plenum, 1972.",
+        "note": {
+          "zh": "每个子句选一个文字，把不同子句中相容的文字相连，就把可满足性转为团的存在性。",
+          "en": "Joining compatible literals from different clauses turns a satisfying choice of one literal per clause into a clique."
+        },
+        "doi": "10.1007/978-1-4684-2001-2_9",
+        "verified": true
+      }
+    ]
+  },
+  "one-way-functions": {
+    "formal": [
+      {
+        "text": "J. Håstad, R. Impagliazzo, L. A. Levin, M. Luby. A pseudorandom generator from any one-way function. SIAM Journal on Computing 28(4).",
+        "note": {
+          "zh": "任何单向函数都足以构造伪随机生成器。",
+          "en": "The existence of any one-way function implies the existence of pseudorandom generators."
+        },
+        "doi": "10.1137/s0097539793244708",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "O. Goldreich, L. A. Levin. A hard-core predicate for all one-way functions. STOC.",
+        "note": {
+          "zh": "从能以非忽略优势预测随机内积的算法构造求逆算法，证明该内积是困难核谓词。",
+          "en": "Turning a predictor of random inner products with nonnegligible advantage into an inverter proves the hard-core predicate theorem."
+        },
+        "doi": "10.1145/73007.73010",
+        "verified": true
+      }
+    ]
+  },
+  "circuit-lower-bounds": {
+    "formal": [
+      {
+        "text": "A. A. Razborov, S. Rudich. Natural proofs. Journal of Computer and System Sciences 55(1).",
+        "note": {
+          "zh": "给出自然证明的构造性、稠密性和有效性条件，以及强伪随机函数对这类证明的限制。",
+          "en": "The natural-proofs barrier relates constructivity, largeness, and usefulness to the existence of sufficiently strong pseudorandom functions."
+        },
+        "doi": "10.1006/jcss.1997.1494",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "C. E. Shannon. The synthesis of two-terminal switching circuits. Bell System Technical Journal 28(1).",
+        "note": {
+          "zh": "比较小电路的描述数与布尔函数总数，得到几乎所有 n 元布尔函数的 Ω(2ⁿ/n) 电路规模下界。",
+          "en": "Counting small circuits against all Boolean functions gives an Ω(2ⁿ/n) size lower bound for almost every n-variable function."
+        },
+        "doi": "10.1002/j.1538-7305.1949.tb03624.x",
+        "verified": true
+      },
+      {
+        "text": "J. Håstad. Almost optimal lower bounds for small depth circuits. Proceedings of STOC 1986.",
+        "note": {
+          "zh": "随机限制和切换引理逐层简化浅电路，从而给出奇偶函数的电路规模下界。",
+          "en": "Random restrictions and the switching lemma simplify shallow circuits layer by layer to give a size lower bound for parity."
+        },
+        "doi": "10.1145/12130.12132",
+        "verified": true
+      }
+    ]
+  },
+  "max-flow": {
+    "formal": [
+      {
+        "text": "J. Edmonds, R. M. Karp. Theoretical improvements in algorithmic efficiency for network flow problems. Journal of the ACM, 1972.",
+        "note": {
+          "zh": "每次沿残量图中的最短增广路增广，可将运行时间界定为 O(VE²)。",
+          "en": "Using shortest augmenting paths in the residual network gives an O(VE²) running-time bound."
+        },
+        "doi": "10.1145/321694.321699",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "L. R. Ford, D. R. Fulkerson. Maximal flow through a network. Canadian Journal of Mathematics, 1956.",
+        "note": {
+          "zh": "没有增广路时，从源点可达的顶点定义一个割，其容量恰等于当前流量。",
+          "en": "When no augmenting path remains, the vertices reachable from the source define a cut whose capacity equals the flow value."
+        },
+        "doi": "10.4153/cjm-1956-045-5",
+        "verified": true
+      }
+    ]
+  },
+  "seth": {
+    "formal": [
+      {
+        "text": "R. Impagliazzo, R. Paturi. On the complexity of k-SAT. Journal of Computer and System Sciences 62(2).",
+        "note": {
+          "zh": "SETH 断言随着子句宽度 k 增大，k-SAT 的最优指数常数趋于 1。",
+          "en": "SETH asserts that the optimal exponent for k-SAT approaches one as the clause width k increases."
+        },
+        "doi": "10.1006/jcss.2000.1727",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "R. Williams. A new algorithm for optimal 2-constraint satisfaction and its implications. Theoretical Computer Science 348(2–3).",
+        "note": {
+          "zh": "把变量分成两半，用向量记录各半赋值未满足的子句，两个向量正交恰好表示合并赋值满足公式。",
+          "en": "Splitting the variables and recording unsatisfied clauses gives orthogonal vectors exactly when the two partial assignments jointly satisfy the formula."
+        },
+        "doi": "10.1016/j.tcs.2005.09.023",
+        "verified": true
+      }
+    ]
+  },
+  "index": {
+    "formal": [
+      {
+        "text": "I. Kremer, N. Nisan, D. Ron. On randomized one-round communication complexity. Computational Complexity 8(1), 1999.",
+        "note": {
+          "zh": "即使共享随机数且容许小于 1/2 的固定错误率，Alice 也必须向 Bob 发送 Ω(n) 比特才能解出 INDEX。",
+          "en": "Even with public coins and fixed error below one half, one-way communication from Alice to Bob for INDEX requires linearly many bits."
+        },
+        "doi": "10.1007/s000370050018",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "A. Nayak. Optimal lower bounds for quantum automata and random access codes. FOCS, 1999.",
+        "note": {
+          "zh": "逐位用二元熵估计解码后剩余的不确定性，得到随机访问编码至少需要 (1−H₂(ε))n 比特。",
+          "en": "Bounding the uncertainty of each decoded bit by binary entropy gives the (1−H₂(ε))n lower bound on random-access encoding length."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "zero-knowledge": {
+    "formal": [
+      {
+        "text": "S. Goldwasser, S. Micali, C. Rackoff. The knowledge complexity of interactive proof systems. SIAM Journal on Computing 18(1). (Conference version: STOC 1985.)",
+        "note": {
+          "zh": "零知识要求对任意高效验证者，都有模拟器能在只给定公开输入时模拟其所见。",
+          "en": "Zero knowledge requires an efficient simulator to reproduce each efficient verifier’s view from the public input."
+        },
+        "doi": "10.1137/0218012",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "O. Goldreich, S. Micali, A. Wigderson. Proofs that yield nothing but their validity, or all languages in NP have zero-knowledge proof systems. Journal of the ACM 38(3). (Conference version: FOCS 1986.)",
+        "note": {
+          "zh": "三染色协议的模拟器先猜要检查的边，猜错时回绕验证者，借助承诺的隐藏性模拟真实对话。",
+          "en": "The three-coloring simulator guesses the challenged edge and rewinds on a miss, using hiding commitments to simulate the real interaction."
+        },
+        "doi": "10.1145/116825.116852",
+        "verified": true
+      }
+    ]
+  },
+  "entropy": {
+    "formal": [
+      {
+        "text": "C. E. Shannon. A mathematical theory of communication. Bell System Technical Journal 27.",
+        "note": {
+          "zh": "无记忆信源按长分组编码时，每个符号可达到的最优平均无损码长趋于信源熵。",
+          "en": "For a memoryless source, the optimal average lossless code length per symbol approaches its entropy under block coding."
+        },
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "B. McMillan. Two inequalities implied by unique decipherability. IRE Transactions on Information Theory 2(4).",
+        "note": {
+          "zh": "唯一可译性蕴含码长满足 Kraft–McMillan 不等式，可据此证明平均码长不低于熵。",
+          "en": "Unique decodability implies the Kraft–McMillan inequality used in the entropy lower bound on expected length."
+        },
+        "doi": "10.1109/tit.1956.1056818",
+        "verified": true
+      },
+      {
+        "text": "T. M. Cover, J. A. Thomas. Elements of Information Theory. Wiley, 1991.",
+        "note": {
+          "zh": "将每个符号的自信息向上取整作为码长，可构造平均码长小于 H(X)+1 的前缀码。",
+          "en": "Rounding each symbol’s self-information up to an integer gives a prefix code with expected length below H(X)+1."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "pushdown-automata": {
+    "formal": [
+      {
+        "text": "N. Chomsky. Context-free grammars and pushdown storage. MIT Research Laboratory of Electronics, Quarterly Progress Report 65.",
+        "note": {
+          "zh": "非确定性下推自动机识别的语言恰好是上下文无关语言。",
+          "en": "The languages recognized by nondeterministic pushdown automata are exactly the context-free languages."
+        },
+        "verified": false
+      },
+      {
+        "text": "M. P. Schützenberger. On context-free languages and pushdown automata. Information and Control 6(3).",
+        "note": {
+          "zh": "确定性下推自动机只能识别上下文无关语言的一个真子集。",
+          "en": "Deterministic pushdown automata recognize a proper subset of the context-free languages."
+        },
+        "doi": "10.1016/s0019-9958(63)90306-1",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "M. Sipser. Introduction to the Theory of Computation, 3rd ed. Chapter 2: \"Context-Free Languages\".",
+        "note": {
+          "zh": "用状态对作非终结符，记录两状态间栈从空出发又回到空的计算，即可构造等价文法。",
+          "en": "Using state pairs as variables for computations that start and end with an empty stack gives an equivalent grammar."
+        },
+        "verified": false
+      }
+    ]
+  },
+  "prefix-codes": {
+    "formal": [
+      {
+        "text": "L. G. Kraft. A device for quantizing, grouping, and coding amplitude-modulated pulses. MS thesis, MIT, 1949.",
+        "note": {
+          "zh": "给定码长 ℓᵢ，存在相应的二元前缀码当且仅当 Σᵢ 2^(−ℓᵢ) ≤ 1。",
+          "en": "A binary prefix code with lengths ℓᵢ exists exactly when Σᵢ 2^(−ℓᵢ) ≤ 1."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "B. McMillan. Two inequalities implied by unique decipherability. IRE Transactions on Information Theory 2(4).",
+        "note": {
+          "zh": "按拼接后的总长度统计码字序列，利用唯一可译性给出每种长度的计数上界。",
+          "en": "Grouping codeword sequences by total length lets unique decodability bound the count at each length."
+        },
+        "doi": "10.1109/tit.1956.1056818",
+        "verified": true
+      },
+      {
+        "text": "D. A. Huffman. A method for the construction of minimum-redundancy codes. Proceedings of the IRE 40(9).",
+        "note": {
+          "zh": "在最优码树中可让两个最低频符号成为兄弟叶，将它们合并就得到更小的最优编码问题。",
+          "en": "Two least probable symbols can be siblings in an optimal code tree, so merging them gives a smaller optimal coding problem."
+        },
+        "doi": "10.1109/jrproc.1952.273898",
+        "verified": true
+      }
+    ]
+  },
+  "matrix-exponent": {
+    "formal": [
+      {
+        "text": "P. Bürgisser, M. Clausen, M. A. Shokrollahi. Algebraic Complexity Theory. Springer, 1997.",
+        "note": {
+          "zh": "用双线性秩衡量矩阵乘法所需的乘积数，秩 r 的 m 阶算法给出指数上界 logₘ r。",
+          "en": "Bilinear rank counts products, and a rank-r algorithm for m-by-m matrices gives the exponent bound logₘ r."
+        },
+        "doi": "10.1007/978-3-662-03338-8",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "V. Strassen. Gaussian elimination is not optimal. Numerische Mathematik 13(4).",
+        "note": {
+          "zh": "用七次子矩阵乘法代替八次并递归分块，得到 O(n^(log₂ 7)) 次算术运算的上界。",
+          "en": "Using seven recursive block products in place of eight gives an O(n^(log₂ 7)) arithmetic bound."
+        },
+        "doi": "10.1007/bf02165411",
+        "verified": true
+      }
+    ]
+  },
+  "lattice-crypto": {
+    "formal": [
+      {
+        "text": "C. Peikert. Public-key cryptosystems from the worst-case shortest vector problem. Proceedings of the 41st ACM STOC.",
+        "note": {
+          "zh": "模数足够大时，可用经典归约把最坏情形的近似 GapSVP 归约到平均情形的 LWE。",
+          "en": "For a sufficiently large modulus, a classical reduction takes worst-case approximate GapSVP to average-case LWE."
+        },
+        "doi": "10.1145/1536414.1536461",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "O. Regev. On lattices, learning with errors, random linear codes, and cryptography. Proceedings of the 37th ACM STOC; Journal of the ACM 56(6), 2009.",
+        "note": {
+          "zh": "先用判定型 LWE 把公钥样本换成均匀样本，再用剩余哈希引理证明密文隐藏消息位。",
+          "en": "Replacing the public-key samples by uniform ones via decision LWE lets the leftover hash lemma show that the ciphertext hides the message bit."
+        },
+        "doi": "10.1145/1060590.1060603",
+        "verified": true
+      }
+    ]
+  },
+  "pit": {
+    "formal": [
+      {
+        "text": "V. Kabanets, R. Impagliazzo. Derandomizing polynomial identity tests means proving circuit lower bounds. Computational Complexity, 2004.",
+        "note": {
+          "zh": "对算术电路的多项式恒等测试去随机化，会推出布尔电路或算术电路的下界。",
+          "en": "Derandomizing polynomial identity testing for arithmetic circuits implies a Boolean or arithmetic circuit lower bound."
+        },
+        "doi": "10.1007/s00037-004-0182-6",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "J. T. Schwartz. Fast probabilistic algorithms for verification of polynomial identities. Journal of the ACM, 1980.",
+        "note": {
+          "zh": "对变量数归纳，先估计首项系数取零的概率，再数剩下一元多项式的根，得到 d/|S| 的上界。",
+          "en": "Induction bounds the chance that the leading coefficient vanishes, then a univariate root count gives the overall bound d/|S|."
+        },
+        "doi": "10.1145/322217.322225",
+        "verified": true
+      }
+    ]
+  },
+  "quantum-shor": {
+    "formal": [
+      {
+        "text": "E. Bernstein, U. Vazirani. Quantum complexity theory. SIAM Journal on Computing 26(5), 1997.",
+        "note": {
+          "zh": "BQP 用多项式时间的量子计算定义，要求每个输入上的错误概率都有常数上界且小于 1/2。",
+          "en": "BQP consists of polynomial-time quantum decisions with error bounded below one half by a fixed gap on every input."
+        },
+        "doi": "10.1137/s0097539796300921",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "P. W. Shor. Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. SIAM Journal on Computing 26(5), 1997.",
+        "note": {
+          "zh": "用量子傅里叶变换采样周期信息，再用连分数恢复模乘阶，由此求出非平凡因子。",
+          "en": "Fourier sampling and continued fractions recover a multiplicative order, which can yield a nontrivial factor."
+        },
+        "doi": "10.1137/s0097539795293172",
+        "verified": true
+      }
+    ]
+  },
+  "interactive-proofs": {
+    "formal": [
+      {
+        "text": "S. Goldwasser, S. Micali, C. Rackoff. The knowledge complexity of interactive proof systems. SIAM Journal on Computing 18(1).",
+        "note": {
+          "zh": "交互式证明用概率多项式时间验证者定义，并要求真命题有完备性、假命题对任意证明者都有可靠性。",
+          "en": "An interactive proof has a probabilistic polynomial-time verifier, with completeness on true instances and soundness against every prover on false ones."
+        },
+        "doi": "10.1137/0218012",
+        "verified": true
+      },
+      {
+        "text": "A. Shamir. IP = PSPACE. Journal of the ACM 39(4).",
+        "note": {
+          "zh": "每个多项式空间可判定的语言都有交互式证明，从而 IP 等于 PSPACE。",
+          "en": "Every polynomial-space language admits an interactive proof, yielding IP = PSPACE."
+        },
+        "doi": "10.1145/146585.146609",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "C. Lund, L. Fortnow, H. Karloff, N. Nisan. Algebraic methods for interactive proof systems. Journal of the ACM 39(4).",
+        "note": {
+          "zh": "在和校验协议的每一轮随机代入一个域元素，用一元多项式的根数界控制错误通过的概率。",
+          "en": "Each sum-check round evaluates at a random field element, so a univariate root bound controls the chance of accepting a false claim."
+        },
+        "doi": "10.1145/146585.146605",
+        "verified": true
+      }
+    ]
+  },
+  "log-rank": {
+    "formal": [
+      {
+        "text": "L. Lovász, M. Saks. Lattices, Möbius functions and communication complexity. FOCS.",
+        "note": {
+          "zh": "对数秩猜想预言，确定性通信复杂度有一个关于通信矩阵实秩对数的多项式上界。",
+          "en": "The log-rank conjecture posits a polynomial upper bound on deterministic communication in terms of the logarithm of the matrix’s real rank."
+        },
+        "doi": "10.1109/sfcs.1988.21924",
+        "verified": true
+      }
+    ],
+    "proof": [
+      {
+        "text": "E. Kushilevitz, N. Nisan. Communication Complexity, 1st ed. Chapter 1: \"Basics\".",
+        "note": {
+          "zh": "把输出 1 的叶矩形写成秩一矩阵并求和，就得到通信矩阵的秩至多等于协议叶数。",
+          "en": "Summing the rank-one indicators of the 1-leaves bounds the rank of the communication matrix by the number of protocol leaves."
+        },
+        "verified": false
+      },
+      {
+        "text": "N. Nisan, A. Wigderson. On rank vs. communication complexity. Combinatorica 15.",
+        "note": {
+          "zh": "从低秩矩阵中的大单色矩形递归构造协议，将寻找通信上界转化为寻找单色矩形。",
+          "en": "Recursing on large monochromatic rectangles in low-rank matrices turns rectangle-size bounds into communication upper bounds."
+        },
+        "doi": "10.1007/bf01192527",
+        "verified": true
+      }
+    ]
+  },
+  "mst": {
+    "formal": [
+      {
+        "text": "T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein. Introduction to Algorithms, 4th ed. Chapter 21: \"Minimum Spanning Trees\".",
+        "note": {
+          "zh": "边权互异时，跨越任意割的最轻边都属于唯一的最小生成树。",
+          "en": "With distinct edge weights, the lightest edge across any cut belongs to the unique minimum spanning tree."
+        },
+        "verified": false
+      }
+    ],
+    "proof": [
+      {
+        "text": "D. Karger, P. Klein, R. Tarjan. A randomized linear-time algorithm to find minimum spanning trees. Journal of the ACM 42(2).",
+        "note": {
+          "zh": "对边随机采样并删除相对样本森林过重的边，使递归算法的期望运行时间为线性。",
+          "en": "Random edge sampling and removal of edges heavy relative to the sampled forest give the recursive algorithm expected linear time."
+        },
+        "doi": "10.1145/201019.201022",
+        "verified": true
+      }
+    ]
+  }
+}

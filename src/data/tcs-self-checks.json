@@ -135,7 +135,21 @@
     "id": "boolean-fourier",
     "level": 3,
     "question": "若各位仍独立，但第一位取 1 的概率是 3/4，常数函数 1 和 x₁ 还正交吗？",
-    "solution": "在这个分布下，两函数的内积等于 x₁ 的期望，即 3/4 − 1/4 = 1/2。均匀分布下，带正号和负号的两半会恰好抵消。第一位有偏后，内积不再为零，这两个基函数就不正交了。"
+    "solution": "在这个分布下，两函数的内积等于 x₁ 的期望，即 3/4 − 1/4 = 1/2。均匀分布下，带正号和负号的两半会恰好抵消。第一位有偏后，内积不再为零，这两个基函数就不正交了。",
+    "rubric": [
+      {
+        "zh": "写出内积 ⟨1,x₁⟩ 等于 x₁ 的期望。",
+        "en": "Expressed ⟨1,x₁⟩ as the expectation of x₁."
+      },
+      {
+        "zh": "按正负号的概率算出 E[x₁] = ±(3/4 − 1/4) = ±1/2（符号取决于“取 1”对应 +1 还是 −1），总之不为零。",
+        "en": "Computed E[x₁] = ±(3/4 − 1/4) = ±1/2 from the probabilities of the two signs (the sign depends on whether bit 1 maps to +1 or −1); either way it is nonzero."
+      },
+      {
+        "zh": "由内积非零得出 1 与 x₁ 不正交。",
+        "en": "Concluded that 1 and x₁ are not orthogonal because their inner product is nonzero."
+      }
+    ]
   },
   {
     "id": "circuit-lower-bounds",
@@ -153,7 +167,21 @@
     "id": "circuit-lower-bounds",
     "level": 3,
     "question": "用随机限制证明奇偶函数的电路下界时，为什么还要保证有足够多的自由变量？",
-    "solution": "固定部分输入后，奇偶函数变为剩余变量的奇偶函数或其取反。只要还有一位没问，翻转它就能改变答案。若剩下 m 位，决策树深度至少为 m。只有 m 超过受限电路化成的树深，才会产生矛盾。"
+    "solution": "固定部分输入后，奇偶函数变为剩余变量的奇偶函数或其取反。只要还有一位没问，翻转它就能改变答案。若剩下 m 位，决策树深度至少为 m。只有 m 超过受限电路化成的树深，才会产生矛盾。",
+    "rubric": [
+      {
+        "zh": "说明固定部分输入后，函数仍是剩余位的奇偶函数或其取反。",
+        "en": "Showed that fixing inputs leaves parity on the remaining bits or its negation."
+      },
+      {
+        "zh": "指出翻转任一未查询位都会改变答案，故树深至少为自由位数 m。",
+        "en": "Argued that flipping any unqueried bit changes the answer, so the tree has depth at least m for m free bits."
+      },
+      {
+        "zh": "指出只有 m 大于受限电路所得的树深，才会出现矛盾。",
+        "en": "Identified the contradiction when m exceeds the depth of the tree obtained from the restricted circuit."
+      }
+    ]
   },
   {
     "id": "communication",
@@ -171,7 +199,25 @@
     "id": "communication",
     "level": 3,
     "question": "用公共随机掩码比较两串的奇偶指纹。若三轮都用同一个均匀掩码，不同串漏检的概率会降到 1/8 吗？",
-    "solution": "不同串至少有一位不同。只翻转掩码的这一位，指纹差就会翻转，因此一次检验有一半的掩码会漏检。复用掩码时，只要第一轮漏检，后两轮也会漏检，概率仍为 1/2。三轮独立抽取才得到 1/8。"
+    "solution": "不同串至少有一位不同。只翻转掩码的这一位，指纹差就会翻转，因此一次检验有一半的掩码会漏检。复用掩码时，只要第一轮漏检，后两轮也会漏检，概率仍为 1/2。三轮独立抽取才得到 1/8。",
+    "rubric": [
+      {
+        "zh": "选两串不同的一位，说明翻转该掩码位会翻转指纹差。",
+        "en": "Chose a bit where the strings differ and showed that flipping that mask bit toggles the fingerprint difference."
+      },
+      {
+        "zh": "把翻转前后的掩码配对，得出单轮漏检概率为 1/2。",
+        "en": "Paired masks differing at that bit to obtain a one-round miss probability of 1/2."
+      },
+      {
+        "zh": "说明复用掩码使三轮结果相同，总漏检概率仍为 1/2。",
+        "en": "Explained that reusing the mask gives identical outcomes, so the chance of missing in all three rounds stays 1/2."
+      },
+      {
+        "zh": "指出三轮独立抽取掩码时，漏检概率才可相乘得到 1/8。",
+        "en": "Multiplied the miss probabilities to get 1/8 when the three masks are drawn independently."
+      }
+    ]
   },
   {
     "id": "decision-trees",
@@ -189,7 +235,21 @@
     "id": "decision-trees",
     "level": 3,
     "question": "用敏感块给决策树深度作下界时，为什么规定这些块两两不相交？",
-    "solution": "在给定输入上，每个敏感块都得有一位被查询，否则翻转整块仍会走到同一片叶子，却应得到相反的答案。块互不相交时，一次查询至多碰到一块。若允许重叠，查询同一位可能同时碰到好几块。"
+    "solution": "在给定输入上，每个敏感块都得有一位被查询，否则翻转整块仍会走到同一片叶子，却应得到相反的答案。块互不相交时，一次查询至多碰到一块。若允许重叠，查询同一位可能同时碰到好几块。",
+    "rubric": [
+      {
+        "zh": "说明若整块未被查询，翻转它仍到达同一叶子，却应得到相反答案。",
+        "en": "Showed that flipping an entirely unqueried sensitive block preserves the leaf but changes the correct answer."
+      },
+      {
+        "zh": "由块两两不相交，推出每次查询至多碰到一块，树深至少为块数。",
+        "en": "Used disjointness to show that each query hits at most one block, so depth is at least the number of blocks."
+      },
+      {
+        "zh": "指出块若重叠，查询一个共有位就可能同时碰到多块。",
+        "en": "Noted that querying a shared bit can hit several overlapping blocks at once."
+      }
+    ]
   },
   {
     "id": "derandomization",
@@ -207,7 +267,21 @@
     "id": "derandomization",
     "level": 3,
     "question": "随机赋值满足一个三文字子句的概率是 7/8。若允许同一变量重复出现，这个保证还成立吗？",
-    "solution": "取子句 (x ∨ x ∨ x)。三个文字随同一个比特一起变，子句恰在 x 为 1 时满足，概率只有 1/2。原来算出失败概率 1/8，用到了三个不同变量的独立性，才能把三个 1/2 相乘。"
+    "solution": "取子句 (x ∨ x ∨ x)。三个文字随同一个比特一起变，子句恰在 x 为 1 时满足，概率只有 1/2。原来算出失败概率 1/8，用到了三个不同变量的独立性，才能把三个 1/2 相乘。",
+    "rubric": [
+      {
+        "zh": "举出重复使用同一变量的子句 x ∨ x ∨ x。",
+        "en": "Gave the repeated-variable clause x ∨ x ∨ x."
+      },
+      {
+        "zh": "算出该子句仅在 x = 1 时满足，概率为 1/2，低于 7/8。",
+        "en": "Computed satisfaction probability 1/2, below 7/8, since the clause holds exactly when x = 1."
+      },
+      {
+        "zh": "说明三个不同变量独立时，三个文字同为假的概率才可相乘得 1/8。",
+        "en": "Explained that independence for three distinct variables justifies multiplying their false probabilities to get 1/8."
+      }
+    ]
   },
   {
     "id": "descriptive-complexity",
@@ -225,7 +299,21 @@
     "id": "descriptive-complexity",
     "level": 3,
     "question": "证明最小不动点迭代会稳定时，为什么要求更新算子单调？在非空论域上反复取补集会怎样？",
-    "solution": "单调性保证从空集出发得到一串逐步增大的集合。一旦某轮没有新增元素，就已到达不动点。取补集会把空集变成全集，下一轮又变回空集。论域非空时二者不同，有限个可能集合也足以让迭代一直循环。"
+    "solution": "单调性保证从空集出发得到一串逐步增大的集合。一旦某轮没有新增元素，就已到达不动点。取补集会把空集变成全集，下一轮又变回空集。论域非空时二者不同，有限个可能集合也足以让迭代一直循环。",
+    "rubric": [
+      {
+        "zh": "说明从空集开始，单调性使每轮结果都包含上一轮。",
+        "en": "Used monotonicity to show that, starting from the empty set, each iterate contains the previous one."
+      },
+      {
+        "zh": "指出有限论域中不能一直增加元素，一轮没有新增就到了不动点。",
+        "en": "Noted that a finite domain allows only finitely many additions and a round with no addition gives a fixed point."
+      },
+      {
+        "zh": "说明反复取补会在空集和全集之间交替，论域非空时二者不同。",
+        "en": "Showed that complementation alternates between the empty set and the full domain, which differ on a nonempty domain."
+      }
+    ]
   },
   {
     "id": "differential-privacy",
@@ -243,7 +331,29 @@
     "id": "differential-privacy",
     "level": 3,
     "question": "按全局敏感度设置拉普拉斯噪声时，为什么不能用某一对相邻数据库上恰好观察到的计数差？",
-    "solution": "增删一条不符合条件的记录时，计数差为 0。若据此把噪声尺度定为 0，就会发布精确计数。可增删一条符合条件的记录会让计数差变成 1，同一输出在相邻两边的概率可分别为 1 和 0，违反有限 ε 的纯差分隐私。"
+    "solution": "增删一条不符合条件的记录时，计数差为 0。若据此把噪声尺度定为 0，就会发布精确计数。可增删一条符合条件的记录会让计数差变成 1，同一输出在相邻两边的概率可分别为 1 和 0，违反有限 ε 的纯差分隐私。",
+    "rubric": [
+      {
+        "zh": "指出增删一条不符合条件的记录，计数差为 0。",
+        "en": "Observed that adding or removing a nonqualifying record changes the count by 0."
+      },
+      {
+        "zh": "说明按这个差把噪声尺度设为 0 会发布精确计数。",
+        "en": "Explained that setting the noise scale to 0 from this difference releases the exact count."
+      },
+      {
+        "zh": "另取相差一条符合条件记录的相邻数据库，算出计数差为 1。",
+        "en": "Considered neighbors differing by a qualifying record and found a count difference of 1."
+      },
+      {
+        "zh": "指出同一计数在两边的输出概率为 1 和 0，违反有限 ε 的纯差分隐私。",
+        "en": "Showed that the same count has output probabilities 1 and 0 on these neighbors, violating pure differential privacy for finite ε."
+      },
+      {
+        "zh": "说明全局敏感度取所有相邻数据库对的计数差的最大值，这里是 1，所以噪声须按 Lap(1/ε) 设定。",
+        "en": "Explained that global sensitivity is the maximum count difference over all neighboring pairs, here 1, so the noise must be Lap(1/ε)."
+      }
+    ]
   },
   {
     "id": "dynamic-programming",
@@ -261,7 +371,21 @@
     "id": "dynamic-programming",
     "level": 3,
     "question": "编辑距离递推中，固定最优对齐的最后一列后，为什么可以把前面的代价直接写成较短前缀的编辑距离？",
-    "solution": "去掉最后一列，剩下的列恰好对齐两个较短的前缀，末列所用字符没有变。如果这些前缀另有更便宜的对齐，就能把它接回原来的末列。总代价也会随之降低，这与原对齐最优矛盾。"
+    "solution": "去掉最后一列，剩下的列恰好对齐两个较短的前缀，末列所用字符没有变。如果这些前缀另有更便宜的对齐，就能把它接回原来的末列。总代价也会随之降低，这与原对齐最优矛盾。",
+    "rubric": [
+      {
+        "zh": "说明去掉最优对齐的末列，剩下的列恰好对齐相应的两个前缀。",
+        "en": "Showed that deleting the last column of the optimal alignment leaves an alignment of the corresponding prefixes."
+      },
+      {
+        "zh": "指出若前缀有更便宜的对齐，仍可在它后面接上原来的末列。",
+        "en": "Explained that a cheaper alignment of the prefixes could still be followed by the original last column."
+      },
+      {
+        "zh": "由此得到总代价更低的对齐，与最优性矛盾，故前段代价等于前缀编辑距离。",
+        "en": "Derived a cheaper full alignment, contradicting optimality, so the prefix cost equals the edit distance of the prefixes."
+      }
+    ]
   },
   {
     "id": "entropy",
@@ -279,7 +403,21 @@
     "id": "entropy",
     "level": 3,
     "question": "三个等可能符号分别编码成 0、1、01，平均只花 4/3 比特。为什么这并不推翻无损信源编码的熵下界？",
-    "solution": "收到 01 时，可以把它读成第三个符号，也可以拆成前两个符号各一个。若连续传送且没有额外的边界标记，接收者就无法确定原消息。熵下界要求码字串联后仍能唯一译码，这组三个码字不满足该条件。"
+    "solution": "收到 01 时，可以把它读成第三个符号，也可以拆成前两个符号各一个。若连续传送且没有额外的边界标记，接收者就无法确定原消息。熵下界要求码字串联后仍能唯一译码，这组三个码字不满足该条件。",
+    "rubric": [
+      {
+        "zh": "说明 01 既可读作第三个符号，也可读作第一、第二个符号的串联。",
+        "en": "Decoded 01 both as the third symbol and as the first symbol followed by the second."
+      },
+      {
+        "zh": "指出没有边界标记时，这两种消息的码字串无法区分。",
+        "en": "Explained that without boundary markers the two messages produce indistinguishable bit strings."
+      },
+      {
+        "zh": "说明熵下界要求串联后可唯一译码，这组码字不满足条件。",
+        "en": "Identified unique decodability under concatenation as a condition of the entropy bound that this code fails."
+      }
+    ]
   },
   {
     "id": "error-correcting-codes",
@@ -297,7 +435,21 @@
     "id": "error-correcting-codes",
     "level": 3,
     "question": "最近邻译码要保证纠正 t 位错误，为什么要求最小距离严格大于 2t？用 0000 和 1111 检查等号情形。",
-    "solution": "取 t = 2，两个码字的距离恰好是 4。收到 0011 时，既可能是 0000 的后两位翻转，也可能是 1111 的前两位翻转。两个半径为 2 的球有了公共点，任何译码规则在这两种来源中至少会猜错一种。"
+    "solution": "取 t = 2，两个码字的距离恰好是 4。收到 0011 时，既可能是 0000 的后两位翻转，也可能是 1111 的前两位翻转。两个半径为 2 的球有了公共点，任何译码规则在这两种来源中至少会猜错一种。",
+    "rubric": [
+      {
+        "zh": "取 t = 2，算出 0000 和 1111 相距 4，恰为 2t。",
+        "en": "Set t = 2 and computed distance 4 = 2t between 0000 and 1111."
+      },
+      {
+        "zh": "说明 0000 翻后两位、1111 翻前两位，都得到 0011。",
+        "en": "Obtained 0011 by flipping the last two bits of 0000 or the first two of 1111."
+      },
+      {
+        "zh": "由 0011 同属两球，推出译码至少错判一种来源，等号不能保证纠错。",
+        "en": "Used the shared point 0011 to show that every decoder fails for one possible origin, so equality cannot guarantee correction."
+      }
+    ]
   },
   {
     "id": "eth",
@@ -315,7 +467,25 @@
     "id": "eth",
     "level": 3,
     "question": "从 3-SAT 向独立集传递以变量数计的 ETH 下界时，稀疏化为什么要控制每个分支里的子句数？",
-    "solution": "归约为每个文字出现建点，图的规模跟着子句数 m 走。若 m 远大于变量数 n，图算法在点数上的次指数界换算回来，未必对 n 仍是次指数。稀疏化让每支都有 O(n) 个子句，并可把分支总数的指数系数取得任意小。"
+    "solution": "归约为每个文字出现建点，图的规模跟着子句数 m 走。若 m 远大于变量数 n，图算法在点数上的次指数界换算回来，未必对 n 仍是次指数。稀疏化让每支都有 O(n) 个子句，并可把分支总数的指数系数取得任意小。",
+    "rubric": [
+      {
+        "zh": "指出每个文字出现建一个点，图的点数随子句数 m 增长。",
+        "en": "Noted that one vertex per literal occurrence makes the vertex count scale with the number m of clauses."
+      },
+      {
+        "zh": "说明 m 远大于 n 时，按点数次指数的算法未必按变量数 n 仍是次指数。",
+        "en": "Explained that when m greatly exceeds n, time subexponential in the vertex count need not be subexponential in the variable count n."
+      },
+      {
+        "zh": "指出稀疏化使每支只有 O(n) 个子句，归约后也只有 O(n) 个点。",
+        "en": "Used sparsification to bound each branch by O(n) clauses and hence O(n) vertices."
+      },
+      {
+        "zh": "指出分支总数的指数系数可以取得任意小。",
+        "en": "Noted that the coefficient of n in the exponent bounding the number of branches can be made arbitrarily small."
+      }
+    ]
   },
   {
     "id": "expanders",
@@ -333,7 +503,25 @@
     "id": "expanders",
     "level": 3,
     "question": "证明扩张混合引理时，为什么要先从集合的指示向量中减去它在全 1 向量上的分量？",
-    "solution": "在 d 正则图中，全 1 向量的特征值为 d。两个指示向量的常数分量恰好给出基准边数 d|S||T|/n。减去它们后，余下向量与全 1 向量正交，才能用非平凡特征值的最大绝对值控制实际边数偏离基准的幅度。"
+    "solution": "在 d 正则图中，全 1 向量的特征值为 d。两个指示向量的常数分量恰好给出基准边数 d|S||T|/n。减去它们后，余下向量与全 1 向量正交，才能用非平凡特征值的最大绝对值控制实际边数偏离基准的幅度。",
+    "rubric": [
+      {
+        "zh": "指出 d 正则图的全 1 向量对应特征值 d。",
+        "en": "Identified the all-ones vector of a d-regular graph as an eigenvector with eigenvalue d."
+      },
+      {
+        "zh": "算出两指示向量的常数分量给出的基准边数为 d|S||T|/n。",
+        "en": "Computed the baseline edge count d|S||T|/n from the constant components of the two indicators."
+      },
+      {
+        "zh": "说明减去常数分量后，两个余向量都与全 1 向量正交。",
+        "en": "Showed that subtracting the constant components leaves both residual vectors orthogonal to the all-ones vector."
+      },
+      {
+        "zh": "用非平凡特征值的最大绝对值控制实际边数与基准的差。",
+        "en": "Used the largest absolute nontrivial eigenvalue to bound the deviation from the baseline edge count."
+      }
+    ]
   },
   {
     "id": "finite-automata",
@@ -351,7 +539,21 @@
     "id": "finite-automata",
     "level": 3,
     "question": "为了合并 DFA 中两个前缀对应的状态，只检查它们当前是否都被接受，为什么不够？",
-    "solution": "合并后，两段前缀接上任何相同后缀都会得到相同结果。以二进制整除 3 为例，前缀 1 和 10 目前都被拒绝，但补一个 1 后分别得到 11 和 101，即十进制的 3 和 5，只有前者被接受。"
+    "solution": "合并后，两段前缀接上任何相同后缀都会得到相同结果。以二进制整除 3 为例，前缀 1 和 10 目前都被拒绝，但补一个 1 后分别得到 11 和 101，即十进制的 3 和 5，只有前者被接受。",
+    "rubric": [
+      {
+        "zh": "说明两个前缀若合并为同一状态，接任何相同后缀都须得到相同结果。",
+        "en": "Explained that merged prefixes must give the same acceptance result on every common suffix."
+      },
+      {
+        "zh": "在二进制整除 3 的例子中，指出前缀 1 和 10 当前都被拒绝。",
+        "en": "Noted that binary prefixes 1 and 10 are both rejected by the divisibility-by-3 test."
+      },
+      {
+        "zh": "给两者都补 1，得到 11 和 101，十进制为 3 和 5，只有前者被接受。",
+        "en": "Appended 1 to get 11 and 101, representing 3 and 5, so only the first is accepted."
+      }
+    ]
   },
   {
     "id": "graph-streams",
@@ -369,7 +571,21 @@
     "id": "graph-streams",
     "level": 3,
     "question": "图流算法在每轮合并分量时，从线性摘要中抽取出边。证明成功概率时，为什么每轮准备一份独立的随机摘要？",
-    "solution": "新一轮要查询哪些分量，取决于前几轮抽到了哪些边。若复用同一份摘要，查询的点集就依赖这份摘要的随机性，而采样保证是对预先固定的点集给出的。用独立摘要后，固定前几轮的结果即可对本轮分量应用这个保证。"
+    "solution": "新一轮要查询哪些分量，取决于前几轮抽到了哪些边。若复用同一份摘要，查询的点集就依赖这份摘要的随机性，而采样保证是对预先固定的点集给出的。用独立摘要后，固定前几轮的结果即可对本轮分量应用这个保证。",
+    "rubric": [
+      {
+        "zh": "指出本轮查询哪些分量取决于前几轮抽到的边。",
+        "en": "Identified the components queried this round as a function of the edges sampled in earlier rounds."
+      },
+      {
+        "zh": "说明复用摘要会让查询点集依赖其随机性，固定点集的采样保证便不能直接用。",
+        "en": "Explained that reuse makes the queried set depend on the sketch randomness, so the fixed-set guarantee does not directly apply."
+      },
+      {
+        "zh": "说明固定前几轮结果后，本轮分量已定，可对独立的新摘要应用采样保证。",
+        "en": "Conditioned on earlier outcomes to fix the components and apply the sampling guarantee to a fresh independent sketch."
+      }
+    ]
   },
   {
     "id": "halting-problem",
@@ -387,7 +603,21 @@
     "id": "halting-problem",
     "level": 3,
     "question": "假设一个语言及其补集各有识别器。把它们合成判定器时，为什么要交替模拟，不能等第一台结束再启动第二台？",
-    "solution": "输入若属于补集，第一台识别器可能永远不停止，顺序运行就会让本来能够接受的第二台一直等下去。交替让两台各走一步，接受该输入的那台终会得到足够的步数。看是哪一台接受，就能给出判断并停机。"
+    "solution": "输入若属于补集，第一台识别器可能永远不停止，顺序运行就会让本来能够接受的第二台一直等下去。交替让两台各走一步，接受该输入的那台终会得到足够的步数。看是哪一台接受，就能给出判断并停机。",
+    "rubric": [
+      {
+        "zh": "指出输入属于补集时，第一台可能永不停机，使第二台无法启动。",
+        "en": "Noted that on a complement input the first recognizer may run forever, preventing the second from starting."
+      },
+      {
+        "zh": "说明交替让两台各走一步，能接受输入的那台终会接受。",
+        "en": "Explained that alternating one step per machine eventually lets the recognizer for the input's side accept."
+      },
+      {
+        "zh": "指出第一台接受就判属于该语言，第二台接受就判不属于，随后停机。",
+        "en": "Specified that the decider halts with yes when the language recognizer accepts and with no when the complement recognizer accepts."
+      }
+    ]
   },
   {
     "id": "index",
@@ -405,7 +635,21 @@
     "id": "index",
     "level": 3,
     "question": "若允许 Bob 在 Alice 发消息前先报下标，确定性单向 INDEX 的计数下界为什么就用不上了？",
-    "solution": "单向证明要求 Alice 的同一条消息足以回答所有可能的下标。若 Bob 先用 ⌈log₂ n⌉ 比特指明位置，Alice 只需回传该位。两个串即使在别处不同，只要这一位相同就可以给出相同回复，消息无需区分全部串。"
+    "solution": "单向证明要求 Alice 的同一条消息足以回答所有可能的下标。若 Bob 先用 ⌈log₂ n⌉ 比特指明位置，Alice 只需回传该位。两个串即使在别处不同，只要这一位相同就可以给出相同回复，消息无需区分全部串。",
+    "rubric": [
+      {
+        "zh": "指出单向证明要求 Alice 的同一条消息能回答所有下标。",
+        "en": "Identified the one-way proof's requirement that a single Alice message answer every index."
+      },
+      {
+        "zh": "说明 Bob 可先用 ⌈log₂ n⌉ 比特报下标，Alice 只需回复该位。",
+        "en": "Described Bob sending the index in ⌈log₂ n⌉ bits and Alice replying with the requested bit."
+      },
+      {
+        "zh": "指出该位相同的不同串可以给出相同回复，计数时无需区分全部串。",
+        "en": "Showed that distinct strings agreeing at that index can give the same reply, so the replies need not distinguish all strings."
+      }
+    ]
   },
   {
     "id": "information-complexity",
@@ -423,7 +667,21 @@
     "id": "information-complexity",
     "level": 3,
     "question": "若 X=Y 是同一枚公平硬币的结果，Alice 报出 X。计算她向 Bob 透露的信息时，为什么要以 Y 为条件？",
-    "solution": "旁观者只看消息，确实能知道一枚公平硬币的结果。但 Bob 已持有 Y，听消息前就能确定 X，听完后也一样。以 Y 为条件，消息使 X 的条件熵从 0 变为 0，反映出 Bob 实际新增的信息量为零。"
+    "solution": "旁观者只看消息，确实能知道一枚公平硬币的结果。但 Bob 已持有 Y，听消息前就能确定 X，听完后也一样。以 Y 为条件，消息使 X 的条件熵从 0 变为 0，反映出 Bob 实际新增的信息量为零。",
+    "rubric": [
+      {
+        "zh": "指出旁观者从消息得知硬币结果，而 Bob 听消息前就能由 Y 确定 X。",
+        "en": "Distinguished the observer who learns the coin outcome from Bob, who already knows X from Y."
+      },
+      {
+        "zh": "说明给定 Y 后，听消息前后 X 的条件熵均为 0。",
+        "en": "Showed that given Y, the conditional entropy of X is 0 both before and after the message."
+      },
+      {
+        "zh": "由条件熵的减少量为 0，得出 Bob 新获得的信息量为 0。",
+        "en": "Concluded from the zero reduction in conditional entropy that Bob gains no information."
+      }
+    ]
   },
   {
     "id": "interactive-proofs",
@@ -441,7 +699,21 @@
     "id": "interactive-proofs",
     "level": 3,
     "question": "求和检验用随机点比较证明者报告的多项式和真实多项式。为什么验证者要检查报告的次数上界？",
-    "solution": "两个不同多项式在多少个点上相同，取决于它们的差有多少个根。若都至多 d 次，非零差多项式至多有 d 个根。若允许任意高次，伪造者就可以让报告在几乎所有域元素上与真值相同，抽一个随机点很难发现问题。"
+    "solution": "两个不同多项式在多少个点上相同，取决于它们的差有多少个根。若都至多 d 次，非零差多项式至多有 d 个根。若允许任意高次，伪造者就可以让报告在几乎所有域元素上与真值相同，抽一个随机点很难发现问题。",
+    "rubric": [
+      {
+        "zh": "指出报告与真多项式取值相同的点，正是差多项式的根。",
+        "en": "Identified agreement points of the reported and true polynomials as roots of their difference."
+      },
+      {
+        "zh": "说明两者若不同且次数均不超过 d，非零差多项式至多有 d 个根。",
+        "en": "Showed that distinct polynomials of degree at most d have a nonzero difference with at most d roots."
+      },
+      {
+        "zh": "说明若不限制次数，假报告可在几乎整个域上取真值，随机抽点就难以识破。",
+        "en": "Explained that without a degree bound a false report can agree almost everywhere in the field, making a random check unlikely to catch it."
+      }
+    ]
   },
   {
     "id": "kolmogorov",
@@ -459,7 +731,21 @@
     "id": "kolmogorov",
     "level": 3,
     "question": "要寻找输出 x 的最短程序，为什么不能按长度从小到大，把每个程序运行完再试下一个？",
-    "solution": "一个很短的候选程序就可能永不停止，顺序搜索会一直卡在那里。把程序交替运行，可以陆续发现输出 x 的候选并缩短已知上界。但只要还没有排除更短程序将来输出 x 的可能，就无法据此确认已经找到最短长度。"
+    "solution": "一个很短的候选程序就可能永不停止，顺序搜索会一直卡在那里。把程序交替运行，可以陆续发现输出 x 的候选并缩短已知上界。但只要还没有排除更短程序将来输出 x 的可能，就无法据此确认已经找到最短长度。",
+    "rubric": [
+      {
+        "zh": "指出某个短程序可能永不停机，顺序搜索就无法试下一个程序。",
+        "en": "Noted that a short program may run forever and block the sequential search from trying the next program."
+      },
+      {
+        "zh": "说明交替运行可发现输出 x 的程序，并用其长度更新已知上界。",
+        "en": "Explained that interleaving programs finds candidates that output x and lets their lengths improve the known upper bound."
+      },
+      {
+        "zh": "指出更短的程序以后仍可能输出 x，因此不能确认当前上界就是最短长度。",
+        "en": "Explained that a shorter program might still output x later, so the current upper bound cannot certify minimality."
+      }
+    ]
   },
   {
     "id": "lattice-crypto",
@@ -477,7 +763,21 @@
     "id": "lattice-crypto",
     "level": 3,
     "question": "玩具加密把比特 0、1 分别编码在模 16 的位置 0、8。若解密时允许总误差达到 4，为什么最近点判决可能失效？",
-    "solution": "余数 4 可以由中心 0 加上误差 4 得到，也可以由中心 8 加上误差 −4 得到。它到两个中心的环上距离相等，接收者无法仅凭这个余数区分两种消息。要保证唯一判决，误差绝对值须严格小于中心间距的一半。"
+    "solution": "余数 4 可以由中心 0 加上误差 4 得到，也可以由中心 8 加上误差 −4 得到。它到两个中心的环上距离相等，接收者无法仅凭这个余数区分两种消息。要保证唯一判决，误差绝对值须严格小于中心间距的一半。",
+    "rubric": [
+      {
+        "zh": "算出中心 0 加 4 和中心 8 减 4 都给出余数 4。",
+        "en": "Computed that both center 0 with error +4 and center 8 with error −4 give residue 4."
+      },
+      {
+        "zh": "指出余数 4 到两中心的环上距离均为 4，最近点判决无法区分两个比特。",
+        "en": "Found cyclic distance 4 to both centers, so a nearest-point decision cannot distinguish the two bits."
+      },
+      {
+        "zh": "得出误差绝对值须小于半个中心间距，即严格小于 4，才能保证唯一判决。",
+        "en": "Concluded that unique decoding requires error magnitude strictly below half the center spacing, so strictly below 4."
+      }
+    ]
   },
   {
     "id": "linear-programming",
@@ -495,7 +795,21 @@
     "id": "linear-programming",
     "level": 3,
     "question": "用 Ax ≤ b 的各行给最大化目标作上界时，为什么要求给这些行配的乘子非负？",
-    "solution": "非负乘子保留每一行不等式的方向，各行相加后才仍给出上界。例如 x ≤ 2 乘以 −1，正确结论是 −x ≥ −2。若仍写成 −x ≤ −2，原本可行的 x=0 就会违反它，用这样的式子加总无法保证上界有效。"
+    "solution": "非负乘子保留每一行不等式的方向，各行相加后才仍给出上界。例如 x ≤ 2 乘以 −1，正确结论是 −x ≥ −2。若仍写成 −x ≤ −2，原本可行的 x=0 就会违反它，用这样的式子加总无法保证上界有效。",
+    "rubric": [
+      {
+        "zh": "说明非负乘子保留各行的 ≤ 方向，相加后仍给出上界。",
+        "en": "Explained that nonnegative multipliers preserve each ≤ inequality, so summing the scaled rows still gives an upper bound."
+      },
+      {
+        "zh": "将 x ≤ 2 乘以 −1，得到 −x ≥ −2。",
+        "en": "Multiplied x ≤ 2 by −1 to obtain −x ≥ −2."
+      },
+      {
+        "zh": "代入可行点 x = 0，指出误写的 −x ≤ −2 不成立，不能用来求上界。",
+        "en": "Used feasible x = 0 to disprove the incorrectly oriented −x ≤ −2 and rule it out as an upper-bound certificate."
+      }
+    ]
   },
   {
     "id": "markov-chains",
@@ -513,7 +827,21 @@
     "id": "markov-chains",
     "level": 3,
     "question": "有限不可约链若有周期，为什么不能仅凭平稳分布唯一就断言从任意单点出发都会收敛？",
-    "solution": "以三个状态依次绕圈、每步必前进一格的链为例。平稳时三个状态的概率必须相等，因此平稳分布唯一。但从一个点出发，每步的分布始终集中在一个点上并循环移动，永远不会趋近均匀分布。"
+    "solution": "以三个状态依次绕圈、每步必前进一格的链为例。平稳时三个状态的概率必须相等，因此平稳分布唯一。但从一个点出发，每步的分布始终集中在一个点上并循环移动，永远不会趋近均匀分布。",
+    "rubric": [
+      {
+        "zh": "举出三个状态依次绕圈、每步必前进一格的链。",
+        "en": "Gave the three-state cycle that moves forward one state with certainty at every step."
+      },
+      {
+        "zh": "说明平稳时三点概率必须相等，故均匀分布是唯一平稳分布。",
+        "en": "Showed that stationarity forces all three probabilities to be equal, making the uniform distribution uniquely stationary."
+      },
+      {
+        "zh": "指出从单点出发，概率始终集中在轮流出现的一个点上，无法趋近均匀分布。",
+        "en": "Showed that a single-state start gives a rotating point mass that never approaches the uniform distribution."
+      }
+    ]
   },
   {
     "id": "matrix-exponent",
@@ -531,7 +859,21 @@
     "id": "matrix-exponent",
     "level": 3,
     "question": "把标量乘法公式用于矩阵分块时，为什么要检查推导有没有交换两个因子的次序？",
-    "solution": "矩阵块之间的乘法一般不交换。标量恒等式若靠把 A₁B₂ 写成 B₂A₁ 来抵消某一项，换成矩阵块时这两项可能不同。Strassen 公式保持每个乘积中 A 块在左、B 块在右，只消去次序相同的项，所以仍能用于分块。"
+    "solution": "矩阵块之间的乘法一般不交换。标量恒等式若靠把 A₁B₂ 写成 B₂A₁ 来抵消某一项，换成矩阵块时这两项可能不同。Strassen 公式保持每个乘积中 A 块在左、B 块在右，只消去次序相同的项，所以仍能用于分块。",
+    "rubric": [
+      {
+        "zh": "指出矩阵块乘法一般不交换，A₁B₂ 与 B₂A₁ 可能不同。",
+        "en": "Noted that matrix blocks need not commute, so A₁B₂ and B₂A₁ may differ."
+      },
+      {
+        "zh": "说明标量推导若靠交换因子来消项，对矩阵块就不能保证消去。",
+        "en": "Explained that scalar cancellation relying on a factor swap need not carry over to matrix blocks."
+      },
+      {
+        "zh": "指出 Strassen 保持 A 块在左、B 块在右，只消去因子次序相同的项。",
+        "en": "Observed that Strassen keeps A blocks on the left and B blocks on the right, canceling only products with matching factor order."
+      }
+    ]
   },
   {
     "id": "max-flow",
@@ -549,7 +891,21 @@
     "id": "max-flow",
     "level": 3,
     "question": "网络的五条边 s→a、s→b、a→b、a→t、b→t 容量均为 1。先沿 s→a→b→t 送 1，为什么还需要反向残量边？",
-    "solution": "此时从 s 只能沿正向余量到 b，而 b→t 已满。使用反向残量边 b→a，就能沿 s→b→a→t 再增广 1，同时撤销原来 a→b 上的流。最后两条支路各送 1，总流值为 2。忽略反向边会在流值 1 时误停。"
+    "solution": "此时从 s 只能沿正向余量到 b，而 b→t 已满。使用反向残量边 b→a，就能沿 s→b→a→t 再增广 1，同时撤销原来 a→b 上的流。最后两条支路各送 1，总流值为 2。忽略反向边会在流值 1 时误停。",
+    "rubric": [
+      {
+        "zh": "指出首次送流后，正向余量只允许从 s 到 b，而 b→t 已满。",
+        "en": "Noted that after the first augmentation the only forward residual edge from s goes to b, and b→t is full."
+      },
+      {
+        "zh": "沿 s→b→a→t 再增广 1，其中 b→a 撤销原来 a→b 的流。",
+        "en": "Augmented by 1 along s→b→a→t, using b→a to cancel the original flow on a→b."
+      },
+      {
+        "zh": "算出两条支路各送 1，总流为 2，只看正向边会在流值 1 时误停。",
+        "en": "Found one unit on each branch for total flow 2 and showed that using only forward edges would stop at flow 1."
+      }
+    ]
   },
   {
     "id": "nash-ppad",
@@ -567,7 +923,25 @@
     "id": "nash-ppad",
     "level": 3,
     "question": "在有限有向图中，从一个入度为 0、出度为 1 的起点沿边走。其余点也都至多一入一出，为什么这条路不能走进环？",
-    "solution": "若第一次回到某个已访问的点，该点若是起点，就和起点入度为 0 矛盾。若它不是起点，第一次进入和这次返回必从两个不同前驱过来，否则更早就已重复，违反入度至多为 1。因此路径不会重复顶点，有限步后只能停在另一个端点。"
+    "solution": "若第一次回到某个已访问的点，该点若是起点，就和起点入度为 0 矛盾。若它不是起点，第一次进入和这次返回必从两个不同前驱过来，否则更早就已重复，违反入度至多为 1。因此路径不会重复顶点，有限步后只能停在另一个端点。",
+    "rubric": [
+      {
+        "zh": "考虑第一个重复访问的点，说明它若是起点就与起点入度为 0 矛盾。",
+        "en": "Considered the first repeated vertex and ruled out the start because it has indegree 0."
+      },
+      {
+        "zh": "说明若两次进入该点的前驱相同，那么这个前驱早已重复。",
+        "en": "Explained that a shared predecessor on the two visits would itself have repeated earlier."
+      },
+      {
+        "zh": "推出若重复的是其他点，它就有两个不同前驱，与入度至多为 1 矛盾。",
+        "en": "Deduced that a repeated nonstart vertex would have two distinct predecessors, contradicting indegree at most 1."
+      },
+      {
+        "zh": "由顶点有限且路径不重复，推出路径会停在另一个端点。",
+        "en": "Used finiteness and the absence of repeated vertices to conclude that the path stops at another endpoint."
+      }
+    ]
   },
   {
     "id": "log-rank",
@@ -585,7 +959,21 @@
     "id": "log-rank",
     "level": 3,
     "question": "实数秩为 r 的矩阵能写成 r 个秩一矩阵之和。为什么不能据此把这 r 项直接当作确定性协议的叶子？",
-    "solution": "协议的叶子必须把输入划分成互不重叠的单色矩形。一般实数秩一项的条目可以取不同数值，多项可以在同一格叠加，甚至正负抵消。分解保证最终和正确，却没有给出叶子所需的单色划分或逐步划分输入的对话。"
+    "solution": "协议的叶子必须把输入划分成互不重叠的单色矩形。一般实数秩一项的条目可以取不同数值，多项可以在同一格叠加，甚至正负抵消。分解保证最终和正确，却没有给出叶子所需的单色划分或逐步划分输入的对话。",
+    "rubric": [
+      {
+        "zh": "指出协议的叶子须把输入划分为互不重叠的单色矩形。",
+        "en": "Stated that protocol leaves must partition the inputs into disjoint monochromatic rectangles."
+      },
+      {
+        "zh": "指出同一实数秩一项在不同格上可以取不同数值。",
+        "en": "Noted that one real rank-one term can take different values in different cells."
+      },
+      {
+        "zh": "说明多项可在同一格叠加甚至抵消，求和正确并未给出逐步划分输入的协议。",
+        "en": "Explained that terms may overlap or cancel in a cell, so a correct sum supplies no protocol that partitions the inputs step by step."
+      }
+    ]
   },
   {
     "id": "one-way-functions",
@@ -603,7 +991,21 @@
     "id": "one-way-functions",
     "level": 3,
     "question": "均匀抽取 n 位输入时，难求逆的输入只占 2⁻ⁿ，其余输入都能被同一个高效算法求逆。这个函数能是单向函数吗？",
-    "solution": "不能。均匀抽取 n 位输入时，这个算法求逆成功的概率至少是 1 − 2⁻ⁿ，随 n 增大趋近于 1。单向性要求每个概率多项式时间算法在同样抽样下的成功概率都可忽略。"
+    "solution": "不能。均匀抽取 n 位输入时，这个算法求逆成功的概率至少是 1 − 2⁻ⁿ，随 n 增大趋近于 1。单向性要求每个概率多项式时间算法在同样抽样下的成功概率都可忽略。",
+    "rubric": [
+      {
+        "zh": "算出均匀输入下，该高效算法的求逆成功概率至少为 1 − 2⁻ⁿ。",
+        "en": "Computed inversion success probability at least 1 − 2⁻ⁿ for the given efficient algorithm on a uniform input."
+      },
+      {
+        "zh": "指出该下界随 n 增大趋于 1，因此成功概率不可忽略。",
+        "en": "Noted that this lower bound tends to 1 as n grows, so success is nonnegligible."
+      },
+      {
+        "zh": "指出单向性要求每个概率多项式时间算法求逆成功的概率可忽略，故该函数不符合。",
+        "en": "Ruled out one-wayness because every probabilistic polynomial-time inverter would need negligible success."
+      }
+    ]
   },
   {
     "id": "online-algorithms",
@@ -621,7 +1023,21 @@
     "id": "online-algorithms",
     "level": 3,
     "question": "缓存容量为 k。证明 LRU 每阶段至多缺页 k 次时，为什么要按不同页数来划分阶段？",
-    "solution": "一页刚被访问后，要让它成为被淘汰的那一页，至少还得访问 k 个不同的其他页。若本阶段总共至多有 k 种页，其他页最多只有 k − 1 种，所以每页在这一阶段只有首次访问可能缺页。"
+    "solution": "一页刚被访问后，要让它成为被淘汰的那一页，至少还得访问 k 个不同的其他页。若本阶段总共至多有 k 种页，其他页最多只有 k − 1 种，所以每页在这一阶段只有首次访问可能缺页。",
+    "rubric": [
+      {
+        "zh": "说明一页被访问后，LRU 再淘汰它至少要先访问 k 个不同的其他页。",
+        "en": "Showed that after a page is accessed, LRU must see at least k distinct other pages before evicting it."
+      },
+      {
+        "zh": "由每阶段至多 k 种页，得出该阶段最多访问 k − 1 种其他页。",
+        "en": "Deduced from the k-page phase limit that at most k − 1 distinct other pages can be accessed in that phase."
+      },
+      {
+        "zh": "推出每页仅首次访问可能缺页，故该阶段至多缺页 k 次。",
+        "en": "Concluded that only the first access to each page can miss, giving at most k misses in the phase."
+      }
+    ]
   },
   {
     "id": "p-vs-np",
@@ -639,7 +1055,21 @@
     "id": "p-vs-np",
     "level": 3,
     "question": "已有两个谕示，分别使 P = NP 和 P ≠ NP。为什么这会限制解决 P 与 NP 问题的证明方法？",
-    "solution": "如果一份证明给两类机器配上同一个任意谕示后仍然有效，它的结论就必须在每个谕示下都成立。两个谕示给出相反的结果，所以无论想证明哪一边，都至少需要一步会受谕示影响的论证。"
+    "solution": "如果一份证明给两类机器配上同一个任意谕示后仍然有效，它的结论就必须在每个谕示下都成立。两个谕示给出相反的结果，所以无论想证明哪一边，都至少需要一步会受谕示影响的论证。",
+    "rubric": [
+      {
+        "zh": "说明若两类机器配上任意同一谕示后证明仍成立，结论就须对每个谕示成立。",
+        "en": "Explained that a proof valid with any common oracle for both machine classes must give its conclusion for every oracle."
+      },
+      {
+        "zh": "指出一个谕示使两类相等，另一个使两类不等。",
+        "en": "Identified one oracle giving equality and another giving inequality."
+      },
+      {
+        "zh": "推出无论证明相等或不等，都至少有一步不能对任意谕示照搬。",
+        "en": "Concluded that a proof of either outcome needs at least one step that does not carry over to every oracle."
+      }
+    ]
   },
   {
     "id": "pac-learning",
@@ -657,7 +1087,21 @@
     "id": "pac-learning",
     "level": 3,
     "question": "把一个随机训练样本抄成 m 份，为什么不能用 m 个独立样本的公式估计漏掉坏假设的概率？",
-    "solution": "设某个固定假设的真实错误率为 p。第一份样本恰好落在它答对的地方，所有副本就都会答对，所以逃过检查的概率仍是 1 − p。只有各次抽样独立，才能把通过概率相乘得到 (1 − p)ᵐ。"
+    "solution": "设某个固定假设的真实错误率为 p。第一份样本恰好落在它答对的地方，所有副本就都会答对，所以逃过检查的概率仍是 1 − p。只有各次抽样独立，才能把通过概率相乘得到 (1 − p)ᵐ。",
+    "rubric": [
+      {
+        "zh": "设固定假设的真实错误率为 p，算出它通过原样本的概率为 1 − p。",
+        "en": "Set p to the true error rate of a fixed hypothesis and computed its chance of passing the original sample as 1 − p."
+      },
+      {
+        "zh": "指出各副本随原样本一起通过或失败，全部通过的概率仍为 1 − p。",
+        "en": "Observed that all copies pass or fail together, so the probability of passing all copies remains 1 − p."
+      },
+      {
+        "zh": "说明独立抽样时才可将 m 次通过概率相乘，得到 (1 − p)ᵐ。",
+        "en": "Used independent draws to justify multiplying m pass probabilities to obtain (1 − p)ᵐ."
+      }
+    ]
   },
   {
     "id": "pcp-theorem",
@@ -675,7 +1119,21 @@
     "id": "pcp-theorem",
     "level": 3,
     "question": "若一个赋值恰好违反 m 个子句中的一个，为什么独立均匀抽查常数个子句难以发现它？",
-    "solution": "每次抽中那条子句的概率只有 1/m。有放回地独立抽查 k 次，至少发现一次的概率是 1 − (1 − 1/m)ᵏ。固定 k 后，这个概率随 m 增大趋于零，因此这种抽查给不出固定的检错概率。"
+    "solution": "每次抽中那条子句的概率只有 1/m。有放回地独立抽查 k 次，至少发现一次的概率是 1 − (1 − 1/m)ᵏ。固定 k 后，这个概率随 m 增大趋于零，因此这种抽查给不出固定的检错概率。",
+    "rubric": [
+      {
+        "zh": "算出均匀抽查一次，命中唯一被违反子句的概率为 1/m。",
+        "en": "Computed a hit probability of 1/m for one uniform check of the single violated clause."
+      },
+      {
+        "zh": "用有放回的独立抽查算出 k 次至少命中一次的概率为 1 − (1−1/m)ᵏ。",
+        "en": "Computed 1 − (1−1/m)ᵏ as the probability of at least one hit in k independent checks with replacement."
+      },
+      {
+        "zh": "指出 k 固定时，检出概率随 m 增大趋于 0，因此没有正的常数下界。",
+        "en": "Showed that for fixed k the detection probability tends to 0 as m grows, ruling out a positive constant guarantee."
+      }
+    ]
   },
   {
     "id": "pit",
@@ -693,7 +1151,21 @@
     "id": "pit",
     "level": 3,
     "question": "用随机代入检验 x−y 是否恒为零。若 x 在大集合中均匀抽取，却总令 y=x，错误概率会怎样？",
-    "solution": "每次代入都有 x−y = 0，这个非零多项式就会次次被误判。虽然单看 x 或 y 都是均匀的，两个坐标却只取到对角线上的点。零点概率至多为次数除以集合大小的界需要坐标独立抽取。"
+    "solution": "每次代入都有 x−y = 0，这个非零多项式就会次次被误判。虽然单看 x 或 y 都是均匀的，两个坐标却只取到对角线上的点。零点概率至多为次数除以集合大小的界需要坐标独立抽取。",
+    "rubric": [
+      {
+        "zh": "指出 x−y 是非零多项式，但令 y = x 后次次算得 0，误判概率为 1。",
+        "en": "Noted that x−y is a nonzero polynomial but always evaluates to 0 when y = x, giving error probability 1."
+      },
+      {
+        "zh": "说明两坐标各自均匀，但取到的点全在对角线上。",
+        "en": "Explained that both coordinates are marginally uniform while every sampled point lies on the diagonal."
+      },
+      {
+        "zh": "指出用次数除以集合大小来界定零点概率，要求各坐标独立抽取。",
+        "en": "Identified independent coordinate draws as a condition for bounding the probability of a zero by the degree divided by the set size."
+      }
+    ]
   },
   {
     "id": "prefix-codes",
@@ -711,7 +1183,21 @@
     "id": "prefix-codes",
     "level": 3,
     "question": "Huffman 的交换论证为什么允许把低频符号换到更深的叶子上？",
-    "solution": "设高频符号出现 a 次、低频符号出现 b 次，其中 a ≥ b。若前者比后者深 d 层，对调后高频符号共少用 ad 位，低频符号多用 bd 位。总位数减少 (a−b)d 或保持不变，树的前缀性质也保留。"
+    "solution": "设高频符号出现 a 次、低频符号出现 b 次，其中 a ≥ b。若前者比后者深 d 层，对调后高频符号共少用 ad 位，低频符号多用 bd 位。总位数减少 (a−b)d 或保持不变，树的前缀性质也保留。",
+    "rubric": [
+      {
+        "zh": "设频数 a ≥ b，高频符号比低频符号深 d 层，对调后高频符号少用 ad 位。",
+        "en": "Let a ≥ b be the frequencies and showed that moving the more frequent symbol up d levels saves ad bits."
+      },
+      {
+        "zh": "算出低频符号移深多用 bd 位，总位数净减少 (a−b)d ≥ 0。",
+        "en": "Computed bd extra bits for the less frequent symbol, giving net savings (a−b)d ≥ 0."
+      },
+      {
+        "zh": "说明只交换叶子上的符号，树的前缀性质仍保留。",
+        "en": "Explained that swapping only the symbols on leaves preserves the prefix property."
+      }
+    ]
   },
   {
     "id": "primality",
@@ -729,7 +1215,21 @@
     "id": "primality",
     "level": 3,
     "question": "为什么模奇素数 p 的平方链中，第一次出现 1 时，若它有前一项，那一项只能是 −1？",
-    "solution": "设前一项是 u，则 p 整除 u²−1 = (u−1)(u+1)。素数整除乘积必整除其中一个因子，所以 u 模 p 只能是 1 或 −1。既然链在下一项才首次出现 1，就排除了前一个可能。"
+    "solution": "设前一项是 u，则 p 整除 u²−1 = (u−1)(u+1)。素数整除乘积必整除其中一个因子，所以 u 模 p 只能是 1 或 −1。既然链在下一项才首次出现 1，就排除了前一个可能。",
+    "rubric": [
+      {
+        "zh": "设前项为 u，由其平方模 p 为 1，得 p 整除 (u−1)(u+1)。",
+        "en": "Let u be the preceding term and factored u²−1 to obtain that p divides (u−1)(u+1)."
+      },
+      {
+        "zh": "由 p 为素数，推出 p 整除其中一个因子，故 u ≡ ±1 (mod p)。",
+        "en": "Used primality of p to deduce that it divides one factor, so u ≡ ±1 (mod p)."
+      },
+      {
+        "zh": "由下一项才首次出现 1，排除前项为 1，得到 u≡−1 (mod p)。",
+        "en": "Used the first occurrence of 1 to exclude u ≡ 1, leaving u ≡ −1 (mod p)."
+      }
+    ]
   },
   {
     "id": "proof-simplification",
@@ -747,7 +1247,21 @@
     "id": "proof-simplification",
     "level": 3,
     "question": "两份证明的命题和假设相同，短的那份直接引用了长证明中最难的一步。比较篇幅前还应固定什么？",
-    "solution": "还应固定双方可以直接引用的引理。如果这一步需要当场证明，就要把它的推导计入短证明。如果它已是可引用的引理，长证明也可以使用它。这样才能看出换一种推理究竟省了哪些步骤。"
+    "solution": "还应固定双方可以直接引用的引理。如果这一步需要当场证明，就要把它的推导计入短证明。如果它已是可引用的引理，长证明也可以使用它。这样才能看出换一种推理究竟省了哪些步骤。",
+    "rubric": [
+      {
+        "zh": "指出比较前须固定两份证明都可直接引用的引理。",
+        "en": "Required both proofs to use the same set of lemmas available for direct citation."
+      },
+      {
+        "zh": "说明若难点必须现场证明，就要把它的推导计入短证明的篇幅。",
+        "en": "Counted the hard step's derivation in the short proof if the step must be proved on the spot."
+      },
+      {
+        "zh": "说明若该步可作引理直接引用，长证明也可引用它再比较篇幅。",
+        "en": "Allowed the long proof to cite that step too if it is an available lemma, before comparing lengths."
+      }
+    ]
   },
   {
     "id": "pseudorandom-functions",
@@ -765,7 +1279,21 @@
     "id": "pseudorandom-functions",
     "level": 3,
     "question": "GGM 的安全性证明要模拟区分者所见的树。若先生成整棵深度 n 的树，归约会在哪一步失效？",
-    "solution": "整棵树有 2ⁿ 个叶子，光是填完叶子就要指数时间，这样得到的算法超出了生成器安全性假设所限制的多项式时间。只沿实际查询的路径展开，q 次查询至多展开 nq 个内部结点，就能及时作答。"
+    "solution": "整棵树有 2ⁿ 个叶子，光是填完叶子就要指数时间，这样得到的算法超出了生成器安全性假设所限制的多项式时间。只沿实际查询的路径展开，q 次查询至多展开 nq 个内部结点，就能及时作答。",
+    "rubric": [
+      {
+        "zh": "数出深度 n 的整棵树有 2ⁿ 个叶子，单是填完叶子就需指数时间。",
+        "en": "Counted 2ⁿ leaves in the full depth-n tree and showed that filling them alone takes exponential time."
+      },
+      {
+        "zh": "指出这样的归约超出了生成器安全性假设涵盖的多项式时间。",
+        "en": "Explained that this reduction exceeds the polynomial running time covered by the generator's security assumption."
+      },
+      {
+        "zh": "说明只展开实际查询的路径，q 次查询至多展开 nq 个内部结点。",
+        "en": "Showed that expanding only queried paths opens at most nq internal nodes for q queries."
+      }
+    ]
   },
   {
     "id": "public-key",
@@ -783,7 +1311,25 @@
     "id": "public-key",
     "level": 3,
     "question": "RSA 正确性证明中，若素因子 p 整除明文 m，为什么不能直接对 m 用费马小定理的 mᵖ⁻¹ ≡ 1？",
-    "solution": "只有 m 与 p 互素时才能用这个等式。若 p 整除 m，则 m 模 p 为 0，任何正整数次幂也模 p 为 0，因而解密后仍与原明文模 p 同余。对另一个素因子 q 也分这两种情形验证，再用中国剩余定理合并即可。"
+    "solution": "只有 m 与 p 互素时才能用这个等式。若 p 整除 m，则 m 模 p 为 0，任何正整数次幂也模 p 为 0，因而解密后仍与原明文模 p 同余。对另一个素因子 q 也分这两种情形验证，再用中国剩余定理合并即可。",
+    "rubric": [
+      {
+        "zh": "指出 mᵖ⁻¹ ≡ 1 (mod p) 要求 m 与素数 p 互素。",
+        "en": "Identified coprimality of m and the prime p as a condition for mᵖ⁻¹ ≡ 1 (mod p)."
+      },
+      {
+        "zh": "若 p 不整除 m，由 ed ≡ 1 (mod p−1) 与 mᵖ⁻¹ ≡ 1 (mod p) 得 m^{ed} ≡ m (mod p)。",
+        "en": "When p does not divide m, ed ≡ 1 (mod p−1) and mᵖ⁻¹ ≡ 1 (mod p) give m^{ed} ≡ m (mod p)."
+      },
+      {
+        "zh": "说明 p 整除 m 时，m 及其任意正整数次幂都模 p 为 0，故解密同余成立。",
+        "en": "Showed that when p divides m, both m and every positive power are 0 modulo p, giving the decryption congruence."
+      },
+      {
+        "zh": "对 q 也分整除与互素两种情形验证，再用中国剩余定理合并同余式。",
+        "en": "Checked the divisible and coprime cases modulo q too, then combined the congruences by the Chinese remainder theorem."
+      }
+    ]
   },
   {
     "id": "pushdown-automata",
@@ -801,7 +1347,21 @@
     "id": "pushdown-automata",
     "level": 3,
     "question": "为什么有限自动机若把两种不同数量的连续左括号读到同一状态，就不可能识别所有配对括号串？",
-    "solution": "设两个前缀分别有 i 和 j 个左括号，且 i 小于 j。给两个前缀都接上 i 个右括号，前一个串恰好配对，后一个还有 j−i 个左括号没闭合。从同一状态读相同后缀会得到同一结论，机器必定错判一个。"
+    "solution": "设两个前缀分别有 i 和 j 个左括号，且 i 小于 j。给两个前缀都接上 i 个右括号，前一个串恰好配对，后一个还有 j−i 个左括号没闭合。从同一状态读相同后缀会得到同一结论，机器必定错判一个。",
+    "rubric": [
+      {
+        "zh": "设 i < j，两段左括号前缀到达同一状态，给它们都接上 i 个右括号。",
+        "en": "Took two opening-parenthesis prefixes of lengths i < j reaching the same state and appended i closing parentheses to each."
+      },
+      {
+        "zh": "指出较短前缀恰好配对，较长前缀还有 j−i 个左括号未闭合。",
+        "en": "Showed that the shorter prefix becomes balanced while the longer one has j−i unmatched opening parentheses."
+      },
+      {
+        "zh": "由同一状态读取同一后缀必给出同一结果，推出至少有一个串被错判。",
+        "en": "Concluded that at least one string is misclassified because identical suffixes from the same state give identical decisions."
+      }
+    ]
   },
   {
     "id": "quantum-shor",
@@ -819,7 +1379,21 @@
     "id": "quantum-shor",
     "level": 3,
     "question": "已知奇合数 N 和偶数阶 r。若 a 的 r/2 次幂模 N 恰为 −1，为什么这次求阶没能给出真因子？",
-    "solution": "把半阶幂记作 b。因为 b ≡ −1，b+1 是 N 的倍数，故 gcd(b+1,N) = N。另一边 b−1 ≡ −2，N 又是奇数，所以 gcd(b−1,N) = 1。两个结果都不能拆开 N，只好另选底数。"
+    "solution": "把半阶幂记作 b。因为 b ≡ −1，b+1 是 N 的倍数，故 gcd(b+1,N) = N。另一边 b−1 ≡ −2，N 又是奇数，所以 gcd(b−1,N) = 1。两个结果都不能拆开 N，只好另选底数。",
+    "rubric": [
+      {
+        "zh": "记半阶幂为 b，由 b≡−1 (mod N) 得 gcd(b+1,N)=N。",
+        "en": "Let b be the half-order power and used b ≡ −1 (mod N) to obtain gcd(b+1,N) = N."
+      },
+      {
+        "zh": "由 b−1≡−2 (mod N) 且 N 为奇数，得 gcd(b−1,N)=1。",
+        "en": "Used b−1 ≡ −2 (mod N) and odd N to obtain gcd(b−1,N) = 1."
+      },
+      {
+        "zh": "指出两个最大公因数分别是 N 和 1，都没有给出 N 的非平凡因子。",
+        "en": "Concluded that the two gcds, N and 1, yield no nontrivial factor of N."
+      }
+    ]
   },
   {
     "id": "rectangles",
@@ -837,7 +1411,21 @@
     "id": "rectangles",
     "level": 3,
     "question": "构造值为 1 的迷惑集时，为什么任取两格，只须有一个交叉格为 0 就够了？",
-    "solution": "若原来那两格同在一个输出 1 的叶子里，矩形性质会强迫两个交叉格都落在该叶子内。只要其中一格应当输出 0，这片叶子就会答错。因此两个原格必须分居不同叶子，另一个交叉格是什么值都无妨。"
+    "solution": "若原来那两格同在一个输出 1 的叶子里，矩形性质会强迫两个交叉格都落在该叶子内。只要其中一格应当输出 0，这片叶子就会答错。因此两个原格必须分居不同叶子，另一个交叉格是什么值都无妨。",
+    "rubric": [
+      {
+        "zh": "假设两原格同在一个输出 1 的叶子，由矩形性质推出两交叉格也都在其中。",
+        "en": "Assumed the two original cells share a 1-leaf and used rectangularity to place both cross cells in it."
+      },
+      {
+        "zh": "指出只要一个交叉格为 0，该叶子就在这一格给出错误答案。",
+        "en": "Showed that just one 0 cross cell makes the leaf wrong on that cell."
+      },
+      {
+        "zh": "推出两个原格必须分属不同叶子，无须限制另一个交叉格的值。",
+        "en": "Concluded that the original cells need different leaves regardless of the other cross cell's value."
+      }
+    ]
   },
   {
     "id": "resolution",
@@ -855,7 +1443,21 @@
     "id": "resolution",
     "level": 3,
     "question": "若两条子句中有两对互补文字，为什么不能在一次归结中把两对一起消掉？",
-    "solution": "考虑 (x ∨ y) 和 (¬x ∨ ¬y)。令 x 为真、y 为假，两条都成立。若把两对互补文字同时删去，就会从这组可满足的前提推出空子句。只对 x 归结会留下 y ∨ ¬y，与这个赋值相容。"
+    "solution": "考虑 (x ∨ y) 和 (¬x ∨ ¬y)。令 x 为真、y 为假，两条都成立。若把两对互补文字同时删去，就会从这组可满足的前提推出空子句。只对 x 归结会留下 y ∨ ¬y，与这个赋值相容。",
+    "rubric": [
+      {
+        "zh": "对 x ∨ y 和 ¬x ∨ ¬y 取 x 真、y 假，验证两条子句都成立。",
+        "en": "Set x true and y false and verified that both x ∨ y and ¬x ∨ ¬y hold."
+      },
+      {
+        "zh": "指出同时删去两对会推出空子句，与前提有满足赋值矛盾。",
+        "en": "Showed that deleting both complementary pairs derives the empty clause from satisfiable premises."
+      },
+      {
+        "zh": "说明只对 x 归结会留下 y ∨ ¬y，与该赋值相容。",
+        "en": "Resolved only on x to obtain y ∨ ¬y, which is consistent with the assignment."
+      }
+    ]
   },
   {
     "id": "rice-theorem",
@@ -873,7 +1475,25 @@
     "id": "rice-theorem",
     "level": 3,
     "question": "Rice 定理的归约让新程序先等 M 在 x 上停机。若处处未定义的函数本身具有待判性质 P，证明要怎样调整？",
-    "solution": "改为考察 P 的补性质。因为 P 非平凡，可以选一个不具有 P 的程序 Q。若 M 在 x 上停机，新程序就运行 Q，具有补性质。若 M 不停机，新程序处处未定义，仍具有 P。判定 P 就能区分这两种情形，从而判定停机问题。"
+    "solution": "改为考察 P 的补性质。因为 P 非平凡，可以选一个不具有 P 的程序 Q。若 M 在 x 上停机，新程序就运行 Q，具有补性质。若 M 不停机，新程序处处未定义，仍具有 P。判定 P 就能区分这两种情形，从而判定停机问题。",
+    "rubric": [
+      {
+        "zh": "改考察 P 的补性质，并用非平凡性选取不具有 P 的程序 Q。",
+        "en": "Switched to the complement property and used nontriviality to choose a program Q without P."
+      },
+      {
+        "zh": "说明若 M 在 x 上停机，新程序随后运行 Q，因而具有补性质。",
+        "en": "Showed that if M halts on x, the new program runs Q and has the complement property."
+      },
+      {
+        "zh": "说明若 M 在 x 上不停机，新程序处处未定义，按题设具有 P。",
+        "en": "Showed that if M never halts on x, the new program is everywhere undefined and thus has P by assumption."
+      },
+      {
+        "zh": "指出判定新程序是否具有 P 就能区分上述两种情况，从而判定停机问题。",
+        "en": "Explained that deciding P for the new program distinguishes the two cases and decides the halting problem."
+      }
+    ]
   },
   {
     "id": "sat-completeness",
@@ -891,7 +1511,21 @@
     "id": "sat-completeness",
     "level": 3,
     "question": "把 SAT 归约到团时，每个文字出现对应一个顶点。若允许同一子句内的两个顶点相连，为什么按子句数找团可能误判？",
-    "solution": "设公式为 (x) ∧ (¬x) ∧ (a ∨ b ∨ c)。前两条互相矛盾，公式不可满足。若第三条子句内的点两两相连，单靠 a、b、c 就能凑出大小为 3 的团。禁止同组连边才能迫使这样的团从每个子句各选一个点。"
+    "solution": "设公式为 (x) ∧ (¬x) ∧ (a ∨ b ∨ c)。前两条互相矛盾，公式不可满足。若第三条子句内的点两两相连，单靠 a、b、c 就能凑出大小为 3 的团。禁止同组连边才能迫使这样的团从每个子句各选一个点。",
+    "rubric": [
+      {
+        "zh": "由 (x) ∧ (¬x) ∧ (a∨b∨c) 的前两条矛盾，判定公式不可满足。",
+        "en": "Gave (x) ∧ (¬x) ∧ (a ∨ b ∨ c) and showed it is unsatisfiable because its first two clauses conflict."
+      },
+      {
+        "zh": "说明若同组可连边，第三条的 a、b、c 就能构成与子句数同大的团。",
+        "en": "Showed that within-clause edges let a, b, c from the third clause form a clique as large as the clause count."
+      },
+      {
+        "zh": "指出禁止同组连边后，这样大小的团才被迫从每个子句各选一个点。",
+        "en": "Explained that forbidding within-clause edges forces a clique of this size to use one vertex from every clause."
+      }
+    ]
   },
   {
     "id": "seth",
@@ -909,7 +1543,21 @@
     "id": "seth",
     "level": 3,
     "question": "把 n 个变量均分，每边得到 N 个半赋值。若找正交对只比 N² 快一个 log N 因子，这能给 SAT 带来固定的指数节省吗？",
-    "solution": "不能。取偶数 n，每边的向量数 N 是 2 的 n/2 次方，所以 N² = 2ⁿ，log₂ N = n/2。代入后只把穷举时间除以 n/2。若要让指数从 n 降到 (1−δ)n，其中 δ 是正常数，至少要快 2 的 δn 次方倍。"
+    "solution": "不能。取偶数 n，每边的向量数 N 是 2 的 n/2 次方，所以 N² = 2ⁿ，log₂ N = n/2。代入后只把穷举时间除以 n/2。若要让指数从 n 降到 (1−δ)n，其中 δ 是正常数，至少要快 2 的 δn 次方倍。",
+    "rubric": [
+      {
+        "zh": "由偶数 n 均分得 N² = 2ⁿ 且 log₂ N = n/2。",
+        "en": "Used n/2 variables per side for even n to derive N² = 2ⁿ and log₂ N = n/2."
+      },
+      {
+        "zh": "代入 N²/log₂ N，得到运行时间仅从 2ⁿ 降为 2ⁿ/(n/2)。",
+        "en": "Substituted into N²/log₂ N to get 2ⁿ/(n/2) in place of 2ⁿ."
+      },
+      {
+        "zh": "指出指数若要减少固定比例 δ，就需快 2 的 δn 次方倍，n/2 倍不够。",
+        "en": "Explained that reducing the exponent by a fixed fraction δ requires a speedup of 2 to the power δn, which a factor n/2 cannot supply."
+      }
+    ]
   },
   {
     "id": "shortest-paths",
@@ -927,7 +1575,21 @@
     "id": "shortest-paths",
     "level": 3,
     "question": "有向图只有 s→a（2）、s→b（5）、b→a（−4）。为什么 Dijkstra 的永久标号在这个无环图上仍会出错？",
-    "solution": "从 s 出发时，a 的标号 2 小于 b 的 5，算法会先把 a 的距离定为 2。但经 b 绕到 a 只需 5 − 4 = 1。负边让一条路的终点比中途顶点更近，先确定最小标号的证明在这里失效。"
+    "solution": "从 s 出发时，a 的标号 2 小于 b 的 5，算法会先把 a 的距离定为 2。但经 b 绕到 a 只需 5 − 4 = 1。负边让一条路的终点比中途顶点更近，先确定最小标号的证明在这里失效。",
+    "rubric": [
+      {
+        "zh": "比较初始标号 a 为 2、b 为 5，说明算法先把 a 的距离定为 2。",
+        "en": "Compared initial labels 2 for a and 5 for b and showed that the algorithm finalizes a at 2 first."
+      },
+      {
+        "zh": "算出经 b 到 a 的路径长 5 − 4 = 1，比已定的 2 更短。",
+        "en": "Computed length 5 − 4 = 1 via b to a, shorter than the finalized 2."
+      },
+      {
+        "zh": "指出负边可使终点比中途顶点更近，故当前最小标号未必能永久确定。",
+        "en": "Explained that a negative edge can make the endpoint closer than an intermediate vertex, invalidating finalization of the smallest current label."
+      }
+    ]
   },
   {
     "id": "sorting-networks",
@@ -945,7 +1607,21 @@
     "id": "sorting-networks",
     "level": 3,
     "question": "用阈值把排序失败的输出变成一个 0/1 反例时，为什么阈值要能区分那对逆序的数？",
-    "solution": "设前面的数 a 大于后面的 b。把大于 b 的数变成 1，其余变成 0，逆序对就变成 1、0。这个变换单调，能和每个比较器交换次序，故变换输入也会得到该逆序。若两数被映成同一位，这个逆序就消失了。"
+    "solution": "设前面的数 a 大于后面的 b。把大于 b 的数变成 1，其余变成 0，逆序对就变成 1、0。这个变换单调，能和每个比较器交换次序，故变换输入也会得到该逆序。若两数被映成同一位，这个逆序就消失了。",
+    "rubric": [
+      {
+        "zh": "取逆序对 a > b，将大于 b 的数映为 1，其余映为 0，得到逆序 1、0。",
+        "en": "Took an inversion a > b and mapped values above b to 1 and all others to 0, producing the inversion 1, 0."
+      },
+      {
+        "zh": "说明阈值变换单调，与每个比较器可交换，故变换输入也会输出这个逆序。",
+        "en": "Used monotonicity to commute thresholding with each comparator, so the thresholded input produces that output inversion."
+      },
+      {
+        "zh": "指出若阈值把两数映成同一位，就无法保留这对逆序。",
+        "en": "Noted that mapping both values to the same bit erases this inversion."
+      }
+    ]
   },
   {
     "id": "turing-machines",
@@ -963,7 +1639,21 @@
     "id": "turing-machines",
     "level": 3,
     "question": "在一条纸带上用多条轨道模拟固定的 k 条纸带，为什么每条轨道还要单独标出读写头的位置？",
-    "solution": "各条带的头可以向不同方向移动，所处列未必相同。单带机器扫描时要靠这些标记找到每条带当前读到的符号，再用这 k 个符号查转移规则。只保留各带内容，会丢掉决定下一步所需的信息。"
+    "solution": "各条带的头可以向不同方向移动，所处列未必相同。单带机器扫描时要靠这些标记找到每条带当前读到的符号，再用这 k 个符号查转移规则。只保留各带内容，会丢掉决定下一步所需的信息。",
+    "rubric": [
+      {
+        "zh": "指出各带的头可向不同方向移动，因此可能处在不同列。",
+        "en": "Noted that the tape heads can move in different directions and may occupy different columns."
+      },
+      {
+        "zh": "说明单带机器扫描各轨的头标记，才能找到每条带正在读的符号。",
+        "en": "Explained how scanning the head marker on each track locates the symbol currently read on that tape."
+      },
+      {
+        "zh": "指出要用这 k 个符号查转移规则，只存带内容会丢失确定下一步所需的信息。",
+        "en": "Identified the k scanned symbols as inputs to the transition rule, so tape contents alone omit information needed for the next step."
+      }
+    ]
   },
   {
     "id": "two-sat",
@@ -981,7 +1671,25 @@
     "id": "two-sat",
     "level": 3,
     "question": "每条子句只画一支蕴含箭头，就按强连通分量判定 2-SAT，会漏掉矛盾吗？",
-    "solution": "会。取 (x ∨ y)、(x ∨ ¬y)、(¬x ∨ y)、(¬x ∨ ¬y)，每个赋值都会违反一条。若每条只画从 x 或 ¬x 出发的箭头，它们全都指向 y 或 ¬y，图中没有环，判据会误报可满足。画全逆否箭头才能用强连通分量判定。"
+    "solution": "会。取 (x ∨ y)、(x ∨ ¬y)、(¬x ∨ y)、(¬x ∨ ¬y)，每个赋值都会违反一条。若每条只画从 x 或 ¬x 出发的箭头，它们全都指向 y 或 ¬y，图中没有环，判据会误报可满足。画全逆否箭头才能用强连通分量判定。",
+    "rubric": [
+      {
+        "zh": "取 x、y 各选正负文字组成的四种二元子句，指出每个赋值都违反其中一条。",
+        "en": "Used all four sign combinations for two-literal clauses on x and y and showed that each assignment violates one."
+      },
+      {
+        "zh": "每条只保留从 x 或 ¬x 出发的箭头，指出它们全都指向 y 或 ¬y。",
+        "en": "Kept only the arrow from x or ¬x in each clause and showed that all arrows lead to y or ¬y."
+      },
+      {
+        "zh": "指出所得图无环，强连通分量判据会将该不可满足公式误判为可满足。",
+        "en": "Showed that the resulting graph is acyclic, so the strongly connected component test misclassifies the unsatisfiable formula as satisfiable."
+      },
+      {
+        "zh": "指出每条子句还要画出逆否箭头，才能使用强连通分量判据。",
+        "en": "Identified the missing contrapositive implication for each clause as necessary to apply the strongly connected component test."
+      }
+    ]
   },
   {
     "id": "vertex-cover",
@@ -999,7 +1707,21 @@
     "id": "vertex-cover",
     "level": 3,
     "question": "把一个匹配的全部端点当作顶点覆盖，证明中为什么要求匹配已经极大？",
-    "solution": "如果还能加入一条边，这条边就与现有匹配的每个端点都不相交，返回的点集会把它漏掉。反过来，任何漏掉的边都能直接加入匹配。因此只需做到再也加不进一条边，就能保证覆盖整个图。"
+    "solution": "如果还能加入一条边，这条边就与现有匹配的每个端点都不相交，返回的点集会把它漏掉。反过来，任何漏掉的边都能直接加入匹配。因此只需做到再也加不进一条边，就能保证覆盖整个图。",
+    "rubric": [
+      {
+        "zh": "指出若还有边可加入匹配，它的两端都不在已选端点中，该边会被漏掉。",
+        "en": "Showed that an edge still addable to the matching has neither endpoint selected and would be uncovered."
+      },
+      {
+        "zh": "反过来说明任何未覆盖的边都与匹配各边无公共端点，可以加入匹配。",
+        "en": "Showed conversely that any uncovered edge is disjoint from every matched edge and can be added."
+      },
+      {
+        "zh": "由极大匹配无法再加边，推出其全部端点覆盖每一条边。",
+        "en": "Used maximality to rule out any addable edge and conclude that the matched endpoints cover every edge."
+      }
+    ]
   },
   {
     "id": "zero-knowledge",
@@ -1017,7 +1739,21 @@
     "id": "zero-knowledge",
     "level": 3,
     "question": "三着色协议重复多轮时，若一直沿用同一次颜色换名，即使每轮只打开一条边的两端，也可能泄露什么？",
-    "solution": "同一个顶点在不同轮次露出的颜色会保持一致，验证者就能把各轮结果拼在一起。若查过的边覆盖所有顶点，便能拼出换名后的完整着色。每轮重新随机换名，可以避免把不同轮的颜色当成同一套标签。"
+    "solution": "同一个顶点在不同轮次露出的颜色会保持一致，验证者就能把各轮结果拼在一起。若查过的边覆盖所有顶点，便能拼出换名后的完整着色。每轮重新随机换名，可以避免把不同轮的颜色当成同一套标签。",
+    "rubric": [
+      {
+        "zh": "指出复用换名会让同一顶点在不同轮次露出相同的颜色标签。",
+        "en": "Noted that reusing the renaming gives the same vertex the same revealed color label across rounds."
+      },
+      {
+        "zh": "说明验证者可拼接各轮标签，若查过的边覆盖所有顶点，就能拼出换名后的完整着色。",
+        "en": "Explained that the verifier can combine labels across rounds to recover the full renamed coloring if the checked edges cover all vertices."
+      },
+      {
+        "zh": "指出每轮独立随机换名可避免验证者按同一套颜色标签拼接各轮结果。",
+        "en": "Explained that fresh independent renaming each round prevents the verifier from combining rounds using one consistent set of color labels."
+      }
+    ]
   },
   {
     "id": "mst",
@@ -1035,6 +1771,20 @@
     "id": "mst",
     "level": 3,
     "question": "Borůvka 算法中，每个分量各选一条最轻出边。若要把这一轮选出的边直接当成森林，为什么不能各自随意打破平局？",
-    "solution": "看一个三条边等重的三角形。若三个单点分量各自挑顺时针方向的边，三条边就会全被选中。若按统一边号打破平局，假设仍有环，则环上按总顺序最大的边在两端都输给相邻环边，任何一端都不会选它。"
+    "solution": "看一个三条边等重的三角形。若三个单点分量各自挑顺时针方向的边，三条边就会全被选中。若按统一边号打破平局，假设仍有环，则环上按总顺序最大的边在两端都输给相邻环边，任何一端都不会选它。",
+    "rubric": [
+      {
+        "zh": "举等重三角形，说明三个单点分量各选顺时针的边会选中整个环。",
+        "en": "Used an equal-weight triangle to show that three singleton components choosing clockwise select the entire cycle."
+      },
+      {
+        "zh": "说明可统一按边号打破平局，并在假设存在的环上取总顺序最大的边。",
+        "en": "Used a common edge order to break ties and selected the greatest edge on a hypothetical cycle under the resulting total order."
+      },
+      {
+        "zh": "指出这条边在两端都输给相邻环边，两端都不会选它，故不可能成环。",
+        "en": "Showed that each endpoint prefers the adjacent cycle edge, so neither can select the greatest edge, ruling out the cycle."
+      }
+    ]
   }
 ]
