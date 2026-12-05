@@ -5,7 +5,7 @@
 | 记号 | 含义 |
 |---|---|
 | $A$ | 振幅相关系数，实际振幅为 $\lvert A\rvert$ |
-| $\omega$ | 角频率，非零时周期 $T=2\pi/\lvert\omega\rvert$ |
+| $\omega$ | 角频率。当 $A\omega\ne0$ 时最小正周期 $T=2\pi/\lvert\omega\rvert$ |
 | $\varphi$ | 初相位，描述输入零时内部角度 |
 | $D$ | 中线高度，图像围绕 $y=D$ 波动 |
 | $T$ | 最小正周期 |

@@ -1,57 +1,65 @@
 "use client";
-
+import "../../cosmos/cosmos.css";
 import "./sky.css";
+import "./math-cosmos.css";
 import "katex/dist/katex.min.css";
 
-import {
-  ArrowDown,
-  ArrowRight,
-  BookOpen,
-  Compass,
-  Telescope,
-  X,
-} from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import {
-  type CSSProperties,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { k12LessonHref, k12LevelLabel, k12Topic, k12Topics } from "@/data/k12";
+import type { CosmosLens } from "@/components/cosmos/model";
+import { k12LessonHref, k12LevelLabel } from "@/data/k12";
 import {
-  companionLinks,
   constellations,
   groupForStar,
   observationHref,
-  skyBridges,
-  type SkyStar,
   skyStars,
 } from "@/data/k12/high-sky";
 import { skyRoutes } from "@/data/k12/high-sky-routes";
+import { mathCosmos } from "@/data/k12/math-cosmos";
+import { families } from "@/data/k12/sky-families";
+import { formulaNotes } from "@/data/k12/sky-formula-notes";
+import { skyInquiries } from "@/data/k12/sky-inquiries";
+import {
+  skyStudies,
+  studyById,
+  studyConnections,
+  studySlug,
+} from "@/data/k12/sky-studies";
 
-import { SkyChart } from "./chart";
-import { StarFigure } from "./sky-art";
+import { LessonLinks, ShareStar } from "./lesson-links";
+import { ReaderContents } from "./reader-contents";
+import {
+  ReadingArticle,
+  type ReadingHistory,
+  visitStar as navigate,
+} from "./reading-article";
 import { SkySearch } from "./sky-search";
-import { StudyRoute } from "./study-route";
-
-const Globe = dynamic(() => import("./celestial-globe"), {
+const StudyRoute = dynamic(() =>
+  import("./study-route").then((m) => m.StudyRoute),
+);
+const Cosmos = dynamic(() => import("@/components/cosmos/cosmos-3d"), {
+  ssr: false,
   loading: () => (
-    <div className="hs-chart hs-globe-loading" role="status">
-      正在打开天球仪…
-    </div>
+    <section className="tcs-cosmos math-cosmos-loading" aria-busy="true">
+      <header className="tcs-cosmos-title">
+        <h1>高中数学星图</h1>
+      </header>
+      <a className="tcs-cosmos-papers" href="#learning-index">
+        学习索引 ↓
+      </a>
+    </section>
   ),
+});
+const Lesson = dynamic(() => import("./sky-lesson"), {
+  loading: () => <p role="status">正在载入讲义…</p>,
 });
 const Formula = dynamic(() =>
   import("@/components/math-lab/galois-shared").then((m) => m.MathFormula),
 );
-const StarCheck = dynamic(() => import("./star-check"));
-const SkyLesson = dynamic(() => import("./sky-lesson"), {
-  loading: () => <p role="status">正在打开讲义…</p>,
-});
+const Check = dynamic(() => import("./star-check"));
+const StudyReader = dynamic(() => import("./study-reader"));
 function subscribe(notify: () => void) {
   window.addEventListener("hashchange", notify);
   window.addEventListener("popstate", notify);
@@ -61,371 +69,246 @@ function subscribe(notify: () => void) {
   };
 }
 function snapshot() {
-  return window.location.hash.slice(1);
+  return location.hash.slice(1);
 }
-function goTo(hash: string) {
-  const next = new URL(window.location.href);
-  next.hash = hash;
-  if (next.href !== window.location.href) {
-    window.history.pushState(window.history.state, "", next.href);
-    window.dispatchEvent(new Event("hashchange"));
-  }
-}
-const featured = constellations.find((g) => g.id === "rotation")!;
 export function HighSky({ locale }: { locale: "zh" | "en" }) {
   const prefix = locale === "en" ? "/en" : "";
   const hash = useSyncExternalStore(subscribe, snapshot, () => "");
-  const [pathId, stop] = hash.split("/");
+  const [via, stop] = hash.split("/");
   const route = skyRoutes.find(
-    (r) => "via-" + r.id === pathId && r.nodes.includes(stop),
+    (r) => "via-" + r.id === via && r.nodes.includes(stop),
   );
-  const star = skyStars.get(route ? stop : hash);
+  const id = route ? stop : hash;
+  const node = mathCosmos.nodes.get(id);
+  const star = skyStars.get(id),
+    study = studyById.get(id);
   const group = star
-    ? groupForStar(star.id)
-    : constellations.find((g) => "sky-" + g.id === hash);
-  const chartTop = useRef<HTMLDivElement>(null);
-  const routeTop = useRef<HTMLDivElement>(null);
-  const readerTitle = useRef<HTMLHeadingElement>(null);
-  const focusAfter = useRef(false);
-  const firstVisit = useRef(true);
-  function select(id: string) {
-    if (id === hash) {
-      (star ? readerTitle.current : chartTop.current)?.focus();
-      return;
-    }
-    focusAfter.current = true;
-    goTo(id);
-  }
-  function chooseOnChart(id: string) {
-    select(route?.nodes.includes(id) ? "via-" + route.id + "/" + id : id);
-  }
+    ? groupForStar(id)
+    : constellations.find((g) => "sky-" + g.id === id || g.id === study?.field);
+  const [readingHistory] = useState<ReadingHistory>(() => new Map());
+  const [lens, setLens] = useState<CosmosLens>("research");
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (hash !== snapshot()) return;
-    const direct = firstVisit.current && !!(star || group || hash === "sphere");
-    firstVisit.current = false;
-    if (!direct && !focusAfter.current) return;
-    focusAfter.current = false;
-    const target = route
-      ? routeTop.current
-      : star
-        ? readerTitle.current
-        : chartTop.current;
-    target?.focus({ preventScroll: true });
-    if (target) {
-      const box = target.getBoundingClientRect();
-      if (direct || box.top < 80 || box.top > window.innerHeight * 0.77)
-        target.scrollIntoView({ block: "start", behavior: "instant" });
-    }
-  }, [hash, group, route, star]);
-  return (
-    <div className="hs-atlas" lang="zh">
-      <header className="hs-heading">
-        <div>
-          <h1>高中数学星图</h1>
-          <p>
-            沿着星座找知识点，也可以从一道题出发，看看不同章节怎样用到一起。
-          </p>
-        </div>
-        <nav aria-label="星图内导航">
-          <a href="#observations">
-            <Telescope />
-            跨章探究
-          </a>
-          <a href="#catalog">
-            <BookOpen />
-            逐节目录
-          </a>
-        </nav>
-      </header>
-      <div className="hs-tools">
-        <label className="hs-picker">
-          <Compass size={16} />
-          <select
-            aria-label="切换数学星座"
-            value={
-              hash === "sphere"
-                ? "sphere"
-                : route
-                  ? "via-" + route.id
-                  : (group?.id ?? "")
-            }
-            onChange={(e) => {
-              const id = e.target.value;
-              const path = skyRoutes.find((r) => "via-" + r.id === id);
-              select(
-                id === "sphere"
-                  ? "sphere"
-                  : path
-                    ? id + "/" + path.nodes[0]
-                    : id
-                      ? "sky-" + id
-                      : "",
-              );
-            }}
-          >
-            <option value="">全部星座</option>
-            <option value="sphere">数学天球仪</option>
-            <optgroup label="按主题探索">
-              {constellations.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="按学习路线">
-              {skyRoutes.map((r) => (
-                <option key={r.id} value={"via-" + r.id}>
-                  {r.title}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <SkySearch prefix={prefix} onSelect={select} />
-      </div>
-      {route && star && (
-        <div ref={routeTop} tabIndex={-1} className="hs-route-anchor">
-          <StudyRoute
-            route={route}
-            step={star.id}
-            select={select}
-            prefix={prefix}
-          />
-        </div>
-      )}
-      <div
-        className="hs-workspace"
-        data-reading={!!star}
-        ref={chartTop}
-        tabIndex={-1}
-        aria-label={group?.title ?? "数学星图总览"}
+    if (node) title.current?.focus({ preventScroll: true });
+  }, [node]);
+  function select(next: string) {
+    navigate(
+      route?.nodes.includes(next) ? "via-" + route.id + "/" + next : next,
+    );
+  }
+  const jump = (target: string, label?: string) => (
+    <button key={target} onClick={() => select(target)}>
+      {label ?? mathCosmos.nodes.get(target)?.mapLabel?.zh}
+    </button>
+  );
+  const problems = (field: string) =>
+    skyStudies.filter((s) => s.field === field);
+  const linkedStudies = star
+    ? skyStudies.filter((s) => s.connections.some(([key]) => key === id))
+    : [];
+  const reader =
+    node && group ? (
+      <ReadingArticle
+        store={readingHistory}
+        key={hash}
+        hash={hash}
+        kind={star ? "lesson" : study ? "study" : "field"}
+        onSelect={select}
       >
-        <div className="hs-chart-column">
-          {hash === "sphere" ? (
-            <Globe onSelect={select} />
-          ) : (
-            <SkyChart
-              key={group?.id ?? "overview"}
-              group={group}
-              selected={star?.id}
-              onSelect={chooseOnChart}
+        <div className="tcs-article-main">
+          <header>
+            <span className="tcs-kicker">
+              {group.title} ·{" "}
+              {star
+                ? k12LevelLabel[star.topic.level]
+                : study
+                  ? "综合问题"
+                  : "知识分支"}
+            </span>
+            <h1 tabIndex={-1} ref={title}>
+              {node.title.zh}
+            </h1>
+          </header>
+          {route && (
+            <StudyRoute
+              route={route}
+              step={id}
+              select={navigate}
+              prefix={prefix}
             />
           )}
-          {group ? (
-            <div className="hs-chart-note">
-              <Telescope size={19} />
-              <div>
-                <small>星座观测题</small>
-                <Link href={prefix + observationHref(group.id)}>
-                  {group.question}
-                  <ArrowRight size={16} />
-                </Link>
-                <p className="hs-note-summary">{group.summary}</p>
+          {star ? (
+            <>
+              <p className="tcs-dek">{skyInquiries[id][0]}</p>
+              <p className="math-sky-insight">{skyInquiries[id][1]}</p>
+              <div className="math-sky-formula">
+                <Formula value={star.topic.formula} />
+                {formulaNotes[id] && <p>{formulaNotes[id]}</p>}
               </div>
-            </div>
-          ) : (
-            <div className="hs-chart-note">
-              <Telescope size={21} />
-              <div>
-                <small>从欧拉公式开始 · 拓展</small>
-                <Link href={prefix + observationHref(featured.id)}>
-                  {featured.question}
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-              <span className="hs-equation" aria-hidden="true">
-                e<sup>iπ</sup> + 1 = 0
-              </span>
-            </div>
-          )}
-        </div>
-        {group && star && (
-          <aside className="hs-reader" key={star.id} aria-label="知识点阅读">
-            <div className="hs-reader-top">
-              <small>
-                {group.title} · {k12LevelLabel[star.topic.level]}
-              </small>
-              <button
-                onClick={() => select("sky-" + group.id)}
-                aria-label="收起知识点"
-              >
-                <X size={17} />
-              </button>
-            </div>
-            <h2 ref={readerTitle} tabIndex={-1}>
-              {star.topic.title}
-            </h2>
-            <p>{star.topic.goal}。</p>
-            <div className="hs-representative">
-              <Formula value={star.topic.formula} />
-            </div>
-            <StarCheck id={star.id} />
-            <LessonLinks star={star} prefix={prefix} onSelect={chooseOnChart} />
-            <div className="hs-read-actions">
-              <Link href={prefix + k12LessonHref(star.id)}>
-                <BookOpen size={16} />
-                独立讲义
-                <ArrowRight size={15} />
-              </Link>
-              <ShareStar id={star.id} />
-            </div>
-          </aside>
-        )}
-      </div>
-      {star && <InlineReading key={star.id} star={star} />}
-      {group && (
-        <section className="hs-related-fields" aria-label="相邻星座">
-          <h2>与其他章节的联系</h2>
-          <ul>
-            {skyBridges
-              .filter(([a, b]) => group.id === a || group.id === b)
-              .map(([a, b, reason]) => {
-                const next = constellations.find(
-                  (g) => g.id === (a === group.id ? b : a),
-                )!;
-                return (
-                  <li key={next.id}>
-                    <button onClick={() => select("sky-" + next.id)}>
-                      {next.title}
-                      <ArrowRight size={14} />
+              <Lesson id={id} />
+              <Check id={id} />
+              <LessonLinks star={star} prefix={prefix} onSelect={select} />
+              {linkedStudies.length > 0 && (
+                <section className="math-sky-links">
+                  <h2>用在这些问题里</h2>
+                  {linkedStudies.map((s) => (
+                    <button key={s.id} onClick={() => select(s.id)}>
+                      <b>{s.label}</b>
+                      <span>{s.connections.find(([k]) => k === id)?.[1]}</span>
                     </button>
-                    <p>{reason}</p>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      )}
-      <section
-        className="hs-notebooks"
-        id="observations"
-        aria-labelledby="hs-notebooks-title"
-      >
-        <header>
-          <div>
-            <h2 id="hs-notebooks-title">跨章节观测手记</h2>
-            <p>每一篇都有一幅可以调参数的图、一段推导和一道变式题。</p>
-          </div>
-          <a href="#catalog">
-            找单节讲义 <ArrowDown size={14} />
-          </a>
-        </header>
-        <div className="hs-notebooks-grid">
-          {[featured, ...constellations.filter((g) => g !== featured)].map(
-            (g) => (
-              <Link
-                key={g.id}
-                prefetch={false}
-                href={prefix + observationHref(g.id)}
-                style={{ "--star": g.color } as CSSProperties}
-              >
-                <div className="hs-notebook-field">
-                  <StarFigure group={g} />
-                  <span>{g.title}</span>
+                  ))}
+                </section>
+              )}
+              <footer>
+                <Link href={prefix + k12LessonHref(id)}>打开独立讲义 ↗</Link>
+                <ShareStar id={id} />
+              </footer>
+            </>
+          ) : study ? (
+            <>
+              <StudyReader id={study.id} experiment={studySlug(study)} />
+              <section className="math-sky-links">
+                <h2>推导用到的知识</h2>
+                {study.connections.map(([key, reason]) => (
+                  <button key={key} onClick={() => select(key)}>
+                    <b>{skyStars.get(key)?.label}</b>
+                    <span>{reason}</span>
+                  </button>
+                ))}
+              </section>
+              <StudyNeighbours id={id} select={select} />
+              <footer>
+                <Link href={prefix + observationHref(studySlug(study))}>
+                  打开独立题解 ↗
+                </Link>
+                <ShareStar id={id} />
+              </footer>
+            </>
+          ) : (
+            <>
+              <p className="tcs-dek">{families[group.id].lead}</p>
+              <StudyReader id={id} />
+              <h2>这一章怎么读</h2>
+              {families[group.id].branches.map(([hub, ...rest]) => (
+                <div className="math-sky-family" key={hub}>
+                  <h3>{jump(hub)}</h3>
+                  <p>{skyStars.get(hub)!.topic.goal}。</p>
+                  <div>{rest.map((k) => jump(k))}</div>
                 </div>
-                <h3>{g.question}</h3>
-                <ArrowRight className="hs-notebook-arrow" size={16} />
-              </Link>
-            ),
+              ))}
+              <h2>把知识用在一道题里</h2>
+              <div className="math-sky-links">
+                {problems(group.id).map((s) => (
+                  <button key={s.id} onClick={() => select(s.id)}>
+                    <b>{s.title}</b>
+                    <span>{s.question}</span>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
+        <ReaderContents selected={id} />
+      </ReadingArticle>
+    ) : undefined;
+  return (
+    <div className="hs-atlas math-cosmos">
+      <Cosmos
+        atlas={mathCosmos}
+        locale={locale}
+        lens={lens}
+        onLens={setLens}
+        title={locale === "en" ? "High-school mathematics" : "高中数学星图"}
+        subtitle="一条弦的中点走过哪里？怎样用一次乘法记下两个转角？"
+        indexLabel={
+          locale === "en"
+            ? `Study index · ${skyStudies.length} problems ↓`
+            : `学习索引 · ${skyStudies.length} 道综合题 ↓`
+        }
+        onSelect={select}
+        selected={node?.id ?? null}
+        onClose={() => navigate("")}
+        reader={reader ?? null}
+      />
+      <section id="learning-index" className="math-sky-index">
+        <header>
+          <h2>学习索引</h2>
+          <SkySearch onSelect={select} />
+        </header>
+        <nav aria-label="学习目录">
+          <a href="#observations">综合问题 ↓</a>
+          <a href="#catalog">逐节讲义 ↓</a>
+          <Link href={prefix + "/learning/k12/mathematics"}>
+            中小学数学总览 ↗
+          </Link>
+        </nav>
+        {locale === "en" && (
+          <p lang="en">The lesson texts and worked problems are in Chinese.</p>
+        )}
+        <h3>学习路线</h3>
+        <div className="math-sky-routes">
+          {skyRoutes.map((r) => (
+            <button
+              key={r.id}
+              onClick={() => navigate("via-" + r.id + "/" + r.nodes[0])}
+            >
+              {r.title}
+            </button>
+          ))}
+        </div>
+        <h3 id="observations">综合问题</h3>
+        {constellations.map((g) => (
+          <section key={g.id} className="math-sky-index-row" id={"sky-" + g.id}>
+            {jump("sky-" + g.id, g.title)}
+            <div>
+              {problems(g.id).map((s) => (
+                <a
+                  key={s.id}
+                  href={prefix + observationHref(studySlug(s))}
+                  onClick={(event) => {
+                    if (
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    )
+                      return;
+                    event.preventDefault();
+                    select(s.id);
+                  }}
+                >
+                  {s.title}
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
       </section>
     </div>
   );
 }
 
-function LessonLinks({
-  star,
-  prefix,
-  onSelect,
+function StudyNeighbours({
+  id,
+  select,
 }: {
-  star: SkyStar;
-  prefix: string;
-  onSelect: (id: string) => void;
+  id: string;
+  select: (id: string) => void;
 }) {
-  const after = k12Topics.filter(
-    (t) => t.stage === "high" && t.prerequisites.includes(star.id),
-  );
-  function topicLink(id: string) {
-    const t = k12Topic(id)!;
-    return t.stage === "high" ? (
-      <button onClick={() => onSelect(id)} key={id}>
-        {skyStars.get(id)!.label}
-      </button>
-    ) : (
-      <Link href={prefix + k12LessonHref(id)} key={id}>
-        {t.title} ↗
-      </Link>
-    );
-  }
+  const pairs = studyConnections.filter(([a, b]) => a === id || b === id);
+  if (!pairs.length) return null;
   return (
-    <div className="hs-connections">
-      <h3>先修知识</h3>
-      <div>{star.topic.prerequisites.map(topicLink)}</div>
-      {after.length > 0 && (
-        <>
-          <h3>学完可接着读</h3>
-          <div>{after.map((t) => topicLink(t.id))}</div>
-        </>
-      )}
-      {companionLinks
-        .filter(([a, b]) => a === star.id || b === star.id)
-        .map(([a, b, note]) => (
-          <p key={a + b}>
-            {topicLink(a === star.id ? b : a)}
-            {note}
-          </p>
-        ))}
-    </div>
-  );
-}
-function InlineReading({ star }: { star: SkyStar }) {
-  const [opened, setOpened] = useState(false);
-  return (
-    <details
-      className="hs-inline"
-      onToggle={(e) => setOpened(e.currentTarget.open)}
-    >
-      <summary>
-        <BookOpen size={17} />
-        <span>在图下阅读《{star.topic.title}》</span>
-      </summary>
-      {opened && <SkyLesson id={star.id} />}
-    </details>
-  );
-}
-
-function ShareStar({ id }: { id: string }) {
-  const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
-  const [url, setUrl] = useState("");
-  async function copy() {
-    const address = new URL(window.location.href);
-    address.hash = id;
-    try {
-      await navigator.clipboard.writeText(address.href);
-      setStatus("copied");
-    } catch {
-      setUrl(address.href);
-      setStatus("manual");
-    }
-  }
-  return (
-    <div className="hs-share">
-      <button type="button" onClick={copy}>
-        复制星点链接
-      </button>
-      <span role="status">{status === "copied" ? "已复制" : ""}</span>
-      {status === "manual" && (
-        <label>
-          可复制这个地址
-          <input
-            aria-label="星点链接"
-            readOnly
-            value={url}
-            onFocus={(e) => e.target.select()}
-          />
-        </label>
-      )}
-    </div>
+    <section className="math-sky-links">
+      <h2>换一道题用同一思路</h2>
+      {pairs.map(([a, b, reason]) => {
+        const next = studyById.get(a === id ? b : a)!;
+        return (
+          <button key={next.id} onClick={() => select(next.id)}>
+            <b>{next.label}</b>
+            <span>{reason}</span>
+          </button>
+        );
+      })}
+    </section>
   );
 }

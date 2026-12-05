@@ -1,6 +1,4 @@
 "use client";
-import { useState } from "react";
-
 import {
   Axes,
   curve,
@@ -15,10 +13,14 @@ import {
   Segment,
   Slider,
 } from "./lab-kit";
+import { useReadingValue } from "./reading-values";
 import { RotationLimitLab } from "./rotation-limit";
 
 export function RotationLab() {
-  const [mode, setMode] = useState<"angle" | "limit">("angle");
+  const [mode, setMode] = useReadingValue<"angle" | "limit">(
+    "RotationLab.mode",
+    "angle",
+  );
   return (
     <div className="hs-rotation-modes">
       <div className="hs-presets" role="group" aria-label="欧拉公式图解">
@@ -40,7 +42,7 @@ export function RotationLab() {
   );
 }
 function UnitCircleLab() {
-  const [degree, setDegree] = useState(60),
+  const [degree, setDegree] = useReadingValue("UnitCircleLab.degree", 60),
     rad = (degree * Math.PI) / 180;
   const cx = 205,
     cy = 130,
@@ -134,8 +136,8 @@ function UnitCircleLab() {
   );
 }
 export function ConicsLab() {
-  const [u, setU] = useState(0.4),
-    [k, setK] = useState(0.5);
+  const [u, setU] = useReadingValue("ConicsLab.u", 0.4),
+    [k, setK] = useReadingValue("ConicsLab.k", 0.5);
   const d = 1 + 4 * k * k,
     b = u * Math.sqrt(d),
     mx = (-4 * k * b) / d,
@@ -235,8 +237,8 @@ export function ConicsLab() {
   );
 }
 export function VectorsLab() {
-  const [c, setC] = useState(0),
-    [angle, setAngle] = useState(55);
+  const [c, setC] = useReadingValue("VectorsLab.c", 0),
+    [angle, setAngle] = useReadingValue("VectorsLab.angle", 55);
   const r = Math.sqrt(Math.max(0, c + 4)),
     cx = 210,
     cy = 130,
@@ -329,7 +331,7 @@ function cubeProject([x, y, z]: Triple): [number, number] {
   return [196 + x * 116 - y * 87, 180 + x * 23 + y * 40 - z * 117];
 }
 export function SpaceLab() {
-  const [t, setT] = useState(0.7),
+  const [t, setT] = useReadingValue("SpaceLab.t", 0.7),
     s = t / (1 + 2 * t * t);
   const points: Triple[] = [
     [0, 0, 0],

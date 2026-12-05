@@ -1,6 +1,4 @@
 "use client";
-import { useState } from "react";
-
 import {
   Axes,
   Dot,
@@ -13,9 +11,10 @@ import {
   Segment,
   Slider,
 } from "./lab-kit";
+import { useReadingValue } from "./reading-values";
 
 export function RotationLimitLab() {
-  const [power, setPower] = useState(3);
+  const [power, setPower] = useReadingValue("RotationLimitLab.power", 3);
   const n = 2 ** power,
     step = Math.PI / n,
     turn = Math.atan(step),

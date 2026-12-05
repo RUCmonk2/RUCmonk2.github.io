@@ -5,7 +5,6 @@ import "katex/dist/katex.min.css";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import matter from "gray-matter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -13,25 +12,32 @@ import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 
-import { skyExperiments } from "@/components/k12/high-sky/experiments";
+import { experimentFor } from "@/components/k12/high-sky/experiments";
 import { K12Shell } from "@/components/k12/k12-shell";
 import { constellations, observationHref, skyStars } from "@/data/k12/high-sky";
+import {
+  skyStudies,
+  studyById,
+  studyConnections,
+  studySlug,
+} from "@/data/k12/sky-studies";
+import { readMathStudy } from "@/lib/math-study-note";
 import { constructMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ locale: string; field: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return constellations.map((g) => ({ field: g.id }));
+  return skyStudies.map((s) => ({ field: studySlug(s) }));
 }
-function fieldById(id: string) {
-  return constellations.find((g) => g.id === id) ?? notFound();
+function studyFor(id: string) {
+  return skyStudies.find((s) => studySlug(s) === id) ?? notFound();
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { field, locale } = await params,
-    group = fieldById(field);
+    study = studyFor(field);
   return constructMetadata({
-    title: group.question,
-    description: group.summary,
+    title: study.title,
+    description: study.question,
     path: observationHref(field),
     locale: locale === "en" ? "en" : "zh",
   });
@@ -60,23 +66,18 @@ function Prose({ text }: { text: string }) {
 }
 export default async function Observation({ params }: Props) {
   const { field, locale } = await params,
-    group = fieldById(field);
+    study = studyFor(field);
   const language = locale === "en" ? "en" : "zh",
     prefix = language === "en" ? "/en" : "";
   const map = prefix + "/learning/k12/high/";
-  const { data, content } = matter(
+  const group = constellations.find((g) => g.id === study.field)!;
+  const note = readMathStudy(
     await readFile(
-      path.join(process.cwd(), "content/k12/observations", group.id + ".md"),
+      path.join(process.cwd(), "content/k12", study.source, field + ".md"),
       "utf8",
     ),
   );
-  const [core, further] = content.split("<!-- further -->");
-  const [extraTitle, ...extraBody] = further?.trim().split("\n") ?? [];
-  const [main, transfer, solution] = core.split(
-    /<!-- (?:transfer|solution) -->/,
-  );
-  const section = main.indexOf("## ");
-  const Experiment = skyExperiments[field as keyof typeof skyExperiments];
+  const Experiment = experimentFor(field);
   return (
     <K12Shell locale={language} active="high">
       <article className="hs-observation" lang="zh">
@@ -86,19 +87,20 @@ export default async function Observation({ params }: Props) {
         </a>
         <header>
           <p>
-            跨章节观测手记 <span>／</span> {data.level}
+            {study.source === "observations" ? "跨章节观测手记" : "综合问题"}{" "}
+            <span>／</span> {note.level}
           </p>
-          <h1>{group.question}</h1>
+          <h1>{study.title}</h1>
         </header>
         <div className="hs-lead">
-          <Prose text={main.slice(0, section)} />
+          <Prose text={note.lead} />
         </div>
-        <Experiment />
+        {Experiment && <Experiment />}
         <div className="hs-study-body">
           <aside aria-label="本题用到的知识">
             <h2>用到的知识</h2>
             <ol>
-              {(data.trail as string[]).map((id) => (
+              {note.trail.map((id) => (
                 <li key={id}>
                   <a href={map + "#" + id}>{skyStars.get(id)!.label}</a>
                 </li>
@@ -106,22 +108,38 @@ export default async function Observation({ params }: Props) {
             </ol>
           </aside>
           <div className="hs-proof">
-            <Prose text={main.slice(section)} />
+            <Prose text={note.body} />
             <div className="hs-transfer">
-              <Prose text={transfer} />
+              <Prose text={note.transfer} />
               <details>
                 <summary>展开变式解答</summary>
-                <Prose text={solution} />
+                <Prose text={note.solution} />
               </details>
             </div>
-            {extraTitle && (
+            {note.extensionTitle && (
               <details className="hs-further">
-                <summary>拓展阅读 · {extraTitle.replace(/^## /, "")}</summary>
-                <Prose text={extraBody.join("\n")} />
+                <summary>拓展阅读 · {note.extensionTitle}</summary>
+                <Prose text={note.extension} />
               </details>
             )}
           </div>
         </div>
+        <section className="hs-study-follow">
+          <h2>换一道题用同一思路</h2>
+          {studyConnections
+            .filter(([a, b]) => a === study.id || b === study.id)
+            .map(([a, b, reason]) => {
+              const other = studyById.get(a === study.id ? b : a)!;
+              return (
+                <div key={other.id}>
+                  <a href={prefix + observationHref(studySlug(other)) + "/"}>
+                    {other.title}
+                  </a>
+                  <p>{reason}</p>
+                </div>
+              );
+            })}
+        </section>
         <footer>
           <a href={map + "#sky-" + group.id}>
             <ArrowLeft size={14} />

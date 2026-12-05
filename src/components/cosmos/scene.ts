@@ -3,17 +3,7 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
-import { clrsConnections, clrsParent, sameTheme } from "@/data/tcs-clrs";
-import {
-  cosmosLinks,
-  cosmosNebulae,
-  cosmosPlanets,
-  cosmosStars,
-  researchLens,
-} from "@/data/tcs-cosmos";
-import { tcsEdges } from "@/data/tcs-map";
-
-import type { CosmosLens } from "./tcs-cosmos-stage";
+import type { CosmosAtlas, CosmosLens } from "./model";
 
 const gold = 0xe8c27a;
 const cool = 0xc8e2e8;
@@ -137,7 +127,11 @@ function makeDust(random: () => number, pixelRatio: number) {
 const arc = new Float32Array(33 * 3),
   arcPoint = new THREE.Vector3(),
   arcDelta = new THREE.Vector3();
-function updateArc(line: Line2, curve: THREE.QuadraticBezierCurve3) {
+function updateArc(
+  line: Line2,
+  curve: THREE.QuadraticBezierCurve3,
+  samples: THREE.Vector3[],
+) {
   arcDelta.subVectors(curve.v2, curve.v0);
   curve.v1.lerpVectors(curve.v0, curve.v2, 0.5);
   curve.v1.add(
@@ -147,11 +141,41 @@ function updateArc(line: Line2, curve: THREE.QuadraticBezierCurve3) {
       arcDelta.length() * 0.18,
     ),
   );
-  for (let i = 0; i <= 32; i++) {
-    curve.getPoint(i / 32, arcPoint);
-    arc.set([arcPoint.x, arcPoint.y, arcPoint.z], i * 3);
+  for (let i = 0; i < samples.length; i++)
+    curve.getPoint(i / (samples.length - 1), samples[i]);
+  const geometry = line.geometry;
+  if (!geometry.hasAttribute("instanceStart")) {
+    samples.forEach((p, i) => p.toArray(arc, 3 * i));
+    geometry.setPositions(arc);
+    if (line.material.dashed) line.computeLineDistances();
+    return;
   }
-  line.geometry.setPositions(arc);
+  // Dragging and unfolding change the points, not the segment count.
+  // Keep the GPU buffers (including dash distances) and update their values.
+  const start = geometry.getAttribute("instanceStart"),
+    end = geometry.getAttribute("instanceEnd");
+  const ds = geometry.getAttribute("instanceDistanceStart"),
+    de = geometry.getAttribute("instanceDistanceEnd");
+  let length = 0;
+  for (let i = 0; i < samples.length - 1; i++) {
+    const a = samples[i],
+      b = samples[i + 1];
+    start.setXYZ(i, a.x, a.y, a.z);
+    end.setXYZ(i, b.x, b.y, b.z);
+    if (ds && de) {
+      ds.setX(i, length);
+      length += a.distanceTo(b);
+      de.setX(i, length);
+    }
+  }
+  start.needsUpdate = true;
+  end.needsUpdate = true;
+  if (ds && de) {
+    ds.needsUpdate = true;
+    de.needsUpdate = true;
+  }
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
 }
 
 // A damped spring, tuned to settle in about half a second with a slight overshoot.
@@ -159,6 +183,7 @@ const stiffness = 120,
   damping = 13;
 
 export function createCosmosScene(
+  atlas: CosmosAtlas,
   scene: THREE.Scene,
   pixelRatio: number,
   initialLens: CosmosLens,
@@ -200,9 +225,7 @@ export function createCosmosScene(
   });
 
   // Register the texture and mesh immediately, including while the image is loading.
-  const backdrop = new THREE.TextureLoader().load(
-    "/images/tcs-ink-nebula.webp",
-  );
+  const backdrop = new THREE.TextureLoader().load(atlas.background);
   backdrop.colorSpace = THREE.SRGBColorSpace;
   // A full inside-out sphere that rides with the camera, so no edge is ever visible.
   // One mirrored tile spans 180°, centred straight ahead; the seams sit at ±90° and
@@ -241,7 +264,7 @@ export function createCosmosScene(
     scene.add(object);
     return object;
   }
-  const fields = cosmosNebulae.map((field) => {
+  const fields = atlas.fields.map((field) => {
     const position = new THREE.Vector3(field.x, -field.y, field.z);
     positions.set(field.id, position);
     const [r, g, b] = field.color;
@@ -267,7 +290,7 @@ export function createCosmosScene(
     return { ...field, position, anchor, layers, hot: false };
   });
   const anchors = new Map(fields.map((field) => [field.id, field.anchor]));
-  const stars = cosmosStars.map((star) => {
+  const stars = atlas.stars.map((star) => {
     const position = new THREE.Vector3(
       star.x,
       -star.y,
@@ -288,7 +311,7 @@ export function createCosmosScene(
     };
   });
   const starById = new Map(stars.map((star) => [star.id, star]));
-  const planets = cosmosPlanets.map((planet) => {
+  const planets = atlas.satellites.map((planet) => {
     const parent = positions.get(planet.parent)!;
     const offset = new THREE.Vector3(
       planet.dx,
@@ -315,13 +338,13 @@ export function createCosmosScene(
     return { ...planet, position, offset, dot, tether, spread: 0, speed: 0 };
   });
   const seen = new Set<string>();
-  const links = [...tcsEdges, ...cosmosLinks].flatMap(([a, b]) => {
+  const links = atlas.edges.flatMap(([a, b]) => {
     const from = anchors.get(a) ?? positions.get(a);
     const to = anchors.get(b) ?? positions.get(b);
     const key = a < b ? `${a}|${b}` : `${b}|${a}`;
     if (!from || !to || seen.has(key)) return [];
     seen.add(key);
-    const association = clrsConnections.find(
+    const association = atlas.associations.find(
       (item) =>
         (item.a === a && item.b === b) || (item.a === b && item.b === a),
     )?.type;
@@ -341,13 +364,15 @@ export function createCosmosScene(
       new THREE.Vector3(),
       to,
     );
-    updateArc(line, curve);
+    const samples = Array.from({ length: 33 }, () => new THREE.Vector3());
+    updateArc(line, curve, samples);
     scene.add(line);
     return [
       {
         a,
         b,
         curve,
+        samples,
         line,
         association,
         field: !starById.has(a) || !starById.has(b),
@@ -384,9 +409,15 @@ export function createCosmosScene(
     planet.dot.scale.setScalar(
       Math.max(0.01, (planet.exercise ? 7 : 14) * Math.min(1.2, planet.spread)),
     );
-    planet.tether.geometry.setFromPoints([parent, planet.position]);
-    planet.tether.geometry.computeBoundingSphere();
-    planet.tether.computeLineDistances();
+    const geometry = planet.tether.geometry;
+    const points = geometry.getAttribute("position"),
+      lengths = geometry.getAttribute("lineDistance");
+    points.setXYZ(0, parent.x, parent.y, parent.z);
+    points.setXYZ(1, planet.position.x, planet.position.y, planet.position.z);
+    points.needsUpdate = true;
+    lengths.setX(1, parent.distanceTo(planet.position));
+    lengths.needsUpdate = true;
+    geometry.computeBoundingSphere();
   }
   // Dragging pulls linked stars a fifth of the way along; on release they spring back.
   let dragging: Star | null = null;
@@ -443,7 +474,7 @@ export function createCosmosScene(
     if (!dirty.size) return;
     for (const link of links)
       if (dirty.has(link.a) || dirty.has(link.b))
-        updateArc(link.line, link.curve);
+        updateArc(link.line, link.curve, link.samples);
     dirty.clear();
   }
   function setSize(width: number, height: number) {
@@ -452,7 +483,7 @@ export function createCosmosScene(
 
   const brightness = new Map<string, number>();
   const lensValue = (id: string, lens: CosmosLens) => {
-    if (lens === "research") return researchLens.has(id) ? 1 : 0.45;
+    if (lens === "research") return atlas.primary.has(id) ? 1 : 0.45;
     if (lens === "classic") return starById.get(id)?.classic ? 1 : 0.4;
     return 0.7;
   };
@@ -478,20 +509,21 @@ export function createCosmosScene(
     focus: string | null,
     activeLink: CosmosLink | null = null,
     keep: Set<string> | null = null,
+    quiet = false,
   ) {
     const dt = Math.min(1 / 30, Math.max(0, time - lastTime));
     lastTime = time;
     settle(dt);
-    const focalCourse = focus ? clrsParent.get(focus) : undefined;
+    const focalCourse = focus ? atlas.parents.get(focus) : undefined;
     if (peerKey !== focus) {
       peerKey = focus;
       peerSince = time;
-      peers = new Set(sameTheme(focus));
+      peers = new Set(atlas.peers(focus));
       peerFields = new Set(
         Array.from(peers).flatMap((id) => {
           const field =
             starById.get(id)?.field ??
-            starById.get(clrsParent.get(id) ?? "")?.field;
+            starById.get(atlas.parents.get(id) ?? "")?.field;
           return field ? [field] : [];
         }),
       );
@@ -500,7 +532,8 @@ export function createCosmosScene(
     const pulse = 0.82 + Math.max(0, 1 - (time - peerSince) / 0.85) * 0.18;
     // While a link is hovered or focused, it alone is lit.
     if (activeLink) hover = focus = null;
-    dust.material.uniforms.time.value = time;
+    const ambientTime = quiet ? 0 : time;
+    dust.material.uniforms.time.value = ambientTime;
     for (const [id, alpha] of brightness)
       brightness.set(
         id,
@@ -512,7 +545,7 @@ export function createCosmosScene(
         brightness.get(star.id)! *
         (keep && !keep.has(star.id) ? 0.35 : 1);
       const hot = star.id === hover || star.id === focus;
-      const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
+      const twinkle = 0.9 + 0.1 * Math.sin(ambientTime * 1.3 + star.x);
       star.core.material.opacity = peers.has(star.id) ? pulse : visible;
       star.halo.material.opacity =
         (peers.has(star.id) ? pulse : visible) * (hot ? 1 : 0.8) * twinkle;
@@ -551,7 +584,7 @@ export function createCosmosScene(
         a === focus ||
         b === focus;
       const research =
-        lens === "research" && researchLens.has(a) && researchLens.has(b);
+        lens === "research" && atlas.primary.has(a) && atlas.primary.has(b);
       if (hot && field)
         for (const end of [a, b]) {
           const target = fields.find((f) => f.id === end);
@@ -588,7 +621,7 @@ export function createCosmosScene(
         (link === activeLink || a === source || b === source) &&
         flowIndex < flows.length
       ) {
-        const u = (time * 0.32 + flowIndex * 0.5) % 1;
+        const u = (ambientTime * 0.32 + flowIndex * 0.5) % 1;
         const flow = flows[flowIndex++];
         link.curve.getPoint(b === source ? 1 - u : u, flow.position);
         flow.material.opacity = 0.95;

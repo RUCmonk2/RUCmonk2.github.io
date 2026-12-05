@@ -1,6 +1,4 @@
 "use client";
-import { useState } from "react";
-
 import {
   Axes,
   curve,
@@ -15,6 +13,7 @@ import {
   Segment,
   Slider,
 } from "./lab-kit";
+import { useReadingValue } from "./reading-values";
 
 function seatSelections(n: number, k: number) {
   const rows: number[][] = [];
@@ -30,9 +29,9 @@ function seatSelections(n: number, k: number) {
   return rows;
 }
 export function CountingLab() {
-  const [n, setN] = useState(7),
-    [k, setK] = useState(3),
-    [index, setIndex] = useState(0);
+  const [n, setN] = useReadingValue("CountingLab.n", 7),
+    [k, setK] = useReadingValue("CountingLab.k", 3),
+    [index, setIndex] = useReadingValue("CountingLab.index", 0);
   const choices = seatSelections(n, k),
     selected = choices[index] ?? [];
   function row(count: number, positions: number[], y: number, colour: string) {
@@ -135,8 +134,8 @@ export function CountingLab() {
   );
 }
 export function ChanceLab() {
-  const [r, setR] = useState(3),
-    [replace, setReplace] = useState(false),
+  const [r, setR] = useReadingValue("ChanceLab.r", 3),
+    [replace, setReplace] = useReadingValue("ChanceLab.replace", false),
     b = 2,
     n = r + b;
   const remaining = n - (replace ? 0 : 1);
@@ -218,8 +217,8 @@ export function ChanceLab() {
   );
 }
 export function StatisticsLab() {
-  const [b, setB] = useState(0.5),
-    [a, setA] = useState(1);
+  const [b, setB] = useReadingValue("StatisticsLab.b", 0.5),
+    [a, setA] = useReadingValue("StatisticsLab.a", 1);
   const sx = (x: number) => 84 + x * 113,
     sy = (y: number) => 204 - y * 40;
   const points = [
@@ -297,7 +296,7 @@ export function StatisticsLab() {
   );
 }
 export function ModelsLab() {
-  const [z, setZ] = useState(8.6),
+  const [z, setZ] = useReadingValue("ModelsLab.z", 8.6),
     sx = (t: number) => 60 + t * 128,
     sy = (y: number) => 215 - (y - 3) * 26;
   const eps = 0.2,

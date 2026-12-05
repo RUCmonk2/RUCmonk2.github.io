@@ -112,9 +112,16 @@ for (const topic of k12Topics) {
     content.includes("<!-- solutions -->")
       ? content.replace(
           "<!-- solutions -->",
-          links + reference + "\n\n<!-- solutions -->",
+          "<!-- lesson-resources -->" +
+            links +
+            reference +
+            "\n<!-- /lesson-resources -->\n\n<!-- solutions -->",
         )
-      : content + links + reference;
+      : content +
+        "\n<!-- lesson-resources -->" +
+        links +
+        reference +
+        "\n<!-- /lesson-resources -->";
   const firstParagraph = (content) =>
     content.split(/\n\s*\n/).find((p) => !p.startsWith("#")) ?? topic.goal;
   const lesson = {
@@ -147,3 +154,32 @@ console.log(
     characters +
     " source characters.",
 );
+
+if (!partial) {
+  const { skyStudies } = await jiti.import("../src/data/k12/sky-studies.ts");
+  const { readMathStudy } = await jiti.import("../src/lib/math-study-note.ts");
+  const directory = path.resolve("public/assets/k12-lessons/sky");
+  mkdirSync(directory, { recursive: true });
+  const { constellations } = await jiti.import("../src/data/k12/high-sky.ts");
+  for (const group of constellations) {
+    const body = readFileSync(
+      path.resolve("content/k12/field-notes", group.id + ".md"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(directory, "sky-" + group.id + ".json"),
+      JSON.stringify({ body }),
+    );
+  }
+  for (const study of skyStudies) {
+    const file = study.source === "observations" ? study.field : study.id;
+    const source = readFileSync(
+      path.resolve("content/k12", study.source, file + ".md"),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(directory, study.id + ".json"),
+      JSON.stringify(readMathStudy(source)),
+    );
+  }
+}

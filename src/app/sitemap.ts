@@ -2,11 +2,8 @@ import { MetadataRoute } from "next";
 
 import { courseAtlases } from "@/data/course-maps";
 import { k12Atlases, k12LessonHref, k12Topics, k12Updated } from "@/data/k12";
-import {
-  constellations,
-  highSkyUpdated,
-  observationHref,
-} from "@/data/k12/high-sky";
+import { highSkyUpdated, observationHref } from "@/data/k12/high-sky";
+import { skyStudies, studySlug } from "@/data/k12/sky-studies";
 import { schoolSubjects, subjectHref } from "@/data/k12-subjects";
 import { subjectAtlases } from "@/data/k12-subjects/atlas";
 import { chapterPath, learningCourses } from "@/data/learning";
@@ -135,8 +132,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...catalogPages,
     ...courseMapPages,
     ...LOCALES.flatMap((locale) =>
-      constellations.map((group) => ({
-        url: siteUrl + localePathPrefix(locale) + observationHref(group.id),
+      skyStudies.map((study) => ({
+        url:
+          siteUrl +
+          localePathPrefix(locale) +
+          observationHref(studySlug(study)),
         lastModified: new Date(highSkyUpdated),
         changeFrequency: "monthly" as const,
         priority: 0.5,

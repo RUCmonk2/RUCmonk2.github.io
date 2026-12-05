@@ -1,9 +1,10 @@
 "use client";
 import { ArrowRight, Route, X } from "lucide-react";
-import Link from "next/link";
 
+import { MathProse } from "@/components/math-map/lesson-reader";
 import { observationHref, skyStars } from "@/data/k12/high-sky";
 import type { SkyRoute } from "@/data/k12/high-sky-routes";
+import { studyById, studySlug } from "@/data/k12/sky-studies";
 
 export function StudyRoute({
   route,
@@ -43,7 +44,13 @@ export function StudyRoute({
         ))}
       </ol>
       <div className="hs-route-step">
-        <span>{route.prompts[index]}</span>
+        <div>
+          <MathProse>{route.steps[step].question}</MathProse>
+          <details>
+            <summary>核对这一步</summary>
+            <MathProse>{route.steps[step].solution}</MathProse>
+          </details>
+        </div>
         {index < route.nodes.length - 1 ? (
           <button
             onClick={() =>
@@ -54,10 +61,25 @@ export function StudyRoute({
             <ArrowRight size={14} />
           </button>
         ) : (
-          <Link href={prefix + observationHref(route.finish)}>
-            用观测题检验
+          <a
+            href={
+              prefix + observationHref(studySlug(studyById.get(route.finish)!))
+            }
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.ctrlKey
+              )
+                return;
+              event.preventDefault();
+              select(route.finish);
+            }}
+          >
+            做路线综合题
             <ArrowRight size={14} />
-          </Link>
+          </a>
         )}
       </div>
     </nav>

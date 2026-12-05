@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 import {
   LessonBody,
@@ -8,16 +8,18 @@ import {
   useMathLesson,
 } from "@/components/math-map/lesson-reader";
 
+import { useReadingValue } from "./reading-values";
+
 export default function SkyLesson({ id }: { id: string }) {
-  const [mode, setMode] = useState<ReadingMode>("beginner");
-  useEffect(() => {
+  const [mode, setMode] = useReadingValue<ReadingMode>("lesson.mode", () => {
     try {
-      if (window.localStorage.getItem("mathmap-reading-mode") === "formal")
-        setMode("formal");
+      return window.localStorage.getItem("mathmap-reading-mode") === "formal"
+        ? "formal"
+        : "beginner";
     } catch {
-      /* Reading is available without storage. */
+      return "beginner";
     }
-  }, []);
+  });
   function changeMode(next: ReadingMode) {
     setMode(next);
     try {
@@ -27,6 +29,20 @@ export default function SkyLesson({ id }: { id: string }) {
     }
   }
   const lesson = useMathLesson(id, "zh", "k12-lessons");
+  const body = useMemo(() => {
+    const source = lesson.lesson;
+    if (!source) return null;
+    const authored = (s: string) =>
+      s.replace(
+        /<!-- lesson-resources -->[\s\S]*?<!-- \/lesson-resources -->/g,
+        "",
+      );
+    return {
+      ...source,
+      beginner: authored(source.beginner),
+      formal: authored(source.formal),
+    };
+  }, [lesson.lesson]);
   return (
     <div className="hs-inline-lesson">
       <ReadingModes
@@ -35,7 +51,13 @@ export default function SkyLesson({ id }: { id: string }) {
         onChange={changeMode}
         en={false}
       />
-      <LessonBody key={id + mode} mode={mode} en={false} {...lesson} />
+      <LessonBody
+        key={id + mode}
+        mode={mode}
+        en={false}
+        {...lesson}
+        lesson={body}
+      />
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { k12Routes } from "./index";
+import steps from "./sky-route-steps.json";
 
 export type SkyRoute = {
   id: string;
   title: string;
   question: string;
   nodes: readonly string[];
-  prompts: string[];
+  steps: Record<string, { question: string; solution: string }>;
   finish: string;
 };
 const routeNodes = (id: string) => k12Routes.find((r) => r.id === id)!.nodes;
@@ -13,58 +14,34 @@ export const skyRoutes: SkyRoute[] = [
   {
     id: "calculus",
     title: "函数、导数与最值",
-    question: "怎样找到所有正数都适用的最佳常数？",
+    question: "要使 ln x ≤ ax 对所有正数成立，斜率 a 最小可以取多少？",
     nodes: routeNodes("calculus-route"),
-    finish: "slopes",
-    prompts: [
-      "把输入限定为正数。写下 ln x 和 ln x / x 的定义域，说明为什么同除以 x 可以保留不等号方向。",
-      "取一段区间上的两个不同输入。函数值变大，与函数值除以输入后变大，是两个需要分别证明的命题。",
-      "把 y = f(x) 平移成 y = f(x − h) + k。先找原图上一个具体点，再算它的新坐标。",
-      "比较两段等长时间内的倍率。把固定倍率增长写成指数函数，并注明底数的范围。",
-      "把指数等式改写成对数等式。试着说明为什么 ln e = 1，以及为什么 ln x 只对正输入取实值。",
-      "把割线的水平跨度逐步缩短。写出差商，想一想直接把分母中的增量置零会遇到什么。",
-      "将 ln x / x 看成两个函数的商。求导后先约分，再把决定正负的因子圈出来。",
-      "给 1 − ln x 列符号表。描述 x 穿过 e 时，ln x / x 从增加变成减少的过程。",
-      "分别在正半轴和区间 [1, 2] 找最高点。比较内点与端点怎样改变可取的最佳常数。",
-    ],
+    finish: "case-slopes",
+    steps: steps["calculus"],
   },
   {
     id: "probability",
     title: "从计数到概率分布",
-    question: "已知一种抽球结果，还剩多少种可能？",
+    question:
+      "从三红两蓝中不放回抽两球。知道第二球为红后，第一次为红的机会怎样改变？",
     nodes: routeNodes("chance-route"),
-    finish: "chance",
-    prompts: [
-      "给球编号，写出两次抽球的有序结果。先说明哪些结果等可能，再给颜色事件分组。",
-      "把先抽什么、后抽什么作为两步。重复试验中，树上的一条完整路径对应哪一项乘积？",
-      "比较先抽 1 号后抽 2 号，与先抽 2 号后抽 1 号。按发生顺序记录时，这两种结果需要分别计数。",
-      "若只关心两球的颜色构成，可以把相同的两球集合合并。数一数每个集合原先对应多少种次序。",
-      "只保留第二球为红的路径。先红后红所在路径的概率，要除以哪些保留路径的概率之和？",
-      "把每种抽球结果映成红球个数。列出所有可能的数值，并检查各数值对应的概率之和。",
-      "两次抽球的红球数可以写成两个指示变量之和。即使不放回，期望仍可以逐项相加。",
-      "检查试验次数、每次成功概率以及独立性。分别说明放回和不放回的抽法能否直接套二项分布。",
-    ],
+    finish: "case-chance",
+    steps: steps["probability"],
   },
   {
     id: "model-fit",
     title: "从平面向量到拟合模型",
-    question: "一条预测直线怎样从样本误差中选出来？",
+    question:
+      "用 (0,1)、(1,3)、(2,2) 三个点拟合一条直线。为什么最佳直线经过平均位置？",
     nodes: routeNodes("ai-route"),
-    finish: "statistics",
-    prompts: [
-      "把两项观测指标写成一个向量，说明每个分量的单位。相加时要对应同一指标。",
-      "选定基底，再给同一个向量写坐标。改变基底时，坐标可以改变，所表示的向量保持相同。",
-      "用数量积把两项观测和两项权重合成预测分数。改变一个权重时，哪一部分预测会改变？",
-      "固定斜率，轻轻改变截距。比较前后的误差平方和，说明差商的自变量究竟是什么。",
-      "把一个残差的平方展开求导，再对全部样本求和。令导数为零时，残差之和恰好为零。",
-      "若每个样本被等可能抽到，均方误差便是平方残差的期望。给样本不同权重时，平均数也随之改变。",
-      "把预测、误差和参数串起来。用三个观测点检验，最优截距为什么使预测直线经过样本中心。",
-    ],
+    finish: "case-statistics",
+    steps: steps["model-fit"],
   },
   {
     id: "turn",
     title: "从一次转动到欧拉公式",
-    question: "怎样用一次乘法记下两个角的和？",
+    question:
+      "在单位圆上从 1 出发，先转 60° 再转 120°，怎样只用一次乘法记录这两步？",
     nodes: [
       "radians",
       "trig-definition",
@@ -72,19 +49,13 @@ export const skyRoutes: SkyRoute[] = [
       "trig-sum",
       "complex-numbers",
     ],
-    finish: "rotation",
-    prompts: [
-      "用弧长除以半径来量角。单位圆上转半圈走了多长，和用角度制记录时有何关系？",
-      "写出一个圆上点的横、纵坐标。把转角增加四分之一圈，看两个坐标怎样互换和变号。",
-      "把点到圆心的距离写成三角函数的平方和，说明模长为什么始终为 1。",
-      "把两角和公式的余弦、正弦排成一对。观察里面的乘积和一正一负的符号。",
-      "展开两个单位复数的乘积。分别比较实部与虚部，再把角度和取为半圈。",
-    ],
+    finish: "case-rotation",
+    steps: steps["turn"],
   },
   {
     id: "chord",
     title: "从坐标到弦中点",
-    question: "不算两个交点，也能找到弦的中点吗？",
+    question: "平移直线 y=x/2+b 让它扫过椭圆 x²/4+y²=1。整束弦的中点在哪里？",
     nodes: [
       "line-equations",
       "ellipse",
@@ -92,19 +63,13 @@ export const skyRoutes: SkyRoute[] = [
       "conic-chords",
       "locus",
     ],
-    finish: "conics",
-    prompts: [
-      "用 y = kx + b 表示一束平行线。分别调 k 与 b，看看哪一个参数控制方向。",
-      "从椭圆方程读出两个半轴。先取一条水平弦，借对称性猜中点在哪里。",
-      "联立直线与椭圆方程得到二次式。先判断是否有两个不同的实根，再谈一条弦。",
-      "分别写出两个端点的方程并作差，用坐标和表示中点、坐标差表示弦的方向。",
-      "写出中点所在直线，再从判别式补上端点范围。检验轨迹上的每个点是否真的可取。",
-    ],
+    finish: "case-conics",
+    steps: steps["chord"],
   },
   {
     id: "fixed",
     title: "从递推到达标次数",
-    question: "每轮补上一部分缺口，哪一轮第一次达标？",
+    question: "从空电量开始，每轮补上剩余缺口的一半。至少达到 99% 需要几轮？",
     nodes: [
       "sequences",
       "geometric-sequence",
@@ -112,13 +77,11 @@ export const skyRoutes: SkyRoute[] = [
       "logarithms",
       "induction",
     ],
-    finish: "series",
-    prompts: [
-      "明确第 0 轮与第 1 轮的区别。先算前两轮已有多少、还差多少。",
-      "对相邻两次缺口做除法。写出公比，保留初始缺口这个系数。",
-      "解 L = qL + c，再从递推的两端同时减去 L。检查新数列的符号和初值。",
-      "把达到阈值写成指数不等式。底数小于 1 时留意方向，最后回到整数轮数。",
-      "先验证第 0 轮，再用通项推出下一轮的式子。这两步能把有限次试算推广到所有轮数。",
-    ],
+    finish: "case-series",
+    steps: steps["fixed"],
   },
+{id:"dihedral",title:"从公共棱到指定二面角",question:"两个半平面的公共棱是 x 轴，分别经过 C′=(3,1,0)、D′=(−2,−1,1)。怎样保留朝向，求出指定的角？",finish:"problem-dihedral",nodes:["space-axioms", "space-perpendicular", "space-vectors", "vector-dot", "space-angles", "plane-normals"],steps:steps["dihedral"]},
+{id:"bounded-count",title:"从有界计数到三个骰子的和",question:"三枚独立公平骰子的点数和为 10。哪些结果等可能，怎样数出真正可取的那些？",finish:"problem-dice",nodes:["counting-principles", "permutations", "combinations", "binomial-theorem", "events"],steps:steps["bounded-count"]},
+{id:"weighted-groups",title:"从分层抽样到合并比例",question:"容易题甲 9/10、乙 80/100，困难题甲 30/100、乙 2/10。怎样比较两人的总体表现？",finish:"problem-pooling",nodes:["sampling-high", "statistics-high", "conditional-probability", "total-bayes", "correlation", "modeling-high"],steps:steps["weighted-groups"]},
+{id:"universal",title:"从全称命题到参数边界",question:"要求 x²−2ax+b 在 [0,2] 上恒非负。参数平面上应当取哪一侧？",finish:"problem-envelope",nodes:["logic", "quantifiers", "set-operations", "function-transforms", "quadratic-inequalities", "derivative-optimization"],steps:steps["universal"]},
 ];

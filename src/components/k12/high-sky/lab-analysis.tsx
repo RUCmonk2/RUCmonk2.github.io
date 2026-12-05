@@ -1,6 +1,4 @@
 "use client";
-import { useState } from "react";
-
 import {
   Axes,
   curve,
@@ -15,9 +13,10 @@ import {
   Segment,
   Slider,
 } from "./lab-kit";
+import { useReadingValue } from "./reading-values";
 
 export function ReasonLab() {
-  const [t, setT] = useState(0);
+  const [t, setT] = useReadingValue("ReasonLab.t", 0);
   const sx = (v: number) => 48 + (v + 3) * 36;
   const valid = t >= -1 && t + 2 < 4;
   const caption = valid
@@ -113,7 +112,7 @@ export function ReasonLab() {
   );
 }
 export function FunctionsLab() {
-  const [h, setH] = useState(0.5);
+  const [h, setH] = useReadingValue("FunctionsLab.h", 0.5);
   const sx = (x: number) => 210 + x * 78,
     sy = (y: number) => 188 - y * 48;
   const roots =
@@ -183,7 +182,7 @@ export function FunctionsLab() {
   );
 }
 export function SlopesLab() {
-  const [ratio, setRatio] = useState(1);
+  const [ratio, setRatio] = useReadingValue("SlopesLab.ratio", 1);
   const a = ratio / Math.E,
     x0 = 1 / a;
   const sx = (x: number) => 43 + x * 54,
@@ -264,7 +263,7 @@ export function SlopesLab() {
   );
 }
 export function SeriesLab() {
-  const [round, setRound] = useState(4);
+  const [round, setRound] = useReadingValue("SeriesLab.round", 4);
   const sx = (n: number) => 42 + n * 34,
     sy = (fraction: number) => 210 - fraction * 170;
   const amount = 1 - 2 ** -round;

@@ -1,14 +1,9 @@
 "use client";
 import { Search } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  constellations,
-  groupForStar,
-  observationHref,
-  skyStars,
-} from "@/data/k12/high-sky";
+import { constellations, groupForStar, skyStars } from "@/data/k12/high-sky";
+import { skyStudies } from "@/data/k12/sky-studies";
 
 const keywords: Record<string, string> = {
   reason: "区间 包含 量词 充分条件 必要条件",
@@ -24,13 +19,7 @@ const keywords: Record<string, string> = {
   statistics: "最小二乘法 回归线 平方误差 残差 样本中心",
   models: "建模 拟合 预测 留出验证 误差区间 指数增长",
 };
-export function SkySearch({
-  prefix,
-  onSelect,
-}: {
-  prefix: string;
-  onSelect: (id: string) => void;
-}) {
+export function SkySearch({ onSelect }: { onSelect: (id: string) => void }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -42,8 +31,13 @@ export function SkySearch({
       .includes(term),
   );
   const fields = constellations.filter((g) => g.title.includes(term));
-  const investigations = constellations.filter((g) =>
-    (g.title + g.summary + g.question + keywords[g.id])
+  const investigations = skyStudies.filter((g) =>
+    (
+      g.label +
+      g.title +
+      g.question +
+      (g.source === "observations" ? keywords[g.field] : "")
+    )
       .toLocaleLowerCase()
       .includes(term),
   );
@@ -127,7 +121,7 @@ export function SkySearch({
         >
           <p role="status">
             {fields.length} 个星座 · {matched.length} 个知识点 ·{" "}
-            {investigations.length} 篇观测手记
+            {investigations.length} 道综合问题
           </p>
           {fields.map((g) => (
             <button key={g.id} onClick={() => choose("sky-" + g.id)}>
@@ -142,10 +136,10 @@ export function SkySearch({
             </button>
           ))}
           {investigations.map((g) => (
-            <Link key={g.id} href={prefix + observationHref(g.id)}>
-              {g.question}
-              <small>观测手记</small>
-            </Link>
+            <button key={g.id} onClick={() => choose(g.id)}>
+              {g.title}
+              <small>综合问题</small>
+            </button>
           ))}
           {!fields.length && !matched.length && !investigations.length && (
             <p>换个短词试试，如「向量」或「复数」。</p>

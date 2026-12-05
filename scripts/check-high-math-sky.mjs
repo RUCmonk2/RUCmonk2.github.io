@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import matter from "gray-matter";
@@ -17,16 +17,7 @@ const { constellations, skyStars, skyBridges, companionLinks } =
   await jiti.import("../src/data/k12/high-sky.ts");
 const { skyRoutes } = await jiti.import("../src/data/k12/high-sky-routes.ts");
 const { k12Topics, k12Routes } = await jiti.import("../src/data/k12/index.ts");
-const {
-  basisAt,
-  celestialFields,
-  dot3,
-  greatArc,
-  labelOffsets,
-  project,
-  projectedPath,
-  vectorAt,
-} = await jiti.import("../src/components/k12/high-sky/celestial-geometry.ts");
+const { mathCosmos: sky } = await jiti.import("../src/data/k12/math-cosmos.ts");
 const checks = JSON.parse(
   readFileSync("src/data/k12/high-sky-checks.json", "utf8"),
 );
@@ -77,12 +68,6 @@ for (const group of constellations) {
     skyBridges.some(([a, b]) => a === group.id || b === group.id),
     group.id + " has no neighbor",
   );
-  for (const p of [
-    group.point,
-    group.mobile,
-    ...group.stars.map((s) => s.point),
-  ])
-    assert(p.every((n) => Number.isFinite(n) && n >= 0 && n <= 100));
 }
 const authored = unified().use(remarkParse).use(remarkMath);
 let formulaCount = 0;
@@ -111,9 +96,37 @@ for (const [id, card] of Object.entries(checks)) {
   for (const field of ["question", "hint", "solution"])
     validateMarkdown(card[field], id + " " + field);
 }
-for (const group of constellations) {
+const { skyStudies, studySlug, problemStudies } = await jiti.import(
+  "../src/data/k12/sky-studies.ts",
+);
+const { skyInquiries } = await jiti.import("../src/data/k12/sky-inquiries.ts");
+assert.deepEqual(Object.keys(skyInquiries).sort(), expected);
+for (const id of expected) assert(sky.nodes.has(id), "No placement for " + id);
+for (const study of skyStudies) assert(sky.nodes.has(study.id), study.id);
+assert.deepEqual(
+  readdirSync("content/k12/problems")
+    .filter((s) => s.endsWith(".md"))
+    .sort(),
+  problemStudies.map((s) => s.id + ".md").sort(),
+);
+for (const field of constellations) {
+  const md = readFileSync(
+    "content/k12/field-notes/" + field.id + ".md",
+    "utf8",
+  );
+  validateMarkdown(md, field.id + " opening");
+  for (const [, anchor] of md.matchAll(/\]\(#([^)]+)\)/g))
+    assert(sky.nodes.has(anchor), field.id + " broken link to " + anchor);
+}
+for (const study of skyStudies) {
+  const group = { id: studySlug(study) };
+  for (const [k, why] of study.connections)
+    assert(skyStars.has(k) && why.length > 8);
   const { content, data } = matter(
-    readFileSync("content/k12/observations/" + group.id + ".md", "utf8"),
+    readFileSync(
+      "content/k12/" + study.source + "/" + group.id + ".md",
+      "utf8",
+    ),
   );
   const [core, further, ...unexpected] = content.split("<!-- further -->");
   assert.equal(unexpected.length, 0, group.id + ": duplicate further reading");
@@ -133,7 +146,7 @@ for (const group of constellations) {
   assert(
     content.indexOf("<!-- transfer -->") < content.indexOf("<!-- solution -->"),
   );
-  assert(parts[0].includes("## ") && parts[1].includes("留给你算"));
+  assert(parts[0].includes("## ") && /留给你算|变式/.test(parts[1]));
   assert(
     new Set(data.trail).size === data.trail.length && data.trail.length >= 2,
   );
@@ -143,13 +156,16 @@ for (const group of constellations) {
 }
 for (const route of skyRoutes) {
   assert(
-    fields.has(route.finish) &&
-      route.nodes.length === route.prompts.length &&
+    skyStudies.some((s) => s.id === route.finish) &&
+      route.nodes.length === Object.keys(route.steps).length &&
       new Set(route.nodes).size === route.nodes.length,
     route.id,
   );
-  for (const id of route.nodes)
+  for (const id of route.nodes) {
     assert(skyStars.has(id), route.id + " missing " + id);
+    validateMarkdown(route.steps[id].question, id);
+    validateMarkdown(route.steps[id].solution, id);
+  }
 }
 for (const route of k12Routes.filter((r) => r.stage === "high")) {
   assert(
@@ -158,79 +174,133 @@ for (const route of k12Routes.filter((r) => r.stage === "high")) {
   );
 }
 
-// A two-finger zoom must carry the old midpoint to the new midpoint.
-const { scaleAt, homeCamera, within } = await jiti.import(
-  "../src/components/k12/high-sky/sky-camera.ts",
+const placements = [...sky.fields, ...sky.stars, ...sky.satellites];
+assert.equal(new Set(placements.map((p) => p.id)).size, placements.length);
+assert.deepEqual(
+  new Set(placements.map((p) => p.id)),
+  new Set(sky.nodes.keys()),
 );
-const box = { width: 600, height: 360 };
-const camera = scaleAt(homeCamera, 2, box, { x: 60, y: 20 }, { x: 70, y: 30 });
-assert.deepEqual(camera, { scale: 2, x: -50, y: -10 });
-assert.deepEqual(scaleAt(camera, 0.25, box), homeCamera);
-assert.deepEqual(within({ scale: 2, x: 900, y: -800 }, box), {
-  scale: 2,
-  x: 300,
-  y: -180,
-});
-assert.equal(scaleAt(camera, 12, box).scale, 2.5);
-
-// The observer's meridian must land at the centre regardless of orientation;
-// rotate two neighbouring constellations through the limb and check their paths.
-for (const longitude of [-179, -91, -30, 0, 39, 130, 179]) {
-  for (const latitude of [-80, -30, 0, 31, 80]) {
-    const basis = basisAt({ longitude, latitude }),
-      origin = project(vectorAt(longitude, latitude), basis);
+assert(
+  new Set(sky.fields.map((p) => p.z)).size > 5,
+  "Spatially separated nebulae",
+);
+for (const star of sky.stars)
+  assert(sky.fields.some((f) => f.id === star.field));
+for (const moon of sky.satellites)
+  assert(sky.stars.some((s) => s.id === moon.parent));
+for (const { id, topic } of allStars)
+  for (const prior of topic.prerequisites.filter((k) => skyStars.has(k))) {
     assert(
-      Math.abs(origin.x - 200) < 1e-8 &&
-        Math.abs(origin.y - 200) < 1e-8 &&
-        Math.abs(origin.z - 1) < 1e-8,
+      sky.associations.some(
+        (e) => e.a === prior && e.b === id && e.type === "prerequisite",
+      ),
+      prior + " → " + id,
     );
-    for (const s of celestialFields.flatMap((f) => f.stars)) {
-      const p = project(s.point, basis);
-      assert(Math.abs(dot3(s.point, s.point) - 1) < 1e-8);
-      assert(Math.hypot(p.x - 200, p.y - 200) <= 164 + 1e-7);
+  }
+for (const [a, b] of sky.edges) {
+  assert(sky.nodes.has(a) && sky.nodes.has(b));
+  assert(sky.relations[a + "|" + b]?.zh.length > 4);
+}
+// These checks exercise the same numerical functions used to draw the diagrams.
+const { ssaIntersections, hyperbolaIntersections, alarmInterval } =
+  await jiti.import("../src/lib/math-lab/high-school-problems.ts");
+for (const angle of [15, 30, 60, 90, 120, 150]) {
+  const b = 4,
+    h = b * Math.sin((angle * Math.PI) / 180);
+  for (const a of [h / 2, h, (h + b) / 2, b, b + 0.001, 6]) {
+    const { lengths } = ssaIntersections(angle, b, a);
+    const expectedCount =
+      angle >= 90 ? (a > b ? 1 : 0) : a < h ? 0 : a === h ? 1 : a < b ? 2 : 1;
+    assert.equal(lengths.length, expectedCount, "SSA " + [angle, a]);
+    for (const c of lengths)
+      assert(
+        Math.abs(
+          b * b + c * c - 2 * b * c * Math.cos((angle * Math.PI) / 180) - a * a,
+        ) < 1e-9 && c > 0,
+      );
+  }
+}
+for (const k of [-2, -1.25, -1, -0.5, 0, 0.5, 1, 1.25, 2]) {
+  for (const b of [-1, -0.75, 0, 0.75, 1]) {
+    const { roots, kind } = hyperbolaIntersections(k, b);
+    for (const x of roots) {
+      const y = k * x + b;
+      assert(Math.abs((x - y) * (x + y) - 1) < 1e-9);
     }
-    for (const [a, b] of skyBridges) {
-      const va = celestialFields.find((f) => f.group.id === a).point,
-        vb = celestialFields.find((f) => f.group.id === b).point;
-      const arc = greatArc(va, vb);
-      for (const v of arc) assert(Math.abs(dot3(v, v) - 1) < 1e-8);
-      for (const front of [true, false]) {
-        const d = projectedPath(arc, basis, front);
-        assert(!d || (/^M/.test(d) && !/NaN|Infinity/.test(d)));
-      }
+    if (Math.abs(k) === 1) {
+      assert.equal(roots.length, b === 0 ? 0 : 1);
+      assert.notEqual(kind, "tangent");
     }
   }
 }
-// Sweep the orientations where the hemisphere compresses Chinese labels near its rim.
-for (const width of [268, 340, 490]) {
-  const font = width < 400 ? 12 : 14;
-  for (let longitude = -180; longitude < 180; longitude += 10)
-    for (let latitude = -80; latitude <= 80; latitude += 10) {
-      const basis = basisAt({ longitude, latitude });
-      const marks = celestialFields
-        .map((f) => ({
-          ...project(f.point, basis),
-          id: f.group.id,
-          title: f.group.title,
-        }))
-        .filter((f) => f.z > 0.16);
-      const offsets = labelOffsets(marks, width, font);
-      const boxes = marks.map((m) => ({
-        x: (m.x * width) / 400,
-        y: (m.y * width) / 400 + offsets.get(m.id),
-        width: m.title.length * font + 6,
-      }));
-      for (let i = 0; i < boxes.length; i++)
-        for (const b of boxes.slice(i + 1)) {
-          const a = boxes[i];
-          assert(
-            Math.abs(a.x - b.x) >= (a.width + b.width) / 2 ||
-              Math.abs(a.y - b.y) >= 1.3 * font + 2,
-            "Globe label overlap at " + [width, longitude, latitude],
-          );
-        }
-    }
+assert.equal(hyperbolaIntersections(1.25, 0.75).kind, "tangent");
+assert(
+  Math.abs(
+    hyperbolaIntersections(1 + 1e-10, 1).roots.find((x) => Math.abs(x) < 2) + 1,
+  ) < 1e-8,
+);
+for (const [mode, num, den] of [
+  ["single", 2, 13],
+  ["repeat", 2, 13],
+  ["independent", 36, 47],
+  ["unknown", 16, 115],
+]) {
+  const [lo, hi] = alarmInterval(0.01, mode);
+  assert(Math.abs(lo - num / den) < 1e-12);
+  assert.equal(hi, mode === "unknown" ? 1 : lo);
 }
+const { fitNames } = await jiti.import(
+  "../src/components/cosmos/label-layout.ts",
+);
+const candidates = [
+  {
+    id: "field",
+    box: { left: 10, top: 55, right: 90, bottom: 73 },
+    priority: 4,
+    above: 0,
+  },
+  {
+    id: "star",
+    box: { left: 30, top: 55, right: 100, bottom: 75 },
+    priority: 1,
+    above: -32,
+  },
+];
+assert.equal(fitNames(candidates, 150, 100, []).get("star"), -32);
+assert.equal(
+  fitNames(
+    [
+      {
+        ...candidates.find((x) => x.id === "star"),
+        priority: 200,
+        preferAbove: true,
+      },
+    ],
+    150,
+    100,
+    [],
+  ).get("star"),
+  -32,
+);
+const { pinchProjection } = await jiti.import(
+  "../src/components/cosmos/pinch.ts",
+);
+const pinchBase = { x: 160, y: 210, span: 40, distance: 1000 },
+  fov = Math.tan((21 * Math.PI) / 180);
+for (const span of [10, 40, 80, 200])
+  for (const dx of [-80, 0, 60]) {
+    const end = { x: pinchBase.x + dx, y: pinchBase.y + 32, span };
+    const v = pinchProjection(pinchBase, end, 390, 844, fov, 320, 2400);
+    const s0 = (2 * fov * pinchBase.distance) / 844,
+      s1 = (2 * fov * v.distance) / 844;
+    assert(
+      Math.abs((pinchBase.x - 195) * s0 - (v.right + (end.x - 195) * s1)) <
+        1e-8,
+    );
+    assert(
+      Math.abs((422 - pinchBase.y) * s0 - (v.up + (422 - end.y) * s1)) < 1e-8,
+    );
+  }
 console.log(
-  `High-school star atlas: ${fields.size} constellations, ${allStars.length} lessons and practice cards, ${skyRoutes.length} study routes, ${formulaCount} checked formulas in new content.`,
+  `High-school star atlas: ${fields.size} constellations, ${allStars.length} lessons and practice cards, ${skyRoutes.length} study routes, ${skyStudies.length} studies (${problemStudies.length} problem articles), ${formulaCount} checked formulas in new content.`,
 );

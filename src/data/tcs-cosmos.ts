@@ -1,3 +1,14 @@
+import type {
+  CosmosNebula,
+  CosmosPlanet,
+  CosmosStar,
+} from "@/components/cosmos/model";
+export type {
+  CosmosNebula,
+  CosmosPlanet,
+  CosmosStar,
+  Rgb,
+} from "@/components/cosmos/model";
 import {
   clrsConnections,
   clrsCourses,
@@ -7,38 +18,6 @@ import {
 
 // One shared sky for every lens. Coordinates are world units (≈ px at zoom 1),
 // origin at the centre of the sky. Lenses only change brightness, never position.
-
-export type Rgb = readonly [number, number, number];
-
-export type CosmosNebula = {
-  id: string;
-  x: number;
-  y: number;
-  z: number;
-  r: number;
-  color: Rgb;
-};
-
-export type CosmosStar = {
-  id: string;
-  x: number;
-  y: number;
-  field: string;
-  dz: number;
-  classic?: boolean;
-  /** core radius in px at zoom 1 */
-  size: number;
-  /** 1 = research line (always visible), 2 = main problem, 3 = appears when zoomed in */
-  importance: 1 | 2 | 3;
-};
-
-export type CosmosPlanet = {
-  id: string;
-  parent: string;
-  dx: number;
-  dy: number;
-  exercise?: boolean;
-};
 
 export const cosmosNebulae: readonly CosmosNebula[] = [
   { id: "complexity", x: -40, y: -150, z: 0, r: 300, color: [120, 170, 190] },
