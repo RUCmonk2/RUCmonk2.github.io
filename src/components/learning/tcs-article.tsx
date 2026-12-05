@@ -24,6 +24,7 @@ import {
 } from "./tcs-article-kit";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
 import { TcsPractice } from "./tcs-practice";
+import { TcsPrereqs } from "./tcs-prereqs";
 import { useProgress } from "./tcs-progress";
 
 // The long-form template. Every article follows the same eight beats:
@@ -795,6 +796,7 @@ export function TcsArticle({
         <h1 tabIndex={-1}>{node.title[en ? "en" : "zh"]}</h1>
         <p className="tcs-dek">{body.lede}</p>
         <div className="tcs-meta">{article.meta[k]}</div>
+        <TcsPrereqs id={node.id} en={en} onJump={onJump} />
         {beats.map((beat, i) => (
           <section key={beat.key} data-beat={beat.key}>
             <small className="tcs-beat">

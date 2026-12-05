@@ -305,6 +305,17 @@ export function CosmosStage({
           </div>
         </>
       )}
+      {mode === "3d" && (
+        <button
+          type="button"
+          className="tcs-cosmos-home"
+          data-chrome
+          data-act="home"
+          inert={reading}
+        >
+          {en ? "⌂ Whole map" : "⌂ 回到全图"}
+        </button>
+      )}
       <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
         {mode === "3d"
           ? en

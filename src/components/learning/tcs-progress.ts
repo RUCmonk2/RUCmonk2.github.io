@@ -191,3 +191,69 @@ export function nextStop(
     null
   );
 }
+
+/**
+ * What each star directly builds on: the few earlier stars a reader should be
+ * comfortable with first. Every prerequisite sits earlier on the study path.
+ */
+export const prerequisites: Readonly<Record<string, readonly string[]>> = {
+  "pushdown-automata": ["finite-automata"],
+  "turing-machines": ["pushdown-automata"],
+  "halting-problem": ["turing-machines"],
+  "rice-theorem": ["halting-problem"],
+  kolmogorov: ["halting-problem"],
+  "dynamic-programming": ["shortest-paths"],
+  "max-flow": ["shortest-paths"],
+  "linear-programming": ["max-flow"],
+  "p-vs-np": ["turing-machines"],
+  "sat-completeness": ["p-vs-np"],
+  "two-sat": ["sat-completeness"],
+  "vertex-cover": ["sat-completeness", "linear-programming"],
+  eth: ["sat-completeness"],
+  seth: ["eth"],
+  "descriptive-complexity": ["p-vs-np", "finite-automata"],
+  resolution: ["sat-completeness"],
+  "proof-simplification": ["resolution"],
+  "circuit-lower-bounds": ["p-vs-np"],
+  "boolean-fourier": ["decision-trees"],
+  rectangles: ["communication"],
+  "log-rank": ["rectangles"],
+  index: ["communication"],
+  "prefix-codes": ["entropy"],
+  "information-complexity": ["communication", "entropy"],
+  pit: ["primality"],
+  derandomization: ["pit", "circuit-lower-bounds"],
+  expanders: ["markov-chains"],
+  "interactive-proofs": ["p-vs-np"],
+  "pcp-theorem": [
+    "interactive-proofs",
+    "error-correcting-codes",
+    "sat-completeness",
+  ],
+  "one-way-functions": ["p-vs-np"],
+  "pseudorandom-functions": ["one-way-functions"],
+  "public-key": ["one-way-functions", "primality"],
+  "zero-knowledge": ["interactive-proofs", "one-way-functions"],
+  "lattice-crypto": ["public-key"],
+  "graph-streams": ["index"],
+  "nash-ppad": ["p-vs-np", "linear-programming"],
+  "quantum-shor": ["public-key"],
+};
+
+/** Every star this one rests on, nearest first (direct prerequisites, then theirs). */
+export function ancestors(id: string) {
+  const seen: string[] = [];
+  const queue = [...(prerequisites[id] ?? [])];
+  while (queue.length) {
+    const next = queue.shift()!;
+    if (seen.includes(next)) continue;
+    seen.push(next);
+    queue.push(...(prerequisites[next] ?? []));
+  }
+  return seen;
+}
+
+/** Stars that list this one as a direct prerequisite. */
+export function successors(id: string) {
+  return studyPath.filter((s) => prerequisites[s]?.includes(id));
+}

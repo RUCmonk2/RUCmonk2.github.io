@@ -1510,3 +1510,108 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   content: " ◦";
   color: #9fd8c8;
 }
+
+/* "Back to the whole map": shown once the view has wandered off. */
+.tcs-cosmos-home {
+  all: unset;
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 74px;
+  padding: 7px 16px;
+  border: 1px solid rgba(232, 194, 122, 0.4);
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.6);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--c-paper);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s,
+    border-color 0.2s;
+}
+.tcs-cosmos[data-roamed="true"] .tcs-cosmos-home {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.tcs-cosmos-home:hover,
+.tcs-cosmos-home:focus-visible {
+  border-color: rgba(232, 194, 122, 0.85);
+}
+
+/* "Before you start": prerequisite chain at the head of a long article. */
+.tcs-prereqs {
+  margin: 22px 0 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--r-line);
+  border-left: 3px solid var(--r-gold);
+  border-radius: 8px;
+  background: rgba(184, 135, 58, 0.05);
+}
+.tcs-prereqs[data-ready="false"] {
+  border-left-color: #c0704a;
+  background: rgba(192, 112, 74, 0.06);
+}
+.tcs-prereqs-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.tcs-prereqs-chain > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tcs-prereqs-chain small {
+  flex-basis: 100%;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--r-muted);
+}
+.tcs-prereqs-chain > i {
+  font-style: normal;
+  color: var(--r-muted);
+  padding-bottom: 4px;
+}
+.tcs-prereqs-chain b {
+  font-size: 14px;
+}
+.tcs-prereqs-chain span {
+  font-size: 13px;
+  color: var(--r-muted);
+}
+.tcs-prereqs-chain button {
+  all: unset;
+  cursor: pointer;
+  padding: 3px 11px;
+  border: 1px solid var(--r-line);
+  border-radius: 999px;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+.tcs-prereqs-chain button:hover,
+.tcs-prereqs-chain button:focus-visible {
+  border-color: var(--r-gold);
+}
+.tcs-prereqs-chain button[data-mastery="read"]::before {
+  content: "◐ ";
+  color: #4f8c7d;
+}
+.tcs-prereqs-chain button[data-mastery="mastered"]::before {
+  content: "✦ ";
+  color: var(--r-gold);
+}
+.tcs-prereqs p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--r-muted);
+}

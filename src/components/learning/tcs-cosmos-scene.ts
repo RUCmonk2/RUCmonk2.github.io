@@ -14,7 +14,7 @@ import {
 import { tcsEdges } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
-import { type Mastery, studyPath } from "./tcs-progress";
+import { type Mastery, prerequisites, studyPath } from "./tcs-progress";
 
 /** Per-frame state the scene needs beyond hover/focus: what is open and what is learned. */
 export type SkyExtras = {
@@ -536,6 +536,8 @@ export function createCosmosScene(
   function setSize(width: number, height: number) {
     for (const { line } of links) line.material.resolution.set(width, height);
     trail.material.resolution.set(width, height);
+    lineSize.set(width, height);
+    for (const { line } of roots) line.material.resolution.set(width, height);
   }
 
   // Opening: stars ignite in a wave running outward from the centre of the sky.
@@ -721,6 +723,7 @@ export function createCosmosScene(
       for (const part of comets[flowIndex]) part.material.opacity = 0;
     flush();
     halo(time, extras.selected ?? null, distance);
+    lineage(time, source, extras.progress);
     learned(time, extras.progress, distance);
     if (extras.camera) shower(time, extras.camera);
   }
@@ -757,6 +760,83 @@ export function createCosmosScene(
     crown.scale.set(size, size, 1);
     crown.material.opacity =
       0.55 * grow * THREE.MathUtils.clamp(1600 / distance, 0.4, 1);
+  }
+
+  // The lineage: arcs that climb from a star back through everything it builds on.
+  // Prerequisites already mastered glow gold; the rest stay cool, a hint to go there first.
+  const lineSize = new THREE.Vector2(1, 1);
+  let roots: { line: Line2; depth: number }[] = [];
+  let rootKey: string | null = null;
+  let rootSince = 0;
+  function lineage(
+    time: number,
+    id: string | null,
+    progress: ReadonlyMap<string, Mastery> | undefined,
+  ) {
+    const key = id && prerequisites[id] ? id : null;
+    if (key !== rootKey) {
+      rootKey = key;
+      rootSince = time;
+      for (const { line } of roots) {
+        scene.remove(line);
+        line.geometry.dispose();
+        line.material.dispose();
+      }
+      roots = [];
+      // Breadth-first from the star: depth 1 = direct prerequisites, and so on.
+      const depth = new Map<string, number>(key ? [[key, 0]] : []);
+      const queue = key ? [key] : [];
+      while (queue.length) {
+        const child = queue.shift()!;
+        for (const parent of prerequisites[child] ?? []) {
+          const a = positions.get(parent),
+            b = positions.get(child);
+          if (!a || !b) continue;
+          const d = depth.get(child)! + 1;
+          const mid = a.clone().lerp(b, 0.5);
+          mid.z += a.distanceTo(b) * 0.28;
+          mid.y += a.distanceTo(b) * 0.08;
+          const points = new THREE.QuadraticBezierCurve3(
+            a.clone(),
+            mid,
+            b.clone(),
+          ).getPoints(40);
+          const geometry = new LineGeometry();
+          geometry.setPositions(points.flatMap((p) => [p.x, p.y, p.z]));
+          const line = new Line2(
+            geometry,
+            new LineMaterial({
+              ...additive,
+              color: progress?.get(parent) === "mastered" ? gold : 0x8fd3ee,
+              linewidth: d === 1 ? 2.2 : 1.5,
+              dashed: true,
+              dashSize: 10,
+              gapSize: 7,
+              opacity: 0,
+            }),
+          );
+          line.computeLineDistances();
+          line.material.resolution.copy(lineSize);
+          scene.add(line);
+          roots.push({ line, depth: d });
+          if (!depth.has(parent)) {
+            depth.set(parent, d);
+            queue.push(parent);
+          }
+        }
+      }
+    }
+    // Each generation lights up a beat after the one before, flowing toward the star.
+    for (const { line, depth } of roots) {
+      const u = THREE.MathUtils.smoothstep(
+        time - rootSince - (depth - 1) * 0.28,
+        0,
+        0.6,
+      );
+      line.material.opacity =
+        u * (depth === 1 ? 0.85 : 0.5) * (0.85 + 0.15 * Math.sin(time * 2.4));
+      line.material.dashOffset = -time * 22;
+    }
   }
 
   // The journey: a gold thread through every star learned so far, in study-path order.

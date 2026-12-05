@@ -384,6 +384,7 @@ function explore(
     });
   }
   function home() {
+    roamed(false);
     focused = null;
     focusLink = null;
     touched = false;
@@ -522,6 +523,7 @@ function explore(
       .addScaledVector(right, ((2 * p.x) / width - 1) * camera.aspect * span)
       .addScaledVector(up, (1 - (2 * p.y) / height) * span);
     goal.distance = distance;
+    bound();
   }
   function orbit(dx: number, dy: number) {
     goal.yaw = clamp(goal.yaw - dx * 0.0042, -0.61, 0.61);
@@ -535,6 +537,22 @@ function explore(
         -dx * k,
       )
       .addScaledVector(up.setFromMatrixColumn(camera.matrixWorld, 1), dy * k);
+    bound();
+  }
+  // Keep the look-at point near the map, so a long swipe cannot drift into the void.
+  function bound() {
+    const t = goal.target;
+    t.x = clamp(t.x, homeTarget.x - 1100, homeTarget.x + 1100);
+    t.y = clamp(t.y, homeTarget.y - 760, homeTarget.y + 760);
+    t.z = clamp(t.z, homeTarget.z - 700, homeTarget.z + 700);
+    roamed(true);
+  }
+  // Show the "back to the whole map" button once the reader has wandered off.
+  let wandered = false;
+  function roamed(on: boolean) {
+    if (on === wandered) return;
+    wandered = on;
+    section.dataset.roamed = on ? "true" : "false";
   }
   const ray = new THREE.Raycaster(),
     ndc = new THREE.Vector2(),
@@ -732,6 +750,13 @@ function explore(
       if (act?.dataset.act === "back") home();
       else if (act?.dataset.act === "read" && act.dataset.id)
         props().onSelect(cosmosNodeById.get(act.dataset.id)!);
+    },
+    options,
+  );
+  section.addEventListener(
+    "click",
+    (e) => {
+      if ((e.target as Element).closest("[data-act=home]")) home();
     },
     options,
   );
