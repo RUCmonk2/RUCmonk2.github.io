@@ -751,11 +751,22 @@ function explore(
   section.addEventListener(
     "wheel",
     (e) => {
-      if (!e.ctrlKey || chrome(e.target)) return;
+      if (chrome(e.target)) return;
+      // Inside the sky every wheel belongs to the sky: a two-finger swipe pans
+      // it instead of scrolling the page down to the papers.
       e.preventDefault();
       if (safariScale || touches.size >= 2) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1;
-      zoomAt(Math.exp(clamp(e.deltaY * unit * 0.01, -0.25, 0.25)), local(e));
+      if (e.ctrlKey)
+        zoomAt(Math.exp(clamp(e.deltaY * unit * 0.01, -0.25, 0.25)), local(e));
+      else {
+        touched = true;
+        flight = null;
+        pan(
+          -clamp(e.deltaX * unit, -120, 120),
+          -clamp(e.deltaY * unit, -120, 120),
+        );
+      }
     },
     activeOptions,
   );

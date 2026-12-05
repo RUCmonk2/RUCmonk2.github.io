@@ -308,8 +308,8 @@ export function CosmosStage({
       <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
         {mode === "3d"
           ? en
-            ? "Drag to orbit · Shift-drag to pan · Click a star or link to centre it"
-            : "拖动转向 · Shift 拖动平移 · 点击星或连线居中"
+            ? "Drag to orbit · two-finger swipe to pan · pinch to zoom · click a star to centre it"
+            : "拖动转向 · 双指滑动平移 · 捏合缩放 · 点击星或连线居中"
           : en
             ? "Drag to roam · pinch to zoom · click a star to read"
             : "拖动漫游 · 双指捏合缩放 · 点击星辰深读"}
