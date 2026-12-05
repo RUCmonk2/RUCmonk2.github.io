@@ -20,6 +20,7 @@ import {
   updatePeek,
 } from "./tcs-cosmos-stage";
 import { getProgress } from "./tcs-progress";
+import { getRiverYear } from "./tcs-river";
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const minDistance = 320,
@@ -250,7 +251,12 @@ function explore(
       focused,
       hover ? null : (hoverLink ?? focusLink),
       keep,
-      { selected: props().selected, progress: getProgress(), camera },
+      {
+        selected: props().selected,
+        progress: getProgress(),
+        camera,
+        year: getRiverYear(),
+      },
     );
     try {
       composer.render();

@@ -1699,3 +1699,226 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   font-size: 11px;
   color: rgba(233, 228, 216, 0.55);
 }
+
+/* River of time: a year scrubber that lights the sky star by star. */
+.tcs-cosmos-lens .tcs-cosmos-river-toggle {
+  position: relative;
+  margin-left: 14px;
+}
+.tcs-cosmos-river-toggle::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 2px;
+  bottom: 7px;
+  width: 1px;
+  background: rgba(233, 228, 216, 0.14);
+}
+.tcs-cosmos[data-river="true"] .tcs-cosmos-hint {
+  display: none;
+}
+.tcs-cosmos[data-river="true"] .tcs-cosmos-home {
+  bottom: 252px;
+}
+.tcs-river {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 82px;
+  width: min(720px, calc(100% - 96px));
+  transform: translateX(-50%);
+  padding: 14px 20px 12px;
+  border: 1px solid rgba(232, 194, 122, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 13, 17, 0.55),
+    rgba(10, 13, 17, 0.78)
+  );
+  backdrop-filter: blur(10px);
+  color: var(--c-paper);
+  animation: tcs-river-in 0.5s ease-out;
+  transition: opacity 0.35s;
+}
+@keyframes tcs-river-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+}
+.tcs-cosmos[data-reading="true"] .tcs-river {
+  opacity: 0;
+  pointer-events: none;
+}
+.tcs-river-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.tcs-river-head b {
+  font-family: var(--c-serif);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(232, 194, 122, 0.45);
+}
+.tcs-river-head small {
+  flex: 1;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--c-dim);
+}
+.tcs-river-head button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 12px;
+  border: 1px solid rgba(232, 194, 122, 0.35);
+  border-radius: 999px;
+  font-size: 12.5px;
+  transition: border-color 0.2s;
+}
+.tcs-river-head button:hover,
+.tcs-river-head button:focus-visible {
+  border-color: var(--c-gold);
+}
+.tcs-river-head .tcs-river-close {
+  padding: 4px 9px;
+  border-color: transparent;
+  color: var(--c-dim);
+}
+.tcs-river-track {
+  position: relative;
+  margin: 14px 4px 0;
+  height: 34px;
+}
+.tcs-river-track i {
+  position: absolute;
+  top: 4px;
+  left: calc(var(--u) * 100%);
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: rgba(233, 228, 216, 0.22);
+  transition:
+    background 0.4s,
+    box-shadow 0.4s;
+}
+.tcs-river-track i[data-born="true"] {
+  background: #cfe6ec;
+  box-shadow: 0 0 6px rgba(200, 226, 232, 0.8);
+}
+.tcs-river-track i[data-mastery="mastered"] {
+  background: var(--c-gold);
+  box-shadow: 0 0 6px rgba(232, 194, 122, 0.9);
+}
+.tcs-river-track input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.tcs-river-track input::-webkit-slider-runnable-track {
+  height: 1px;
+  margin-top: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(232, 194, 122, 0.1),
+    rgba(232, 194, 122, 0.55)
+  );
+}
+.tcs-river-track input::-moz-range-track {
+  height: 1px;
+  background: rgba(232, 194, 122, 0.4);
+}
+.tcs-river-track input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  box-shadow: 0 0 12px rgba(232, 194, 122, 0.9);
+}
+.tcs-river-track input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-gold);
+}
+.tcs-river-track input:focus-visible {
+  outline: 1px solid var(--c-gold);
+  outline-offset: 4px;
+}
+.tcs-river-ticks span {
+  position: absolute;
+  top: 18px;
+  left: calc(var(--u) * 100%);
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(233, 228, 216, 0.35);
+}
+.tcs-river-events {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tcs-river-events li {
+  animation: tcs-river-event 0.6s ease-out;
+}
+.tcs-river-events li:not(:first-child) {
+  opacity: 0.55;
+}
+@keyframes tcs-river-event {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.tcs-river-events button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(233, 228, 216, 0.82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.tcs-river-events button:hover em,
+.tcs-river-events button:focus-visible em {
+  border-color: var(--c-gold);
+}
+.tcs-river-events span {
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-gold);
+}
+.tcs-river-events em {
+  margin-right: 8px;
+  padding: 0 7px;
+  border: 1px solid rgba(232, 194, 122, 0.3);
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11.5px;
+  transition: border-color 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcs-river,
+  .tcs-river-events li {
+    animation: none;
+  }
+}

@@ -12,6 +12,7 @@ import {
   researchLens,
 } from "@/data/tcs-cosmos";
 import { tcsEdges } from "@/data/tcs-map";
+import { births } from "@/data/tcs-timeline";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
 import {
@@ -27,6 +28,8 @@ export type SkyExtras = {
   selected?: string | null;
   progress?: ReadonlyMap<string, Mastery>;
   camera?: THREE.Camera;
+  /** The river of time: show only stars born by this year; null shows all. */
+  year?: number | null;
 };
 
 const gold = 0xe8c27a;
@@ -550,11 +553,42 @@ export function createCosmosScene(
   let bornAt: number | null = null,
     age = 99;
   const centre = new THREE.Vector3(20, -30, 0);
-  function ignition(id: string) {
+  function opening(id: string) {
     if (age > 4) return 1;
     const position = positions.get(id);
     const reach = position ? position.distanceTo(centre) : 0;
     return THREE.MathUtils.clamp((age - 0.2 - reach / 1500) / 0.55, 0, 1);
+  }
+  // The river of time: each star eases toward lit once its birth year is reached.
+  // Stars without a dated article stay faint while the river is open.
+  const river = new Map<string, number>();
+  let riverYear: number | null = null;
+  function flowRiver(dt: number, year: number | null | undefined) {
+    riverYear = year ?? null;
+    for (const id of positions.keys()) {
+      const birth = births[id];
+      const target =
+        riverYear === null
+          ? 1
+          : birth === undefined
+            ? 0.3
+            : +(birth <= riverYear);
+      const value = river.get(id) ?? 1;
+      const rate = target > value ? 1.25 : 2.5;
+      river.set(
+        id,
+        value + THREE.MathUtils.clamp(target - value, -rate * dt, rate * dt),
+      );
+    }
+  }
+  /** Rising toward lit after its birth year: drives a flash like the opening ignition. */
+  function birthing(id: string) {
+    if (riverYear === null || births[id] === undefined) return 0;
+    const value = river.get(id) ?? 1;
+    return births[id] <= riverYear && value < 1 ? value : 0;
+  }
+  function ignition(id: string) {
+    return opening(id) * (0.06 + 0.94 * (river.get(id) ?? 1));
   }
   /** A flash as each star catches: 0 before and after, peaking mid-ignition. */
   const flash = (u: number) => (u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0);
@@ -594,6 +628,7 @@ export function createCosmosScene(
     bornAt ??= time;
     age = time - bornAt;
     settle(dt);
+    flowRiver(dt, extras.year);
     const focalCourse = focus ? clrsParent.get(focus) : undefined;
     if (peerKey !== focus) {
       peerKey = focus;
@@ -626,7 +661,7 @@ export function createCosmosScene(
       const hot = star.id === hover || star.id === focus;
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
       const lit = ignition(star.id);
-      const burst = flash(lit);
+      const burst = flash(opening(star.id)) + flash(birthing(star.id));
       star.core.material.opacity = (peers.has(star.id) ? pulse : visible) * lit;
       star.halo.material.opacity = Math.min(
         1,

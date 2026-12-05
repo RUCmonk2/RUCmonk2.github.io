@@ -6,6 +6,7 @@ import {
   type RefObject,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 
 import type { LearningLocale } from "@/data/learning/types";
@@ -25,6 +26,7 @@ import {
   useProgress,
 } from "./tcs-progress";
 import { TcsStudyHud } from "./tcs-study-hud";
+import { TcsTimeRiver } from "./tcs-time-river";
 
 export type CosmosLens = "research" | "classic" | "fields";
 export const cosmosNodeById = new Map(
@@ -173,6 +175,7 @@ export function CosmosStage({
   onClose,
 }: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
   const en = locale === "en";
+  const [river, setRiver] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     panel.current?.scrollTo({ top: readerScroll ?? 0, behavior: "instant" });
@@ -212,6 +215,7 @@ export function CosmosStage({
       className="tcs-cosmos"
       data-mode={mode}
       data-reading={!!selected}
+      data-river={river && mode === "3d"}
       tabIndex={0}
       aria-label={en ? "Explore the TCS sky" : "探索 TCS 星空"}
     >
@@ -351,7 +355,26 @@ export function CosmosStage({
             }
           </button>
         ))}
+        {mode === "3d" && (
+          <button
+            type="button"
+            className="tcs-cosmos-river-toggle"
+            aria-pressed={river}
+            onClick={() => setRiver((v) => !v)}
+          >
+            {en ? "⏳ River of time" : "⏳ 时间之河"}
+          </button>
+        )}
       </div>
+      {mode === "3d" && river && (
+        <TcsTimeRiver
+          en={en}
+          reading={reading}
+          nodes={cosmosNodeById}
+          onSelect={onSelect}
+          onClose={() => setRiver(false)}
+        />
+      )}
       {reading && peers.size > 0 && (
         <nav
           className="clrs-theme-rail"
