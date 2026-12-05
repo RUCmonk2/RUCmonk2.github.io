@@ -14,7 +14,13 @@ import {
 import { tcsEdges } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
-import { type Mastery, prerequisites, studyPath } from "./tcs-progress";
+import {
+  foundation,
+  type Mastery,
+  maxFoundation,
+  prerequisites,
+  studyPath,
+} from "./tcs-progress";
 
 /** Per-frame state the scene needs beyond hover/focus: what is open and what is learned. */
 export type SkyExtras = {
@@ -630,7 +636,13 @@ export function createCosmosScene(
           lit +
           burst * 0.6,
       );
-      const size = star.haloSize * (hot ? 1.35 : 1) * (1 + burst * 1.4);
+      // Foundational stars, the ones much of the map rests on, burn larger.
+      const weight = Math.sqrt((foundation.get(star.id) ?? 0) / maxFoundation);
+      const size =
+        star.haloSize *
+        (1 + 0.45 * weight) *
+        (hot ? 1.35 : 1) *
+        (1 + burst * 1.4);
       star.halo.scale.set(size, size, 1);
       if (star.flare)
         star.flare.material.opacity =

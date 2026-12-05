@@ -10,6 +10,9 @@
   min-height: 560px;
   margin-left: calc(50% - 50vw);
   overflow: hidden;
+  /* clip, unlike hidden, cannot be scrolled: focusing a label near the edge
+     must not slide the whole sky sideways behind the off-screen reader. */
+  overflow: clip;
   background: #06080b;
   color: var(--c-paper);
   cursor: grab;
@@ -1614,4 +1617,85 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   font-size: 13px;
   line-height: 1.6;
   color: var(--r-muted);
+}
+
+/* Study side of the hover card: real counts, your state and the foundation weight. */
+.tcs-peek-study {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 194, 122, 0.16);
+}
+.tcs-cosmos-peek[data-study="true"] .tcs-peek-study {
+  display: block;
+}
+.tcs-peek-study dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+.tcs-peek-study dt {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(233, 228, 216, 0.42);
+}
+.tcs-peek-study dd {
+  margin: 0;
+  font-family: var(--c-serif);
+  font-size: 17px;
+  line-height: 1.3;
+  color: #f3ecdc;
+}
+.tcs-peek-study dd[data-k="state"] {
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: rgba(233, 228, 216, 0.6);
+}
+.tcs-cosmos-peek[data-state="read"] dd[data-k="state"] {
+  color: #9fd8c8;
+}
+.tcs-cosmos-peek[data-state="mastered"] dd[data-k="state"] {
+  color: var(--c-gold);
+}
+.tcs-peek-found {
+  margin-top: 10px;
+  text-align: left;
+}
+.tcs-peek-found i {
+  --level: 0;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+        90deg,
+        rgba(232, 194, 122, 0.9) calc(var(--level) * 20%),
+        transparent 0
+      )
+      0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(233, 228, 216, 0.14) 0 calc(20% - 3px),
+      transparent 0 20%
+    );
+  -webkit-mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(20% - 3px),
+    transparent 0 20%
+  );
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(20% - 3px),
+    transparent 0 20%
+  );
+  box-shadow: 0 0 10px rgba(232, 194, 122, 0.25);
+}
+.tcs-peek-found small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(233, 228, 216, 0.55);
 }

@@ -13,8 +13,17 @@ import { clrsNodes, sameTheme } from "@/data/tcs-clrs";
 import { tcsSatellites } from "@/data/tcs-constellations";
 import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
+import checks from "@/data/tcs-self-checks.json";
 
-import { useProgress } from "./tcs-progress";
+import {
+  dueReviews,
+  foundation,
+  getProgress,
+  maxFoundation,
+  prerequisites,
+  studyPath,
+  useProgress,
+} from "./tcs-progress";
 import { TcsStudyHud } from "./tcs-study-hud";
 
 export type CosmosLens = "research" | "classic" | "fields";
@@ -58,6 +67,12 @@ export function cosmosElements(root: HTMLElement) {
   };
 }
 
+const checkCount = new Map<string, number>();
+for (const { id } of checks as { id: string }[])
+  checkCount.set(id, (checkCount.get(id) ?? 0) + 1);
+// The progress the card was last filled from, so marking a star refreshes it.
+let peekProgress: unknown = null;
+
 export function updatePeek(
   box: HTMLElement,
   id: string | null,
@@ -69,7 +84,12 @@ export function updatePeek(
     box.dataset.on = "false";
     return;
   }
-  if (box.dataset.node !== id || box.lang !== locale) {
+  if (
+    box.dataset.node !== id ||
+    box.lang !== locale ||
+    peekProgress !== getProgress()
+  ) {
+    peekProgress = getProgress();
     box.lang = locale;
     const en = locale === "en";
     const kind = {
@@ -83,6 +103,52 @@ export function updatePeek(
     box.querySelector("em")!.textContent =
       `${kind} · ${degree.get(node.id) ?? 0} ${en ? "links" : "条连线"}`;
     box.dataset.node = node.id;
+    // The study side: real counts from the prerequisite graph, the checks and your progress.
+    const study = studyPath.includes(node.id as never);
+    box.dataset.study = String(study);
+    if (study) {
+      const progress = getProgress();
+      const set = (k: string, text: string) =>
+        (box.querySelector(`[data-k="${k}"]`)!.textContent = text);
+      const weight = foundation.get(node.id) ?? 0;
+      const mastery = progress.get(node.id);
+      set("before", String(prerequisites[node.id]?.length ?? 0));
+      set("supports", String(weight));
+      set("checks", String(checkCount.get(node.id) ?? 0));
+      set(
+        "state",
+        dueReviews(progress).includes(node.id)
+          ? en
+            ? "review"
+            : "该复习"
+          : mastery === "mastered"
+            ? en
+              ? "mastered"
+              : "已掌握"
+            : mastery === "read"
+              ? en
+                ? "read"
+                : "读过"
+              : en
+                ? "new"
+                : "未读",
+      );
+      box.dataset.state = mastery ?? "new";
+      const level = weight ? Math.ceil((5 * weight) / maxFoundation) : 0;
+      box
+        .querySelector<HTMLElement>(".tcs-peek-found i")!
+        .style.setProperty("--level", String(level));
+      set(
+        "found",
+        weight
+          ? en
+            ? `Foundation ${level}/5 · ${weight} stars build on it`
+            : `基础度 ${level}/5 · ${weight} 颗星建立在它之上`
+          : en
+            ? "A frontier star: nothing on the map builds on it yet"
+            : "前沿星：图上还没有星以它为前置",
+      );
+    }
   }
   const left = pos[0] < 380;
   box.dataset.side = left ? "right" : "left";
@@ -198,6 +264,30 @@ export function CosmosStage({
       <div className="tcs-cosmos-peek" data-on="false" aria-hidden="true">
         <b />
         <span />
+        <div className="tcs-peek-study">
+          <dl>
+            <div>
+              <dt>{en ? "Builds on" : "前置"}</dt>
+              <dd data-k="before" />
+            </div>
+            <div>
+              <dt>{en ? "Supports" : "支撑"}</dt>
+              <dd data-k="supports" />
+            </div>
+            <div>
+              <dt>{en ? "Checks" : "自测"}</dt>
+              <dd data-k="checks" />
+            </div>
+            <div>
+              <dt>{en ? "You" : "你"}</dt>
+              <dd data-k="state" />
+            </div>
+          </dl>
+          <div className="tcs-peek-found">
+            <i />
+            <small data-k="found" />
+          </div>
+        </div>
         <em />
       </div>
       <div className="tcs-cosmos-vignette" aria-hidden="true" />

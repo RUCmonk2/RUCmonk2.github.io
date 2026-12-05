@@ -257,3 +257,21 @@ export function ancestors(id: string) {
 export function successors(id: string) {
   return studyPath.filter((s) => prerequisites[s]?.includes(id));
 }
+
+/** How many stars rest on this one, directly or through others: its foundation weight. */
+export const foundation: ReadonlyMap<string, number> = new Map(
+  studyPath.map((id) => {
+    const seen = new Set<string>();
+    const queue = [id as string];
+    while (queue.length) {
+      const next = queue.shift()!;
+      for (const child of successors(next))
+        if (!seen.has(child)) {
+          seen.add(child);
+          queue.push(child);
+        }
+    }
+    return [id, seen.size];
+  }),
+);
+export const maxFoundation = Math.max(...foundation.values(), 1);
