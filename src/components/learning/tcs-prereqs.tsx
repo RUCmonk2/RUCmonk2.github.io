@@ -78,7 +78,7 @@ export function TcsPrereqs({
               : "前置都已掌握，可以放心往下读。"
             : en
               ? `This article assumes ${missing.map(name).join(", ")}. Not marked as mastered yet. If unsure, start there.`
-              : `这一篇默认你已经懂 ${missing.map(name).join("、")}，它还没有标记为已掌握。没把握的话，先去那里。`}
+              : `这一篇要用到 ${missing.map(name).join("、")}，${missing.length > 1 ? "它们" : "它"}还没有标记为已掌握。没把握的话，先去那里。`}
         </p>
       )}
     </aside>
