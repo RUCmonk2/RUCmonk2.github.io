@@ -21,6 +21,14 @@ const observationGuide: Record<string, Guide> = {
     "折叠图像的根数",
     ["function-zeros", "绝对值方程的实根对应水平线与折叠图像的交点。"],
     ["function-transforms", "只翻折在横轴下方的部分，原来重合的两个根要去重。"],
+    [
+      "function-representations",
+      "按平方项减一的符号分段，再把同一条水平线与各段图像分别求交。",
+    ],
+    [
+      "absolute-inequalities",
+      "把水平线以下的部分写成双向不等式，可以看见两个解区间何时接成一个。",
+    ],
   ],
   rotation: [
     "欧拉公式",
@@ -29,6 +37,7 @@ const observationGuide: Record<string, Guide> = {
       "trig-sum",
       "展开两个单位复数的积，实部和虚部分别给出余弦、正弦的和角式。",
     ],
+    ["trig-definition", "单位圆终点的横、纵坐标分别给出复数的实部和虚部。"],
   ],
   vectors: [
     "直径圆",
@@ -37,11 +46,31 @@ const observationGuide: Record<string, Guide> = {
       "circle-equations",
       "以两端点的中点为原点，数量积正好等于到圆心距离的平方减去半径平方。",
     ],
+    [
+      "vectors",
+      "用中点作原点，两条从动点出发的向量可写为同一个位移加上方向相反的半径。",
+    ],
+    [
+      "vector-basis",
+      "坐标平方和表示长度依赖所选基底正交且单位化，换成斜基要补交叉项。",
+    ],
   ],
   space: [
     "截面的距离",
     ["plane-normals", "垂足位于通过顶点、沿截面法向量的直线上。"],
     ["solid-shapes", "同一个四面体换底后体积不变，可以反求到斜面的高。"],
+    [
+      "space-axioms",
+      "三个截点不共线，代入同一个一次方程才足以确定截面所在的平面。",
+    ],
+    [
+      "space-parallel",
+      "把三个截距同乘一个介于零和一之间的数，法向量不变，新旧截面互相平行。",
+    ],
+    [
+      "am-gm",
+      "将两个互为倒数的截距比配成一对，基本不等式给出下界，并确定三个截距相等的取等条件。",
+    ],
   ],
   conics: [
     "平行弦中点",
@@ -66,6 +95,10 @@ const observationGuide: Record<string, Guide> = {
       "derivative-tangent",
       "在最佳常数处既等高又同斜率，可以写出穿过原点的切线。",
     ],
+    [
+      "derivative-inequalities",
+      "先对比值取最大值，再把最大值乘回正数，便能恢复对所有正数成立的不等式。",
+    ],
   ],
   counting: [
     "不相邻选座",
@@ -87,6 +120,10 @@ const observationGuide: Record<string, Guide> = {
     "样本中心与拟合",
     ["regression", "固定斜率时调整截距，误差平方和最小时残差之和为零。"],
     ["vector-dot", "最佳预测的残差向量与常数方向、数据方向都垂直。"],
+    [
+      "math-ai-bridge",
+      "把训练数据和预测排成向量，最小平方损失对应把数据正交投影到全部线性预测组成的平面。",
+    ],
   ],
   models: [
     "留出一次观测",
@@ -94,6 +131,14 @@ const observationGuide: Record<string, Guide> = {
     [
       "modeling-high",
       "把留出的读数连同误差区间一起与预测比较，才知道判断是否稳健。",
+    ],
+    [
+      "function-modeling",
+      "先把固定增量、固定倍率各写成函数，再用同一次新观测比较两条预测。",
+    ],
+    [
+      "inquiry-high",
+      "用建模时留出的一次读数检验预测，把测量误差也计入能否区分模型的判断。",
     ],
   ],
 };
@@ -170,6 +215,10 @@ export const problemStudies: SkyStudy[] = [
         "set-operations",
         "把三个输入区间拆成互不重叠的半开区间，可以避免在相接处重复计数。",
       ],
+      [
+        "function-monotonicity",
+        "每个严格单调区间里至多有一个根；区间的端值决定这一根是否存在。",
+      ],
     ],
   ),
   problem(
@@ -218,6 +267,10 @@ export const problemStudies: SkyStudy[] = [
         "space-vector-metric",
         "减去沿棱方向的分量，可以把不在同一截面内的点转成可比较的方向。",
       ],
+      [
+        "space-perpendicular",
+        "截面必须垂直于公共棱，截出的两条射线才给出题目指定的二面角。",
+      ],
     ],
   ),
   problem(
@@ -236,6 +289,10 @@ export const problemStudies: SkyStudy[] = [
         "同一二次方程既能数出实切线条数，也能还原切点弦与抛物线的交点。",
       ],
       ["locus", "动直线族虽有一个代数定点，能取到的弦还要满足两切点不同。"],
+      [
+        "parabola",
+        "用一个参数同时写出抛物线上切点的两个坐标，把切线问题变成关于切点参数的二次方程。",
+      ],
     ],
   ),
   problem(
@@ -274,6 +331,14 @@ export const problemStudies: SkyStudy[] = [
       [
         "derivative-tangent",
         "当斜率等于已知点处的导数，两处交点合并成一个切点。",
+      ],
+      [
+        "log-functions",
+        "对数只在正半轴有定义。寻找 1 左侧的另一个交点时，要考察输入从正侧趋近零时的函数值。",
+      ],
+      [
+        "derivative-rules",
+        "差函数的导数是 1/x − k。直线斜率 k 为正时它在 1/k 处变号，k 非正时它在正半轴恒正。",
       ],
     ],
   ),
@@ -386,6 +451,10 @@ export const problemStudies: SkyStudy[] = [
       ],
       ["quadratic-inequalities", "抛物线与水平线的交点要经过非负条件筛选。"],
       ["function-zeros", "反代检查能剔除平方引入、符号不符合原式的候选根。"],
+      [
+        "power-functions",
+        "平方根只取非负值，换元后只保留新变量取值范围内的交点。",
+      ],
     ],
   ),
   problem(
@@ -403,6 +472,10 @@ export const problemStudies: SkyStudy[] = [
       [
         "sequences",
         "把自变量限制到整数时刻，会让原来不同的函数在这些输入上重合。",
+      ],
+      [
+        "trig-transform",
+        "解两个余弦值相同的方程，保留同向与反向两族角，再检查每一个整数采样时刻。",
       ],
     ],
   ),
@@ -476,6 +549,10 @@ export const problemStudies: SkyStudy[] = [
         "夹根方法依赖区间连续与异号。缩短区间不能替代存在性论证。",
       ],
       ["sequences", "求根过程给出递推数列，能写出下一项并不保证数列收敛。"],
+      [
+        "derivative-definition",
+        "差商的极限给出切线斜率。沿这条切线走一大步时，被略去的高次项可能很大。",
+      ],
     ],
   ),
   problem(
@@ -527,6 +604,10 @@ export const problemStudies: SkyStudy[] = [
         "两个回归系数的乘积是相关系数的平方，只有完全线性相关时才可能互逆。",
       ],
       ["function-definition", "代数反函数与最优反向预测是两种不同的问题。"],
+      [
+        "data-distributions",
+        "把纵坐标倒序配对，两列数据各自的箱线图都没变，回归斜率却可能由正变负。",
+      ],
     ],
   ),
   problem(
@@ -579,6 +660,10 @@ export const problemStudies: SkyStudy[] = [
         "derivative-tangent",
         "沿曲线对不变的距离和求导，得到切向速度与法向量的正交条件。",
       ],
+      [
+        "vector-applications",
+        "两条焦半径的单位向量之和垂直于切线，沿切线比较分量就能检查光线的方向。",
+      ],
     ],
     "problem-contact",
   ),
@@ -623,6 +708,14 @@ export const problemStudies: SkyStudy[] = [
         "independence",
         "单次抛掷彼此独立，相邻两个长度为二的窗口却共享一次结果。",
       ],
+      [
+        "binomial-distribution",
+        "三抛里的正面总数服从二项分布；在正面数相同的序列中，正面是否相邻还由顺序决定。",
+      ],
+      [
+        "probability-modeling",
+        "模拟等待时间时应记录每次完整等待；固定截止时刻并剔除未完成的轮次会偏向较短的等待。",
+      ],
     ],
     "problem-first-red",
   ),
@@ -644,6 +737,10 @@ export const problemStudies: SkyStudy[] = [
       [
         "random-variables",
         "用两个对称端点和一个中心点构造分布列，可以检查上界是否可达。",
+      ],
+      [
+        "statistics-high",
+        "把每个取值减去均值再除以标准差，就能在同一尺度上比较两种分布的尾部。",
       ],
     ],
     "case-statistics",

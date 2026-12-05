@@ -118,6 +118,14 @@ for (const field of constellations) {
   for (const [, anchor] of md.matchAll(/\]\(#([^)]+)\)/g))
     assert(sky.nodes.has(anchor), field.id + " broken link to " + anchor);
 }
+const appliedLessons = new Set(
+  skyStudies.flatMap((study) => study.connections.map(([lesson]) => lesson)),
+);
+assert.deepEqual(
+  [...appliedLessons].sort(),
+  expected,
+  "Every high-school concept leads to a worked study that actually uses it",
+);
 for (const study of skyStudies) {
   const group = { id: studySlug(study) };
   for (const [k, why] of study.connections)

@@ -225,7 +225,8 @@ export function createCosmosScene(
   });
 
   // Register the texture and mesh immediately, including while the image is loading.
-  const backdrop = new THREE.TextureLoader().load(atlas.background);
+  const loader = new THREE.TextureLoader();
+  const backdrop = loader.load(atlas.background);
   backdrop.colorSpace = THREE.SRGBColorSpace;
   // A full inside-out sphere that rides with the camera, so no edge is ever visible.
   // One mirrored tile spans 180°, centred straight ahead; the seams sit at ±90° and
@@ -246,6 +247,24 @@ export function createCosmosScene(
   );
   dome.renderOrder = -1;
   scene.add(dome);
+  const skyFigures = (atlas.skyFigures ?? []).map((figure) => {
+    const map = loader.load(figure.image);
+    map.colorSpace = THREE.SRGBColorSpace;
+    textures.add(map);
+    const art = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map,
+        transparent: true,
+        opacity: 0.33,
+        fog: false,
+        depthWrite: false,
+      }),
+    );
+    art.position.set(...figure.position);
+    art.scale.set(...figure.size, 1);
+    scene.add(art);
+    return art;
+  });
   const dust = makeDust(random, pixelRatio);
   scene.add(dust);
 
@@ -639,6 +658,7 @@ export function createCosmosScene(
     planets,
     links,
     dome,
+    skyFigures,
     starById,
     brightness,
     moveStar,

@@ -89,14 +89,25 @@ export function EllipseLightLab() {
             color={pale}
             dash
           />
-          <path
-            d={`M${sx(-c)} ${sy(0)}L${sx(x)} ${sy(y)}L${sx(c)} ${sy(0)}`}
-            stroke={gold}
-            strokeWidth="2"
-            fill="none"
-            markerMid={`url(#${arrow})`}
-            markerEnd={`url(#${arrow})`}
-          />
+          {[
+            [
+              [-c, 0],
+              [x, y],
+            ],
+            [
+              [x, y],
+              [c, 0],
+            ],
+          ].map(([[x0, y0], [x1, y1]], leg) => (
+            <polyline
+              key={leg}
+              points={`${sx(x0)},${sy(y0)} ${sx((x0 + x1) / 2)},${sy((y0 + y1) / 2)} ${sx(x1)},${sy(y1)}`}
+              stroke={gold}
+              strokeWidth="2"
+              fill="none"
+              markerMid={`url(#${arrow})`}
+            />
+          ))}
           {construction && (
             <>
               <Segment

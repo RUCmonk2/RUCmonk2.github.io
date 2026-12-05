@@ -65,6 +65,11 @@ export type CosmosAtlas = {
   lensNames: Record<CosmosLens, Localized>;
   name: Localized;
   background: string;
+  skyFigures?: readonly {
+    image: string;
+    position: readonly [number, number, number];
+    size: readonly [number, number];
+  }[];
   indexHref: string;
   prerequisiteHeading?: Localized;
 };

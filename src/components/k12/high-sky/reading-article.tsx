@@ -1,5 +1,11 @@
 "use client";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { skyStars } from "@/data/k12/high-sky";
 import { mathCosmos } from "@/data/k12/math-cosmos";
@@ -58,6 +64,18 @@ export function ReadingArticle({
   const previous = entry?.from
     ? mathCosmos.nodes.get(nodeId(entry.from))
     : undefined;
+  useLayoutEffect(() => {
+    const article = root.current;
+    const title = article?.querySelector("h1");
+    if (!article || !title) return;
+    // On entry the focus card becomes inert and the sheet becomes visible.
+    // Focus the mounted title after those changes reach the browser.
+    const frame = requestAnimationFrame(() => {
+      if (!article.contains(document.activeElement))
+        title.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   useEffect(() => {
     const article = root.current,
       panel = article?.closest<HTMLElement>(".tcs-cosmos-reader");

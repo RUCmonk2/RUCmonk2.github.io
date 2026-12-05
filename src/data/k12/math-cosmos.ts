@@ -149,7 +149,8 @@ for (const [a, b, reason] of studyConnections) {
 }
 export const mathCosmos: CosmosAtlas = {
   separateLabels: true,
-  fullWidthReaderBelow:720,arrowKeys:"orbit",
+  fullWidthReaderBelow: 720,
+  arrowKeys: "orbit",
   fields,
   stars,
   satellites,
@@ -174,6 +175,18 @@ export const mathCosmos: CosmosAtlas = {
         : "综合问题",
   name: { zh: "探索高中数学三维星空", en: "Explore the mathematics sky" },
   indexHref: "#learning-index",
-  prerequisiteHeading:{zh:"建议先读",en:"Read first"},
+  prerequisiteHeading: { zh: "建议先读", en: "Read first" },
   background: "/images/tcs-ink-nebula.webp",
+  skyFigures: [
+    {
+      image: "/images/k12/sky-unit-circle.webp",
+      position: [1090, 310, -820],
+      size: [540, 371.25],
+    },
+    {
+      image: "/images/k12/sky-foci.webp",
+      position: [-1060, -655, -1000],
+      size: [565, 388.4375],
+    },
+  ],
 };

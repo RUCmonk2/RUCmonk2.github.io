@@ -1,4 +1,5 @@
 .math-cosmos .tcs-cosmos-reader {
+  --note-bg: var(--r-paper);
   --note-paper: var(--r-paper);
   --note-ink: var(--r-text);
   --note-muted: var(--r-muted);
@@ -209,7 +210,7 @@
 .math-sky-formula p {
   font-size: 13px;
   line-height: 1.8;
-  color: var(--r-muted);
+  color: #605a50;
   margin: 6px 0 0;
 }
 .math-sky-article .hs-connections ul {

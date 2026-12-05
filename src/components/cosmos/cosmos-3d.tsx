@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -992,7 +992,14 @@ function explore(
   window.addEventListener(
     "keydown",
     (e) => {
-      if (e.defaultPrevented || !inView || document.hidden) return;
+      if (e.defaultPrevented || document.hidden) return;
+      if (!inView) {
+        // Opening a sheet scrolls the stage into view synchronously. The
+        // intersection observer can still describe the previous scroll position.
+        if (e.key !== "Escape" || !props().selected) return;
+        const { top, bottom } = section.getBoundingClientRect();
+        if (bottom <= 0 || top >= window.innerHeight) return;
+      }
       if (e.key === "Escape") {
         clearTap();
         if (props().selected) props().onClose?.();
@@ -1059,7 +1066,7 @@ export default function Cosmos3D(
   const hasFallback = !!props.fallbackView;
   const wake = useRef<null | (() => void)>(null);
   const latest = useRef(props);
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current = props;
     wake.current?.();
   }, [props]);

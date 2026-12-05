@@ -6,7 +6,7 @@ import "katex/dist/katex.min.css";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import type { CosmosLens } from "@/components/cosmos/model";
 import { k12LessonHref, k12LevelLabel } from "@/data/k12";
@@ -87,10 +87,7 @@ export function HighSky({ locale }: { locale: "zh" | "en" }) {
     : constellations.find((g) => "sky-" + g.id === id || g.id === study?.field);
   const [readingHistory] = useState<ReadingHistory>(() => new Map());
   const [lens, setLens] = useState<CosmosLens>("research");
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (node) title.current?.focus({ preventScroll: true });
-  }, [node]);
+
   function select(next: string) {
     navigate(
       route?.nodes.includes(next) ? "via-" + route.id + "/" + next : next,
@@ -125,9 +122,7 @@ export function HighSky({ locale }: { locale: "zh" | "en" }) {
                   ? "综合问题"
                   : "知识分支"}
             </span>
-            <h1 tabIndex={-1} ref={title}>
-              {node.title.zh}
-            </h1>
+            <h1 tabIndex={-1}>{node.title.zh}</h1>
           </header>
           {route && (
             <StudyRoute

@@ -47,6 +47,28 @@ export function projectedRenderer(
     },
     render() {
       pen.clearRect(0, 0, w, h);
+      for (const figure of sky.skyFigures) {
+        const texture = figure.material.map?.image;
+        if (!(texture instanceof HTMLImageElement) || !texture.naturalWidth)
+          continue;
+        const q = project(figure.position);
+        if (!q.visible) continue;
+        const depth = -pos
+          .copy(figure.position)
+          .applyMatrix4(camera.matrixWorldInverse).z;
+        const pixels = (h * camera.projectionMatrix.elements[5]) / (2 * depth);
+        const width = figure.scale.x * pixels,
+          height = figure.scale.y * pixels;
+        pen.globalAlpha = figure.material.opacity;
+        pen.drawImage(
+          texture,
+          q.x - width / 2,
+          q.y - height / 2,
+          width,
+          height,
+        );
+      }
+      pen.globalAlpha = 1;
       pen.fillStyle = "rgba(218,229,235,.42)";
       for (const p of dust) {
         const q = project(p);
