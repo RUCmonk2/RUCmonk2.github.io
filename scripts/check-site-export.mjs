@@ -88,6 +88,58 @@ for (const topic of k12Topics) {
     "Stale K12 lesson: " + topic.id,
   );
 }
+// The two mathematics readers share the same authored text. Verify a local
+// export contains each lazy reading packet as well as each standalone page.
+const { skyStudies, studySlug } = await jiti.import(
+  "../src/data/k12/sky-studies.ts",
+);
+const { readMathStudy } = await jiti.import("../src/lib/math-study-note.ts");
+const { constellations } = await jiti.import("../src/data/k12/high-sky.ts");
+for (const study of skyStudies) {
+  const slug = studySlug(study);
+  const packet = JSON.parse(
+    readFileSync(
+      path.join(root, "assets/k12-lessons/sky", study.id + ".json"),
+      "utf8",
+    ),
+  );
+  const source = readFileSync(
+    path.join("content/k12", study.source, slug + ".md"),
+    "utf8",
+  );
+  assert.deepEqual(
+    packet,
+    readMathStudy(source),
+    "Stale mathematics study: " + study.id,
+  );
+  for (const prefix of ["", "en/"])
+    assert(
+      existsSync(
+        path.join(
+          root,
+          prefix + "learning/k12/observations",
+          slug,
+          "index.html",
+        ),
+      ),
+      slug,
+    );
+}
+for (const field of constellations) {
+  const packet = JSON.parse(
+    readFileSync(
+      path.join(root, "assets/k12-lessons/sky", "sky-" + field.id + ".json"),
+      "utf8",
+    ),
+  );
+  assert.equal(
+    packet.body,
+    readFileSync(
+      path.join("content/k12/field-notes", field.id + ".md"),
+      "utf8",
+    ),
+  );
+}
 function isAtlasSelection(url, fragment) {
   const pathname = url.pathname.replace(/^\/en(?=\/)/, "").replace(/\/$/, "");
   const nodes =

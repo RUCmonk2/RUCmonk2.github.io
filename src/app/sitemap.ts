@@ -2,6 +2,8 @@ import { MetadataRoute } from "next";
 
 import { courseAtlases } from "@/data/course-maps";
 import { k12Atlases, k12LessonHref, k12Topics, k12Updated } from "@/data/k12";
+import { highSkyUpdated, observationHref } from "@/data/k12/high-sky";
+import { skyStudies, studySlug } from "@/data/k12/sky-studies";
 import { schoolSubjects, subjectHref } from "@/data/k12-subjects";
 import { subjectAtlases } from "@/data/k12-subjects/atlas";
 import { chapterPath, learningCourses } from "@/data/learning";
@@ -129,6 +131,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...catalogPages,
     ...courseMapPages,
+    ...LOCALES.flatMap((locale) =>
+      skyStudies.map((study) => ({
+        url:
+          siteUrl +
+          localePathPrefix(locale) +
+          observationHref(studySlug(study)),
+        lastModified: new Date(highSkyUpdated),
+        changeFrequency: "monthly" as const,
+        priority: 0.5,
+      })),
+    ),
     ...LOCALES.map((locale) => ({
       url: siteUrl + localePathPrefix(locale) + physicsFormulaHref,
       lastModified: new Date(physicsFormulaUpdated),
@@ -189,7 +202,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         "/learning/math-lab/factorization",
       ].map((href) => ({
         url: siteUrl + localePathPrefix(locale) + href,
-        lastModified: new Date(k12Updated),
+        lastModified: new Date(
+          href === "/learning/k12/high" ? highSkyUpdated : k12Updated,
+        ),
         changeFrequency: "monthly" as const,
         priority: 0.5,
       })),

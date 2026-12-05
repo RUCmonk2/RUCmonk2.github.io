@@ -69,3 +69,14 @@ $\overrightarrow{AC}=\mathbf a+\mathbf b$，反向得到 $\overrightarrow{CA}=-(
 非零向量共线等价于一向量是另一向量的实数倍。零向量在代数上是任意向量的零倍，常按约定视为与任意向量共线，但它没有几何方向，涉及夹角时应排除。
 
 模是非负标量，不是向量本身。三角不等式 $\lVert\mathbf a+\mathbf b\rVert\le\lVert\mathbf a\rVert+\lVert\mathbf b\rVert$ 比较总位移与分段路程，等号对应同向等条件；不能无条件把向量加法转换为模长加法。
+
+## 线段上的点为什么使用和为一的权重
+
+设 $A\ne B$，取任意原点 $O$。若 $\overrightarrow{AP}=t\overrightarrow{AB}$，则
+$$
+\overrightarrow{OP}=\overrightarrow{OA}+t(\overrightarrow{OB}-\overrightarrow{OA})
+=(1-t)\overrightarrow{OA}+t\overrightarrow{OB}.
+$$
+更换原点后，$A$、$B$ 的位置向量都会加上同一个平移量。右侧两系数和为 1，计算出的 $P$ 的位置向量也恰好加上这同一平移量，所表示的几何点不变。
+
+$0\le t\le1$ 给出线段，$t<0$ 落在 $A$ 的外侧，$t>1$ 落在 $B$ 的外侧。若 $A=(1,2)$、$B=(4,-1)$，要求 $AP:PB=2:1$ 且 $P$ 在线段内，则 $t=2/3$，得到 $P=(3,0)$。若只给距离比而不限定在线段内，同一直线上还可能有外分点，不能直接套内分权重。

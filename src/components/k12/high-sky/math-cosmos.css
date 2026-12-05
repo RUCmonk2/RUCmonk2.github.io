@@ -1,0 +1,264 @@
+.math-cosmos .tcs-cosmos-reader {
+  --note-bg: var(--r-paper);
+  --note-paper: var(--r-paper);
+  --note-ink: var(--r-text);
+  --note-muted: var(--r-muted);
+  --note-accent: var(--r-accent);
+  --note-line: var(--r-line);
+  --note-tint: var(--r-paper2);
+}
+.math-sky-article {
+  min-width: 0;
+}
+.math-sky-article :is(.hs-inline-lesson, .math-study, .hs-check) {
+  min-width: 0;
+  max-width: 100%;
+}
+.math-sky-article .hs-inline-lesson {
+  padding: 16px 0;
+}
+.math-sky-article .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+.math-sky-article .hs-lab {
+  margin-inline: 0;
+}
+.math-sky-article details > summary {
+  color: var(--r-accent);
+  cursor: pointer;
+  padding-block: 8px;
+}
+.math-sky-article footer,
+.math-sky-routes,
+.math-sky-index nav,
+.math-sky-family > div {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.math-sky-article footer {
+  margin-top: 28px;
+  padding-top: 15px;
+  border-top: 1px solid var(--r-line);
+}
+.math-sky-links button {
+  display: block;
+  text-align: left;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--r-line);
+  width: 100%;
+}
+.math-sky-links span {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--r-muted);
+}
+.math-sky-family button,
+.math-sky-routes button,
+.math-sky-index-row button,
+.math-sky-article footer a {
+  color: var(--note-accent);
+  text-align: left;
+  text-underline-offset: 4px;
+}
+.math-sky-family button:hover,
+.math-sky-index button:hover {
+  text-decoration: underline;
+}
+.math-sky-index {
+  padding: 52px 0 26px;
+  scroll-margin-top: 80px;
+}
+.math-sky-index header,
+.math-sky-index-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: baseline;
+}
+.math-sky-index h2 {
+  font: 500 32px var(--hs-serif);
+  margin: 0;
+}
+.math-sky-index h3 {
+  font: 500 23px var(--hs-serif);
+  margin: 27px 0 12px;
+  scroll-margin-top: 84px;
+}
+.math-sky-index nav {
+  font-size: 13px;
+  margin: 10px 0;
+  color: var(--note-muted);
+}
+.math-sky-index-row {
+  padding: 14px 0;
+  border-top: 1px solid var(--note-line);
+}
+.math-sky-index-row > button {
+  font-weight: 600;
+  min-width: 7em;
+}
+.math-sky-index-row > div {
+  flex: 1;
+  display: grid;
+  gap: 7px;
+}
+@media (max-width: 720px) {
+  .math-cosmos .tcs-cosmos-reader {
+    inset: 0;
+  }
+  .math-cosmos .tcs-cosmos[data-reading="true"] .tcs-cosmos-back {
+    z-index: 9;
+    left: auto;
+    right: 12px;
+    top: 68px;
+    bottom: auto;
+    background: var(--note-paper, #f4f0e6);
+    color: #304a45;
+    padding: 6px 8px;
+  }
+  .math-cosmos .math-sky-article {
+    padding: 116px 18px 70px;
+  }
+  .math-cosmos .tcs-cosmos-focus {
+    inset: auto 12px 76px;
+    width: auto;
+    transform: none;
+    padding: 14px;
+  }
+  .math-cosmos .tcs-cosmos-papers {
+    display: block;
+    inset: auto 14px 50px auto;
+    font-size: 12px;
+  }
+  .math-sky-index header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .math-sky-index .hs-search {
+    width: 100%;
+    max-width: 100%;
+  }
+  .math-sky-index-row {
+    display: block;
+  }
+  .math-sky-index-row > div {
+    margin-top: 7px;
+  }
+}
+.math-cosmos .tcs-cosmos-star[data-readable="true"] .tcs-cosmos-name {
+  pointer-events: auto;
+}
+.math-cosmos .tcs-cosmos-star[data-readable="false"] .tcs-cosmos-name {
+  pointer-events: none;
+}
+.math-study {
+  container-type: inline-size;
+}
+@container (max-width:630px) {
+  .math-study .hs-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .math-study .hs-lab-plate > svg {
+    min-height: 155px;
+    max-height: 250px;
+  }
+}
+.math-sky-insight {
+  margin-top: 12px !important;
+}
+.math-reading-return {
+  grid-column: 1/-1;
+  justify-self: start;
+  color: var(--r-accent);
+  margin-bottom: -36px;
+  padding: 3px 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1180px) {
+  .math-reading-return {
+    margin-bottom: -30px;
+  }
+}
+@media (max-width: 720px) {
+  .math-cosmos .tcs-cosmos-peek {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .math-cosmos .tcs-cosmos-reader,
+  .math-cosmos .tcs-cosmos-focus {
+    transition: none;
+  }
+}
+.math-sky-formula {
+  margin: 18px 0 20px;
+  padding: 10px 16px;
+  border-left: 2px solid var(--r-gold);
+  background: var(--r-paper2);
+}
+.math-sky-formula .galois-formula {
+  min-width: 0;
+  overflow-x: auto;
+}
+.math-sky-formula p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #605a50;
+  margin: 6px 0 0;
+}
+.math-sky-article .hs-connections ul {
+  list-style: none;
+  padding: 0;
+}
+.math-sky-article .hs-connections li {
+  border-bottom: 1px solid var(--r-line);
+  padding: 7px 0;
+  margin: 0;
+}
+.math-sky-article .hs-connections li span {
+  font-size: 14px;
+  display: block;
+  color: var(--r-muted);
+  margin-top: 4px;
+}
+.math-sky-article :is(.katex-display, .mathmap-notation-scroll):focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+.math-sky-article .math-study-level {
+  font-size: 12px;
+  color: var(--r-muted);
+  margin: 4px 0 13px;
+}
+
+.math-cosmos .tcs-cosmos {
+  min-height: min(100svh, 560px);
+}
+.math-cosmos .tcs-toc {
+  max-height: calc(100svh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.math-cosmos .math-sky-article h1 {
+  font-size: clamp(27px, 4.2vw, 46px);
+  line-height: 1.3;
+}
+.math-cosmos-loading {
+  background:
+    linear-gradient(#06080b99, #06080b99),
+    url("/images/tcs-ink-nebula.webp") center/cover;
+}
+@media (max-width: 720px) {
+  .math-cosmos .tcs-cosmos[data-reading="true"] .tcs-cosmos-labels,
+  .math-cosmos .tcs-cosmos[data-reading="true"] .clrs-theme-rail {
+    visibility: hidden;
+  }
+}

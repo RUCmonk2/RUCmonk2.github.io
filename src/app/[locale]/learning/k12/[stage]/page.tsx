@@ -9,7 +9,9 @@ import { getK12Atlas, type K12Stage, k12Stages } from "@/data/k12";
 import { constructMetadata } from "@/lib/metadata";
 type Props = { params: Promise<{ locale: string; stage: string }> };
 export function generateStaticParams() {
-  return k12Stages.map((stage) => ({ stage: stage.id }));
+  return k12Stages
+    .filter((stage) => stage.id !== "high")
+    .map((stage) => ({ stage: stage.id }));
 }
 export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

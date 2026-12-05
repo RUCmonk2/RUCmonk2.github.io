@@ -62,7 +62,7 @@ export default async function Page({ params }: Props) {
             <div>
               <Link href={prefix + "/learning/k12/" + stage.id}>
                 <Network size={15} />
-                探索知识网
+                {stage.id === "high" ? "探索数学星图" : "探索知识网"}
               </Link>
               <Link
                 href={

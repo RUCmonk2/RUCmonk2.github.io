@@ -1,0 +1,272 @@
+.hs-atlas,
+.hs-observation {
+  --hs-serif: "Songti SC", "Noto Serif CJK SC", STSong, Georgia, serif;
+  --hs-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --hs-night: #0e1924;
+  --hs-gold: #ebc68c;
+  --hs-bronze: color-mix(in srgb, var(--note-warm) 62%, var(--note-ink));
+  --hs-line: #b1c8c927;
+  color: var(--note-ink);
+}
+.hs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--note-muted);
+}
+.hs-search input {
+  font: inherit;
+  font-size: 13px;
+  color: var(--note-ink);
+  background: var(--note-paper);
+}
+.hs-search {
+  position: relative;
+  width: min(380px, 55%);
+  padding: 0 11px;
+  border: 1px solid var(--note-line);
+  background: var(--note-paper);
+  border-radius: 4px;
+}
+.hs-search input {
+  width: 100%;
+  height: 34px;
+  outline-offset: 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+.hs-results {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 5px);
+  inset-inline: 0;
+  padding: 6px;
+  max-height: min(380px, 55svh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--note-line);
+  border-radius: 4px;
+  background: var(--note-paper);
+  box-shadow: 0 12px 24px #11231c21;
+}
+.hs-results p {
+  font-size: 12px;
+  padding: 6px 9px;
+  margin: 0;
+}
+.hs-results button,
+.hs-results a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  padding: 9px;
+  background: transparent;
+  color: var(--note-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.hs-results small {
+  font-size: 10px;
+  flex: none;
+  color: var(--note-muted);
+}
+.hs-results :is(a, button):hover,
+.hs-results :is(a, button):focus {
+  background: var(--note-tint);
+}
+.hs-observation h1,
+.hs-observation h2 {
+  font-family: var(--hs-serif);
+  font-weight: 600;
+}
+.hs-connections {
+  margin-top: 20px;
+}
+.hs-connections h3 {
+  font-size: 12px;
+  font-weight: 550;
+  margin: 14px 0 8px;
+}
+.hs-connections > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hs-connections :is(button, a) {
+  border: 1px solid var(--note-line);
+  background: transparent;
+  color: var(--note-accent);
+  text-decoration: none;
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.hs-connections p {
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 12px 0;
+  color: var(--note-muted);
+}
+.hs-connections p button {
+  margin-right: 6px;
+}
+.hs-inline-lesson {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 0;
+}
+.hs-inline-lesson .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+@media (max-width: 680px) {
+  .hs-search {
+    width: 60%;
+    padding: 0 7px;
+  }
+  .hs-search input {
+    font-size: 12px;
+  }
+  .hs-results {
+    width: min(310px, calc(100vw - 50px));
+    left: auto;
+  }
+}
+.hs-route {
+  margin-bottom: 14px;
+  border-block: 1px solid var(--note-line);
+  padding: 14px 0;
+}
+.hs-route-head,
+.hs-route-head strong,
+.hs-route-step,
+.hs-route-step :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hs-route-head,
+.hs-route-step {
+  justify-content: space-between;
+}
+.hs-route-head strong {
+  font-size: 15px;
+  color: var(--note-accent);
+}
+.hs-route-head button {
+  padding: 6px;
+  color: var(--note-muted);
+}
+.hs-route > p {
+  margin: 3px 0 10px;
+  color: var(--note-muted);
+  font-size: 13px;
+}
+.hs-route ol {
+  display: flex;
+  gap: 6px 9px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.hs-route li button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 5px 7px;
+  border: 1px solid var(--note-line);
+  border-radius: 3px;
+}
+.hs-route li button span {
+  font: 10px var(--hs-mono);
+  color: var(--note-muted);
+}
+.hs-route li button[aria-current="step"] {
+  color: var(--note-accent);
+  background: var(--note-tint);
+  border-color: var(--note-accent);
+}
+.hs-route-step {
+  padding-top: 11px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.hs-route-step :is(button, a) {
+  flex: none;
+  color: var(--note-accent);
+  text-decoration: none;
+}
+@media (max-width: 680px) {
+  .hs-route-step {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+.hs-check {
+  background: var(--note-tint);
+  padding: 13px;
+  margin: 6px 0 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.hs-check h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--note-accent);
+}
+.hs-check p {
+  margin: 4px 0;
+}
+.hs-check details {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.hs-check summary {
+  color: var(--note-accent);
+  cursor: pointer;
+  font-weight: 500;
+}
+.hs-check .katex {
+  font-size: 1.03em;
+}
+.hs-search {
+  min-width: 0;
+}
+.hs-route-anchor {
+  scroll-margin-top: 90px;
+  outline: none;
+}
+.hs-share {
+  font-size: 12px;
+  color: var(--note-muted);
+}
+.hs-share button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hs-share span:not(:empty) {
+  margin-left: 6px;
+  color: var(--note-accent);
+}
+.hs-share label {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.hs-share input {
+  border: 1px solid var(--note-line);
+  color: var(--note-ink);
+  font: 11px var(--hs-mono);
+  padding: 4px;
+}
