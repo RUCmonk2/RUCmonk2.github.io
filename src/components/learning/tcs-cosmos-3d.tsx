@@ -19,6 +19,7 @@ import {
   CosmosStage,
   updatePeek,
 } from "./tcs-cosmos-stage";
+import { getProgress } from "./tcs-progress";
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const minDistance = 320,
@@ -93,6 +94,8 @@ function explore(
   } | null = null;
   // 0 = sky centred in the viewport, 1 = centred in the left reading column (14% of the width).
   let shift = 0;
+  let drift = 0,
+    lastInput = performance.now();
   let shown: string | null | undefined;
   let before: Rig | null = null;
   let keep: Set<string> | null = null;
@@ -127,6 +130,7 @@ function explore(
     planet = false,
   ) {
     const button = labels.get(id)!;
+    alpha *= sky.ignition(id);
     projected.copy(position);
     projected.y += lift;
     projected.project(camera);
@@ -155,6 +159,12 @@ function explore(
       updatePeek(peek, interactive ? id : null, [x, y], props().locale);
   }
 
+  function warp(fov: number) {
+    if (Math.abs(camera.fov - fov) < 0.01) return;
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+
   function draw(now: number) {
     frame = 0;
     syncReading();
@@ -177,8 +187,12 @@ function explore(
         pitch: rig.pitch,
       });
       goal.target.copy(rig.target);
+      // Long flights widen the lens mid-way, like a short jump to warp.
+      const travel = clamp(from.target.distanceTo(to.target) / 1200, 0, 1);
+      warp(42 + 9 * travel * Math.sin(Math.PI * u) ** 2);
       if (u === 1) flight = null;
     } else {
+      warp(42);
       if (!drag && Math.hypot(coast.x, coast.y) > 0.05) {
         if (coast.pan) pan(coast.x, coast.y);
         else orbit(coast.x, coast.y);
@@ -193,11 +207,24 @@ function explore(
       rig.pitch = lerp(rig.pitch, goal.pitch, 0.11);
     }
     parallax.lerp(pointerParallax, 0.04);
+    // Left alone on the overview, the sky slowly sways, like drifting in orbit.
+    const idle =
+      !shown && !flight && !drag && hover === null && now - lastInput > 8000;
+    drift = lerp(drift, idle ? 1 : 0, idle ? 0.006 : 0.08);
+    const t = now / 1000;
     aim(
       camera,
       rig,
-      clamp(rig.yaw + parallax.x, -0.61, 0.61),
-      clamp(rig.pitch + parallax.y, -0.35, 0.35),
+      clamp(
+        rig.yaw + parallax.x + drift * 0.16 * Math.sin(t * 0.07),
+        -0.61,
+        0.61,
+      ),
+      clamp(
+        rig.pitch + parallax.y + drift * 0.05 * Math.sin(t * 0.05 + 1),
+        -0.35,
+        0.35,
+      ),
     );
     if (shift > 0.001)
       camera.setViewOffset(
@@ -223,6 +250,7 @@ function explore(
       focused,
       hover ? null : (hoverLink ?? focusLink),
       keep,
+      { selected: props().selected, progress: getProgress(), camera },
     );
     try {
       composer.render();
@@ -808,6 +836,21 @@ function explore(
     } else if (!frame) frame = requestAnimationFrame(draw);
   }
   resize();
+  // Opening shot: glide in from deep space, unless the page opened on a node.
+  if (!props().selected && !location.hash.slice(1)) {
+    const home = snapshot(rig);
+    Object.assign(rig, {
+      distance: homeDistance * 2.3,
+      yaw: 0.42,
+      pitch: -0.2,
+    });
+    launch(home, 3200, true);
+  }
+  for (const type of ["pointermove", "pointerdown", "wheel", "keydown"])
+    section.addEventListener(type, () => (lastInput = performance.now()), {
+      signal,
+      passive: true,
+    });
   const observer = new ResizeObserver(resize);
   observer.observe(section);
   const visibility = new IntersectionObserver(([entry]) => {

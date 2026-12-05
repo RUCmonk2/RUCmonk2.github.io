@@ -14,6 +14,14 @@ import {
 import { tcsEdges } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
+import { type Mastery, studyPath } from "./tcs-progress";
+
+/** Per-frame state the scene needs beyond hover/focus: what is open and what is learned. */
+export type SkyExtras = {
+  selected?: string | null;
+  progress?: ReadonlyMap<string, Mastery>;
+  camera?: THREE.Camera;
+};
 
 const gold = 0xe8c27a;
 const cool = 0xc8e2e8;
@@ -193,6 +201,48 @@ export function createCosmosScene(
     }
   });
   textures.add(flare);
+  const ring = paintTexture(256, (ctx) => {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.shadowColor = "white";
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(128, 128, 104, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  textures.add(ring);
+  // A dotted orbit, drawn once and spun in the material, marks a mastered star.
+  const orbit = paintTexture(256, (ctx) => {
+    ctx.fillStyle = "white";
+    for (let k = 0; k < 28; k++) {
+      const angle = (k / 28) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(
+        128 + 100 * Math.cos(angle),
+        128 + 100 * Math.sin(angle),
+        k % 7 === 0 ? 7 : 3.2,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  });
+  textures.add(orbit);
+  // A meteor: bright head on the right, tail fading to the left.
+  const streak = paintTexture(256, (ctx) => {
+    const tail = ctx.createLinearGradient(0, 0, 256, 0);
+    tail.addColorStop(0, "rgba(255,255,255,0)");
+    tail.addColorStop(0.85, "rgba(255,244,220,0.55)");
+    tail.addColorStop(1, "rgba(255,255,255,1)");
+    ctx.fillStyle = tail;
+    ctx.beginPath();
+    ctx.moveTo(0, 128);
+    ctx.lineTo(246, 120);
+    ctx.arc(246, 128, 8, -Math.PI / 2, Math.PI / 2);
+    ctx.closePath();
+    ctx.fill();
+  });
+  textures.add(streak);
   const clouds = Array.from({ length: 3 }, () => {
     const texture = cloudTexture(random);
     textures.add(texture);
@@ -355,9 +405,46 @@ export function createCosmosScene(
     ];
   });
   type CosmosLink = (typeof links)[number];
-  const flows = Array.from({ length: 2 }, () =>
-    sprite(glow, 0xffe6b4, 26, new THREE.Vector3()),
+  // Comets run along the links of the hovered or open star: a head and a fading tail.
+  const cometTail = 5;
+  const comets = Array.from({ length: 14 }, () =>
+    Array.from({ length: cometTail }, (_, k) =>
+      sprite(
+        glow,
+        k ? 0xffd79a : 0xfff1d6,
+        26 * (1 - k * 0.15),
+        new THREE.Vector3(),
+      ),
+    ),
   );
+  // The open star: a shockwave when it opens, then a slow halo ring that breathes.
+  const shock = sprite(ring, gold, 1, new THREE.Vector3());
+  const shock2 = sprite(ring, 0xbfe6ff, 1, new THREE.Vector3());
+  const crown = sprite(ring, gold, 1, new THREE.Vector3());
+  for (const item of [shock, shock2, crown]) item.material.opacity = 0;
+  let crownId: string | null = null,
+    crownSince = -10;
+  // Learned stars carry a ring: thin for read, a spinning dotted orbit for mastered.
+  const marks = new Map<string, THREE.Sprite>();
+  // Meteors live in a group that rides with the camera, so they cross the screen.
+  const meteorGroup = new THREE.Group();
+  scene.add(meteorGroup);
+  const meteors = Array.from({ length: 3 }, () => {
+    const object = new THREE.Sprite(
+      new THREE.SpriteMaterial({ ...additive, map: streak, color: 0xfff3dc }),
+    );
+    object.material.opacity = 0;
+    object.center.set(1, 0.5);
+    meteorGroup.add(object);
+    return {
+      object,
+      start: new THREE.Vector3(),
+      velocity: new THREE.Vector3(),
+      born: -10,
+      life: 1,
+      next: 2 + random() * 6,
+    };
+  });
 
   type Star = (typeof stars)[number];
   const neighbours = new Map<string, Star[]>();
@@ -448,7 +535,21 @@ export function createCosmosScene(
   }
   function setSize(width: number, height: number) {
     for (const { line } of links) line.material.resolution.set(width, height);
+    trail.material.resolution.set(width, height);
   }
+
+  // Opening: stars ignite in a wave running outward from the centre of the sky.
+  let bornAt: number | null = null,
+    age = 99;
+  const centre = new THREE.Vector3(20, -30, 0);
+  function ignition(id: string) {
+    if (age > 4) return 1;
+    const position = positions.get(id);
+    const reach = position ? position.distanceTo(centre) : 0;
+    return THREE.MathUtils.clamp((age - 0.2 - reach / 1500) / 0.55, 0, 1);
+  }
+  /** A flash as each star catches: 0 before and after, peaking mid-ignition. */
+  const flash = (u: number) => (u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0);
 
   const brightness = new Map<string, number>();
   const lensValue = (id: string, lens: CosmosLens) => {
@@ -478,9 +579,12 @@ export function createCosmosScene(
     focus: string | null,
     activeLink: CosmosLink | null = null,
     keep: Set<string> | null = null,
+    extras: SkyExtras = {},
   ) {
     const dt = Math.min(1 / 30, Math.max(0, time - lastTime));
     lastTime = time;
+    bornAt ??= time;
+    age = time - bornAt;
     settle(dt);
     const focalCourse = focus ? clrsParent.get(focus) : undefined;
     if (peerKey !== focus) {
@@ -513,21 +617,33 @@ export function createCosmosScene(
         (keep && !keep.has(star.id) ? 0.35 : 1);
       const hot = star.id === hover || star.id === focus;
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
-      star.core.material.opacity = peers.has(star.id) ? pulse : visible;
-      star.halo.material.opacity =
-        (peers.has(star.id) ? pulse : visible) * (hot ? 1 : 0.8) * twinkle;
-      const size = star.haloSize * (hot ? 1.35 : 1);
+      const lit = ignition(star.id);
+      const burst = flash(lit);
+      star.core.material.opacity = (peers.has(star.id) ? pulse : visible) * lit;
+      star.halo.material.opacity = Math.min(
+        1,
+        (peers.has(star.id) ? pulse : visible) *
+          (hot ? 1 : 0.8) *
+          twinkle *
+          lit +
+          burst * 0.6,
+      );
+      const size = star.haloSize * (hot ? 1.35 : 1) * (1 + burst * 1.4);
       star.halo.scale.set(size, size, 1);
-      if (star.flare) star.flare.material.opacity = 0.5 * visible * twinkle;
+      if (star.flare)
+        star.flare.material.opacity =
+          (0.5 * visible * twinkle + burst * 0.8) * lit;
     }
     for (const field of fields) {
       const opacity =
         (lens === "fields" ? 0.13 : 0.085) *
         (0.55 + 0.45 * brightness.get(field.id)!);
+      const dawn = THREE.MathUtils.smoothstep(age, 0, 1.6);
       for (const layer of field.layers)
-        layer.material.opacity = peerFields.has(field.id)
-          ? Math.max(opacity, 0.17 * pulse)
-          : opacity;
+        layer.material.opacity =
+          (peerFields.has(field.id)
+            ? Math.max(opacity, 0.17 * pulse)
+            : opacity) * dawn;
     }
     for (const planet of planets) {
       const amount = Math.min(1, planet.spread);
@@ -539,7 +655,7 @@ export function createCosmosScene(
       else if (planet.id === focus || planet.id === focalCourse)
         planet.dot.material.opacity = 1;
     }
-    const source = hover ?? focus;
+    const source = hover ?? focus ?? extras.selected ?? null;
     let flowIndex = 0;
     for (const field of fields) field.hot = false;
     for (const link of links) {
@@ -582,21 +698,201 @@ export function createCosmosScene(
       line.material.opacity =
         base *
         Math.min(visibility(a, distance), visibility(b, distance)) *
-        (hot ? 1 : Math.min(brightness.get(a) ?? 1, brightness.get(b) ?? 1));
+        (hot ? 1 : Math.min(brightness.get(a) ?? 1, brightness.get(b) ?? 1)) *
+        Math.min(ignition(a), ignition(b));
       if (
         !field &&
         (link === activeLink || a === source || b === source) &&
-        flowIndex < flows.length
+        flowIndex < comets.length
       ) {
-        const u = (time * 0.32 + flowIndex * 0.5) % 1;
-        const flow = flows[flowIndex++];
-        link.curve.getPoint(b === source ? 1 - u : u, flow.position);
-        flow.material.opacity = 0.95;
+        // Comets leave the source star, staggered so neighbouring links don't pulse together.
+        const phase = (time * 0.3 + flowIndex * 0.37) % 1;
+        const comet = comets[flowIndex++];
+        const fade = Math.sin(Math.PI * phase);
+        comet.forEach((part, k) => {
+          const u = Math.max(0, phase - k * 0.022);
+          link.curve.getPoint(b === source ? 1 - u : u, part.position);
+          part.material.opacity =
+            (k ? 0.55 * (1 - k / cometTail) : 0.95) * fade;
+        });
       }
     }
-    for (; flowIndex < flows.length; flowIndex++)
-      flows[flowIndex].material.opacity = 0;
+    for (; flowIndex < comets.length; flowIndex++)
+      for (const part of comets[flowIndex]) part.material.opacity = 0;
     flush();
+    halo(time, extras.selected ?? null, distance);
+    learned(time, extras.progress, distance);
+    if (extras.camera) shower(time, extras.camera);
+  }
+
+  function halo(time: number, id: string | null, distance: number) {
+    if (id !== crownId) {
+      crownId = id;
+      crownSince = time;
+    }
+    const position = id ? positions.get(id) : undefined;
+    if (!position) {
+      for (const item of [shock, shock2, crown]) item.material.opacity = 0;
+      return;
+    }
+    const planet = planetById.get(id!);
+    const base = planet
+      ? planet.exercise
+        ? 30
+        : 48
+      : (starById.get(id!)?.haloSize ?? 60) * 0.9;
+    const age = time - crownSince;
+    // Two shockwaves, a beat apart, race outward and fade.
+    [shock, shock2].forEach((wave, k) => {
+      const u = THREE.MathUtils.clamp((age - k * 0.18) / 1.3, 0, 1);
+      wave.position.copy(position);
+      const size = base * (0.6 + 6 * (1 - (1 - u) ** 3));
+      wave.scale.set(size, size, 1);
+      wave.material.opacity = u > 0 && u < 1 ? 0.9 * (1 - u) ** 1.6 : 0;
+    });
+    const breathe = 1 + 0.06 * Math.sin(time * 2.2);
+    const grow = THREE.MathUtils.smoothstep(age, 0.4, 1.1);
+    const size = base * 1.7 * breathe;
+    crown.position.copy(position);
+    crown.scale.set(size, size, 1);
+    crown.material.opacity =
+      0.55 * grow * THREE.MathUtils.clamp(1600 / distance, 0.4, 1);
+  }
+
+  // The journey: a gold thread through every star learned so far, in study-path order.
+  const trail = new Line2(
+    new LineGeometry(),
+    new LineMaterial({
+      ...additive,
+      color: gold,
+      linewidth: 1.6,
+      dashed: true,
+      dashSize: 14,
+      gapSize: 10,
+      opacity: 0,
+    }),
+  );
+  scene.add(trail);
+  let trailKey = "";
+  function journey(
+    time: number,
+    progress: ReadonlyMap<string, Mastery> | undefined,
+  ) {
+    const stops = studyPath.filter(
+      (id) => progress?.has(id) && positions.has(id),
+    );
+    const key = stops.join("|");
+    if (key !== trailKey) {
+      trailKey = key;
+      if (stops.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(
+          stops.map((id) => positions.get(id)!.clone()),
+          false,
+          "centripetal",
+        );
+        const points = curve.getPoints(stops.length * 24);
+        trail.geometry.dispose();
+        trail.geometry = new LineGeometry();
+        trail.geometry.setPositions(points.flatMap((p) => [p.x, p.y, p.z]));
+        trail.computeLineDistances();
+      }
+    }
+    trail.visible = stops.length >= 2;
+    trail.material.dashOffset = -time * 18;
+    trail.material.opacity =
+      (0.32 + 0.08 * Math.sin(time * 1.7)) *
+      THREE.MathUtils.smoothstep(age, 1.5, 3);
+  }
+
+  function learned(
+    time: number,
+    progress: ReadonlyMap<string, Mastery> | undefined,
+    distance: number,
+  ) {
+    journey(time, progress);
+    for (const [id, mark] of marks)
+      if (!progress?.has(id)) {
+        scene.remove(mark);
+        mark.material.dispose();
+        marks.delete(id);
+      }
+    if (!progress) return;
+    for (const [id, mastery] of progress) {
+      const position = positions.get(id);
+      if (!position) continue;
+      let mark = marks.get(id);
+      const texture = mastery === "mastered" ? orbit : ring;
+      if (!mark || mark.material.map !== texture) {
+        if (mark) {
+          scene.remove(mark);
+          mark.material.dispose();
+        }
+        mark = sprite(
+          texture,
+          mastery === "mastered" ? gold : 0x9fd8c8,
+          1,
+          position,
+        );
+        marks.set(id, mark);
+      }
+      const planet = planetById.get(id);
+      const star = starById.get(id);
+      const base = planet
+        ? planet.exercise
+          ? 22
+          : 34
+        : (star?.size ?? 4) * 14;
+      const size = base * (mastery === "mastered" ? 1.6 : 1);
+      mark.position.copy(position);
+      mark.scale.set(size, size, 1);
+      if (mastery === "mastered") mark.material.rotation = time * 0.25;
+      mark.material.opacity =
+        (mastery === "mastered" ? 0.8 : 0.5) *
+        visibility(id, distance) *
+        (planet ? Math.min(1, planet.spread) : 1);
+    }
+  }
+
+  const local = new THREE.Vector3();
+  function shower(time: number, camera: THREE.Camera) {
+    meteorGroup.position.copy(camera.position);
+    meteorGroup.quaternion.copy(camera.quaternion);
+    for (const meteor of meteors) {
+      const age = time - meteor.born;
+      if (age > meteor.life) {
+        meteor.object.material.opacity = 0;
+        if (time < meteor.next) continue;
+        // Spawn in the upper part of the view, slanting down across it.
+        const side = random() < 0.5 ? -1 : 1;
+        const depth = 2600 + random() * 800;
+        meteor.start.set(
+          (random() - 0.5) * depth * 0.9,
+          depth * (0.12 + random() * 0.25),
+          -depth,
+        );
+        const speed = depth * (0.35 + random() * 0.25);
+        const angle = -0.35 - random() * 0.5;
+        meteor.velocity.set(
+          side * Math.cos(angle) * speed,
+          Math.sin(angle) * speed,
+          0,
+        );
+        meteor.born = time;
+        meteor.life = 0.9 + random() * 0.7;
+        meteor.next = time + meteor.life + 3 + random() * 9;
+        meteor.object.material.rotation = Math.atan2(
+          meteor.velocity.y,
+          meteor.velocity.x,
+        );
+        const length = depth * (0.08 + random() * 0.06);
+        meteor.object.scale.set(length, length * 0.035, 1);
+        continue;
+      }
+      const u = age / meteor.life;
+      local.copy(meteor.start).addScaledVector(meteor.velocity, age);
+      meteor.object.position.copy(local);
+      meteor.object.material.opacity = 0.8 * Math.sin(Math.PI * u) ** 0.7;
+    }
   }
   let lastTime = 0;
   return {
@@ -612,5 +908,6 @@ export function createCosmosScene(
     releaseStar,
     setSize,
     animate,
+    ignition,
   };
 }

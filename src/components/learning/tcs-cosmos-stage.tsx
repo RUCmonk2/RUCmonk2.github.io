@@ -14,6 +14,9 @@ import { tcsSatellites } from "@/data/tcs-constellations";
 import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 
+import { useProgress } from "./tcs-progress";
+import { TcsStudyHud } from "./tcs-study-hud";
+
 export type CosmosLens = "research" | "classic" | "fields";
 export const cosmosNodeById = new Map(
   [...tcsNodes, ...clrsNodes, ...tcsSatellites.map((item) => item.node)].map(
@@ -110,6 +113,7 @@ export function CosmosStage({
     const top = root.current?.getBoundingClientRect().top ?? 0;
     if (selected && Math.abs(top) > 1) window.scrollTo(0, window.scrollY + top);
   }, [selected, readerScroll, root]);
+  const progress = useProgress();
   const peers = new Set(sameTheme(selected));
   const reading = !!selected;
   // Pull the sky up under the floating navigation so it fills the viewport.
@@ -168,6 +172,7 @@ export function CosmosStage({
             data-kind="star"
             data-same-theme={peers.has(s.id)}
             data-primary={s.importance === 1}
+            data-mastery={progress.get(s.id)}
             className="tcs-cosmos-star"
             onClick={choose(s.id)}
           >
@@ -181,6 +186,7 @@ export function CosmosStage({
             data-id={p.id}
             data-kind="planet"
             data-exercise={p.exercise || undefined}
+            data-mastery={progress.get(p.id)}
             data-same-theme={peers.has(p.id)}
             className="tcs-cosmos-planet"
             onClick={choose(p.id)}
@@ -226,6 +232,12 @@ export function CosmosStage({
       >
         {en ? `Paper index · ${paperCount} ↓` : `论文索引 · ${paperCount} 篇 ↓`}
       </a>
+      <TcsStudyHud
+        en={en}
+        reading={reading}
+        onSelect={onSelect}
+        nodes={cosmosNodeById}
+      />
       <div
         className="tcs-cosmos-lens"
         data-chrome

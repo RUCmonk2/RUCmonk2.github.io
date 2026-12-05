@@ -23,6 +23,8 @@ import {
   Step,
 } from "./tcs-article-kit";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
+import { TcsPractice } from "./tcs-practice";
+import { useProgress } from "./tcs-progress";
 
 // The long-form template. Every article follows the same eight beats:
 // question → intuition → hands-on → formal → proof → neighbours → history & papers → open problems.
@@ -36,6 +38,7 @@ const beats: Beat[] = [
   { key: "neighbours", label: ["邻居", "Neighbours"] },
   { key: "history", label: ["历史与论文", "History & papers"] },
   { key: "open", label: ["开放问题", "Open problems"] },
+  { key: "practice", label: ["自测与进度", "Self-check"] },
 ];
 
 const articles: Record<string, Article> = {
@@ -658,7 +661,8 @@ const articles: Record<string, Article> = {
   },
 };
 
-export const hasArticle = (id: string) => id in articles || id in articleLoaders;
+export const hasArticle = (id: string) =>
+  id in articles || id in articleLoaders;
 
 // Articles fetched so far, so revisiting a node renders at once.
 const loaded = new Map<string, Article>();
@@ -694,6 +698,7 @@ export function TcsArticle({
 }) {
   const root = useRef<HTMLElement>(null);
   const { article, failed } = useArticle(node.id);
+  const progress = useProgress();
   if (!article)
     return (
       <article className="tcs-article tcs-article-loading" aria-busy={!failed}>
@@ -748,7 +753,11 @@ export function TcsArticle({
               cosmosRelations[`${node.id}|${n.id}`] ??
               cosmosRelations[`${n.id}|${node.id}`];
             return (
-              <button key={n.id} onClick={() => onJump(n)}>
+              <button
+                key={n.id}
+                onClick={() => onJump(n)}
+                data-mastery={progress.get(n.id)}
+              >
                 <b>{n.title[en ? "en" : "zh"]}</b>
                 {relation?.[en ? "en" : "zh"] ?? n.question[en ? "en" : "zh"]}
               </button>
@@ -757,6 +766,7 @@ export function TcsArticle({
         </div>
       </>
     ),
+    practice: <TcsPractice id={node.id} en={en} onJump={onJump} />,
     history: (
       <>
         <h2>{en ? "History and papers" : "历史与论文"}</h2>
