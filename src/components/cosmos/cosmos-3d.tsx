@@ -942,11 +942,24 @@ function explore(
   section.addEventListener(
     "wheel",
     (e) => {
-      if (!e.ctrlKey || chrome(e.target)) return;
+      if (e.target instanceof Element && e.target.closest(".tcs-cosmos-reader"))
+        return;
       e.preventDefault();
       if (safariScale || touches.size >= 2) return;
+      coast.x = coast.y = 0;
+      clearTap();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1;
-      zoomAt(Math.exp(clamp(e.deltaY * unit * 0.01, -0.25, 0.25)), local(e));
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      if (e.ctrlKey) {
+        zoomAt(Math.exp(clamp(dy * 0.01, -0.25, 0.25)), local(e));
+      } else {
+        touched = true;
+        flight = null;
+        // Wheel deltas describe the direction of scrolling. Pan moves the sky
+        // in the opposite direction, matching the content motion of a scroll.
+        pan(-clamp(dx, -120, 120), -clamp(dy, -120, 120));
+      }
     },
     activeOptions,
   );
