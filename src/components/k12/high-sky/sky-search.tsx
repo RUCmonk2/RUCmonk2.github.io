@@ -19,27 +19,66 @@ const keywords: Record<string, string> = {
   statistics: "最小二乘法 回归线 平方误差 残差 样本中心",
   models: "建模 拟合 预测 留出验证 误差区间 指数增长",
 };
+const names: Record<string, string> = {
+  "problem-table-size": "卡方 独立性检验 χ² chi-square",
+  "problem-pooling": "辛普森悖论 Simpson 分层权重",
+  "problem-alarms": "贝叶斯 后验 基础率 条件独立 贝叶斯更新",
+  "problem-great-circle": "球面距离 经纬度 纬线 大圆 天球 球心角",
+  "problem-ellipse-light": "椭圆反射 光学性质 焦点光路",
+  "problem-support": "柯西不等式 线性目标 支持线 投影",
+  "problem-newton": "牛顿法 牛顿迭代 Newton 切线法",
+  "problem-two-axes": "抽象函数 对称性 周期性",
+  "problem-dice": "隔板法 容斥原理 生成函数",
+  "problem-variance-tail": "切比雪夫 Chebyshev 标准差 尾概率",
+  "problem-necklaces": "项链 群作用 旋转等价 双重计数",
+  "problem-odd-part": "抽屉原理 鸽巢原理 整除",
+  "problem-runs": "等待时间 首达 状态方程 条件期望",
+  "problem-contact": "极线 极点 切点弦 抛物线",
+  "problem-mirrors": "共轭 复数旋转 镜面反射",
+};
+const studyIndex = new Map(
+  skyStudies.map((s) => [
+    s.id,
+    [
+      s.id,
+      s.label,
+      s.title,
+      s.question,
+      names[s.id] ?? "",
+      s.source === "observations" ? keywords[s.field] : "",
+      ...s.connections.map(
+        ([id, why]) => skyStars.get(id)!.topic.title + " " + why,
+      ),
+    ].join(" "),
+  ]),
+);
 export function SkySearch({ onSelect }: { onSelect: (id: string) => void }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const term = query.trim().toLocaleLowerCase();
+  const term = query.trim();
+  const tokens = term
+    .normalize("NFKC")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  function matches(text: string) {
+    const normalized = text.normalize("NFKC").toLowerCase();
+    return tokens.every(
+      (t) =>
+        normalized.includes(t) ||
+        (t.length > 1 && normalized.replaceAll("的", "").includes(t)),
+    );
+  }
   const matched = [...skyStars.values()].filter((s) =>
-    (s.label + s.topic.title + s.topic.goal + s.topic.formula + s.id)
-      .toLocaleLowerCase()
-      .includes(term),
+    matches(
+      [s.label, s.topic.title, s.topic.goal, s.topic.formula, s.id].join(" "),
+    ),
   );
-  const fields = constellations.filter((g) => g.title.includes(term));
+  const fields = constellations.filter((g) => matches(g.title));
   const investigations = skyStudies.filter((g) =>
-    (
-      g.label +
-      g.title +
-      g.question +
-      (g.source === "observations" ? keywords[g.field] : "")
-    )
-      .toLocaleLowerCase()
-      .includes(term),
+    matches(studyIndex.get(g.id)!),
   );
   useEffect(() => {
     const outside = (event: PointerEvent) => {
