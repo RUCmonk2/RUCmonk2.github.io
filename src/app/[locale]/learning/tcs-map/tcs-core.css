@@ -1,0 +1,76 @@
+/* Core circle (algorithms + complexity): labels drawn from a pool by tcs-core-layer.ts. */
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-labels .tcs-cosmos-core {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: rgba(214, 224, 228, 0.62);
+  transition:
+    color 0.3s,
+    text-shadow 0.3s;
+}
+.tcs-cosmos-core[data-kind="core-star"] {
+  font-family: var(--c-serif) !important;
+  font-size: 12.5px !important;
+  color: rgba(236, 232, 222, 0.82) !important;
+}
+.tcs-cosmos-core[data-kind="core-field"] {
+  font-family: var(--c-serif) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.32em !important;
+  color: rgba(232, 204, 150, 0.82) !important;
+}
+.tcs-cosmos-core[data-lit="chain"] {
+  color: rgba(240, 210, 150, 0.98) !important;
+  text-shadow: 0 0 10px rgba(232, 194, 122, 0.55);
+}
+.tcs-cosmos-core[data-lit="hot"] {
+  color: #fff3dc !important;
+  text-shadow: 0 0 14px rgba(232, 194, 122, 0.9);
+}
+.tcs-cosmos-core[data-lit="after"] {
+  color: rgba(175, 220, 236, 0.95) !important;
+}
+.tcs-cosmos-core:hover {
+  color: #fff !important;
+}
+
+/* Reader: where a core body sits in the prerequisite web. */
+.tcs-core-details {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+.tcs-core-details .tcs-core-head {
+  margin: 0 0 0.45rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: #9a7432;
+  font-weight: 500;
+}
+.tcs-core-details ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+.tcs-core-details li button {
+  all: unset;
+  cursor: pointer;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 116, 50, 0.35);
+  color: inherit;
+  font-size: 0.86rem;
+}
+.tcs-core-details li button:hover,
+.tcs-core-details li button:focus-visible {
+  border-color: rgba(154, 116, 50, 0.85);
+  background: rgba(232, 194, 122, 0.12);
+}
+.tcs-core-details .tcs-core-source {
+  opacity: 0.7;
+  font-size: 0.84rem;
+}

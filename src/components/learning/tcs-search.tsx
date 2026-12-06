@@ -93,7 +93,8 @@ export function TcsSearch({
         pinyin: nodePinyin[node.id],
         article: studyPath.includes(node.id as never),
       })),
-    [nodes],
+    // The sky registers its core-circle bodies after load; rebuild when the box opens.
+    [nodes, open],
   );
 
   const results = useMemo(() => {

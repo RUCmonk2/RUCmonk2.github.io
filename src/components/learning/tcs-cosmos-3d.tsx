@@ -10,6 +10,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { clrsConnections, sameTheme } from "@/data/tcs-clrs";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 
+import { type CoreLayer, createCoreLayer } from "./tcs-core-layer";
 import { TcsCosmos } from "./tcs-cosmos";
 import { createCosmosScene, starVisibility } from "./tcs-cosmos-scene";
 import {
@@ -68,6 +69,7 @@ function explore(
   props: () => CosmosProps,
   fallback: () => void,
   signal: AbortSignal,
+  core: CoreLayer,
 ) {
   const { labels, peek, scale, focus } = cosmosElements(section);
   const rig = makeRig(),
@@ -80,6 +82,7 @@ function explore(
   let touched = false,
     inView = false,
     frame = 0;
+  const taken: { x0: number; x1: number; y0: number; y1: number }[] = [];
   let hover: string | null = null,
     focused: string | null = null,
     hoverLink: Link | null = null,
@@ -115,7 +118,8 @@ function explore(
     composer.setSize(width, height);
     sky.setSize(width, height);
     homeDistance = clamp(
-      Math.max(560 / halfFov, 880 / (halfFov * camera.aspect)),
+      // Wide enough for the core circle, whose fields reach past the hand-placed sky.
+      Math.max(620 / halfFov, 960 / (halfFov * camera.aspect)),
       minDistance,
       maxDistance,
     );
@@ -150,6 +154,12 @@ function explore(
     )
       alpha = 0;
     button.style.transform = `translate(${x}px,${y + (planet ? 8 : 0)}px) scale(${size}) translate(-50%,${field ? "-50%" : "0"})`;
+    if (alpha > 0.25) {
+      // Reserve the name's box so core-circle labels do not land on it.
+      const w = (button.textContent?.length ?? 4) * (field ? 16 : 13) * size;
+      const top = field ? y - 10 : y + (planet ? 8 : 0);
+      taken.push({ x0: x - w / 2, x1: x + w / 2, y0: top, y1: top + 22 });
+    }
     button.style.opacity = String(alpha);
     // While reading, labels under the article panel must not take clicks or focus.
     if (shift > 0.5 && x > width * 0.28) alpha = Math.min(alpha, 0.2);
@@ -308,6 +318,35 @@ function explore(
         false,
         true,
       );
+    core.update({
+      time: now / 1000,
+      distance: rig.distance,
+      lens,
+      hover,
+      focus: focused,
+      selected: props().selected ?? null,
+      year: getRiverYear(),
+      camera,
+      width,
+      height,
+      shift,
+      locale: props().locale,
+      taken,
+    });
+    taken.length = 0;
+    if (hover && core.has(hover)) {
+      const at = core.screen(sky.positions.get(hover)!, {
+        camera,
+        width,
+        height,
+      });
+      updatePeek(
+        peek,
+        at ? hover : null,
+        at ? [at.x, at.y] : null,
+        props().locale,
+      );
+    }
     scale.style.setProperty(
       "--p",
       `${(1 - (rig.distance - minDistance) / (maxDistance - minDistance)) * 100}%`,
@@ -352,7 +391,7 @@ function explore(
       launch(back, 700, true, 0);
       return;
     }
-    keep = new Set([id]);
+    keep = new Set([id, ...core.related(id)]);
     for (const { a, b } of sky.links) {
       if (a === id) keep.add(b);
       if (b === id) keep.add(a);
@@ -419,7 +458,15 @@ function explore(
     const planet = sky.planets.find((p) => p.id === id);
     glide(
       position,
-      planet ? (planet.exercise ? 380 : 540) : sky.starById.has(id) ? 600 : 900,
+      planet
+        ? planet.exercise
+          ? 380
+          : 540
+        : sky.starById.has(id)
+          ? 600
+          : core.has(id)
+            ? core.closeness(id)
+            : 900,
     );
     card(node.title[props().locale], node.question[props().locale], id);
   }
@@ -511,6 +558,8 @@ function explore(
         radius = distance;
       }
     }
+    const body = core.pick(p, { camera, width, height });
+    if (body && body.distance < radius) return body.id;
     return nearest;
   }
 
@@ -944,6 +993,7 @@ export default function TcsCosmos3D(props: CosmosProps) {
     const textures = new Set<THREE.Texture>();
     let renderer: THREE.WebGLRenderer | undefined;
     let composer: EffectComposer | undefined;
+    let core: CoreLayer | undefined;
     try {
       const context = canvas.getContext("webgl2", {
         antialias: true,
@@ -978,6 +1028,14 @@ export default function TcsCosmos3D(props: CosmosProps) {
         latest.current.lens,
         textures,
       );
+      core = createCoreLayer(
+        scene,
+        renderer.getPixelRatio(),
+        sky.positions,
+        cosmosNodeById,
+        section.querySelector<HTMLElement>(".tcs-cosmos-labels")!,
+        textures,
+      );
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
       composer.addPass(
@@ -996,12 +1054,14 @@ export default function TcsCosmos3D(props: CosmosProps) {
         () => latest.current,
         fallback,
         controller.signal,
+        core,
       );
     } catch {
       fallback();
     }
     return () => {
       controller.abort();
+      core?.dispose();
       for (const pass of composer?.passes ?? []) {
         if (pass instanceof UnrealBloomPass)
           pass.materialHighPassFilter.dispose();

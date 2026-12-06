@@ -10,6 +10,10 @@ export type TcsNode = {
   example?: Localized;
   sources?: ReadonlyArray<{ label: string; href: string }>;
   kind: "core" | "branch" | "case" | "research";
+  /** A body of the core circle (src/data/tcs-core.ts), drawn by the core layer. */
+  core?: boolean;
+  /** Overrides the kind line on the peek card. */
+  tag?: Localized;
 };
 
 export const tcsNodes: readonly TcsNode[] = [

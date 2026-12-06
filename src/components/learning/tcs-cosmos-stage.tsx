@@ -104,6 +104,7 @@ export function updatePeek(
     box.querySelector("b")!.textContent = node.title[locale];
     box.querySelector("span")!.textContent = node.question[locale];
     box.querySelector("em")!.textContent =
+      node.tag?.[locale] ??
       `${kind} · ${degree.get(node.id) ?? 0} ${en ? "links" : "条连线"}`;
     box.dataset.node = node.id;
     // The study side: real counts from the prerequisite graph, the checks and your progress.

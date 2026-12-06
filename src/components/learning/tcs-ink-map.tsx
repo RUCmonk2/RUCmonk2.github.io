@@ -30,6 +30,10 @@ import paperShelf from "@/data/tcs-papers.json";
 
 import type { CosmosProps } from "./tcs-cosmos-stage";
 
+// Prerequisites and follow-ons from the core circle; its data loads with the reader.
+const TcsCoreDetails = dynamic(() => import("./tcs-core-details"), {
+  ssr: false,
+});
 const Cosmos3D = dynamic(() => import("./tcs-cosmos-3d"), {
   ssr: false,
   loading: () => <div className="tcs-cosmos" aria-busy="true" />,
@@ -316,7 +320,14 @@ export function TcsInkMap({
             {selected.title[locale]}
           </h3>
           <p className="tcs-question">{selected.question[locale]}</p>
-          <p className="tcs-topic-lede">{selected.description[locale]}</p>
+          {!selected.core && (
+            <p className="tcs-topic-lede">{selected.description[locale]}</p>
+          )}
+          <TcsCoreDetails
+            id={selected.id}
+            en={en}
+            onJump={(node) => choose(node)}
+          />
           {(selected.id === "log-rank" || selected.id === "rectangles") && (
             <TcsRectangle en={en} />
           )}

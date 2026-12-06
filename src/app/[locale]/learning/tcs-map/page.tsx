@@ -3,6 +3,7 @@ import "../math-map/math-map.css";
 import "./tcs-map.css";
 import "./tcs-sky.css";
 import "./tcs-cosmos.css";
+import "./tcs-core.css";
 
 import type { Metadata } from "next";
 
