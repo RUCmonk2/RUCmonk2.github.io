@@ -248,9 +248,15 @@ function explore(
     sky.dome.position.copy(camera.position);
     const { lens } = props();
     const peers = new Set(sameTheme(focused ?? props().selected));
-    for (const [id, element] of labels)
+    const lit = hover ?? focused;
+    for (const [id, element] of labels) {
       if (element.dataset.sameTheme !== String(peers.has(id)))
         element.dataset.sameTheme = String(peers.has(id));
+      // The lit name draws itself out (tcs-cosmos.css), tinted by what it is.
+      const hot = id === lit && element.dataset.kind !== "field";
+      if ((element.dataset.hot === "true") !== hot)
+        element.dataset.hot = String(hot);
+    }
     sky.animate(
       now / 1000,
       rig.distance,
@@ -264,6 +270,7 @@ function explore(
         progress: getProgress(),
         camera,
         year: getRiverYear(),
+        sizeOf: core.sizeOf,
       },
     );
     try {
@@ -870,14 +877,19 @@ function explore(
       e.preventDefault();
       if (safariScale || touches.size >= 2) return;
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1;
+      // Trackpads send small deltas; scale them up so a pinch or a two-finger
+      // swipe moves the sky about as far as the fingers travel, not a fraction.
       if (e.ctrlKey)
-        zoomAt(Math.exp(clamp(e.deltaY * unit * 0.01, -0.25, 0.25)), local(e));
+        zoomAt(Math.exp(clamp(e.deltaY * unit * 0.024, -0.4, 0.4)), local(e));
       else {
         touched = true;
         flight = null;
+        // Small deltas come from a trackpad; a mouse wheel's notches stay as they were.
+        const gain =
+          Math.abs(e.deltaX * unit) + Math.abs(e.deltaY * unit) < 60 ? 1.8 : 1;
         pan(
-          -clamp(e.deltaX * unit, -120, 120),
-          -clamp(e.deltaY * unit, -120, 120),
+          -clamp(e.deltaX * unit * gain, -160, 160),
+          -clamp(e.deltaY * unit * gain, -160, 160),
         );
       }
     },
@@ -904,7 +916,7 @@ function explore(
       if (e.scale > 0 && Number.isFinite(e.scale)) {
         if (touches.size < 2)
           zoomAt(
-            safariScale / e.scale,
+            (safariScale / e.scale) ** 1.8,
             Number.isFinite(e.clientX)
               ? local(e)
               : { x: width / 2, y: height / 2 },

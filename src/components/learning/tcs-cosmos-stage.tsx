@@ -12,7 +12,13 @@ import {
 import type { LearningLocale } from "@/data/learning/types";
 import { clrsNodes, sameTheme } from "@/data/tcs-clrs";
 import { tcsSatellites } from "@/data/tcs-constellations";
-import { cosmosNebulae, cosmosPlanets, cosmosStars } from "@/data/tcs-cosmos";
+import { natureOf } from "@/data/tcs-core";
+import {
+  cosmosNebulae,
+  cosmosPlanets,
+  cosmosStars,
+  researchLens,
+} from "@/data/tcs-cosmos";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import checks from "@/data/tcs-self-checks.json";
 
@@ -248,6 +254,7 @@ export function CosmosStage({
             data-kind="star"
             data-same-theme={peers.has(s.id)}
             data-primary={s.importance === 1}
+            data-nature={natureOf(s.id, researchLens.has(s.id))}
             data-mastery={progress.get(s.id)}
             className="tcs-cosmos-star"
             onClick={choose(s.id)}
@@ -262,6 +269,7 @@ export function CosmosStage({
             data-id={p.id}
             data-kind="planet"
             data-exercise={p.exercise || undefined}
+            data-nature={natureOf(p.id)}
             data-mastery={progress.get(p.id)}
             data-same-theme={peers.has(p.id)}
             className="tcs-cosmos-planet"

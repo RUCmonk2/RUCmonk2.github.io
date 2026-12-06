@@ -28,7 +28,11 @@ export type CosmosStar = {
   classic?: boolean;
   /** core radius in px at zoom 1 */
   size: number;
-  /** 1 = research line (always visible), 2 = main problem, 3 = appears when zoomed in */
+  /**
+   * Brightness comes from this alone: 1 = a pillar of the field (always visible),
+   * 2 = main problem, 3 = appears when zoomed in. Personal interest (the research
+   * lens) or mastery never makes a star bigger or brighter at rest.
+   */
   importance: 1 | 2 | 3;
 };
 
@@ -85,20 +89,20 @@ export const cosmosStars: readonly CosmosStar[] = [
   {
     id: "log-rank",
     field: "complexity",
-    dz: 150,
+    dz: 60,
     x: -160,
     y: -180,
-    size: 7,
-    importance: 1,
+    size: 4.4,
+    importance: 2,
   },
   {
     id: "proof-simplification",
     field: "logic",
-    dz: 170,
+    dz: 60,
     x: -300,
     y: 120,
-    size: 7,
-    importance: 1,
+    size: 4.4,
+    importance: 2,
   },
   {
     id: "rectangles",

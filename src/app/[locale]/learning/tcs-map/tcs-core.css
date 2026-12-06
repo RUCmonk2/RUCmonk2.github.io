@@ -560,3 +560,64 @@
 .tcs-cosmos[data-reading="true"] ~ .tcs-core-legend {
   display: none;
 }
+
+/* The lit body's name draws itself out, left to right, and a hairline in its
+   nature's colour follows underneath: gold proven, violet open, jade technique. */
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-labels {
+  --nature-proven: 232, 194, 122;
+  --nature-open: 179, 162, 255;
+  --nature-tech: 127, 224, 184;
+}
+.tcs-cosmos-core[data-nature="proven"],
+.tcs-cosmos-star[data-nature="proven"],
+.tcs-cosmos-planet[data-nature="proven"] {
+  --nature: var(--nature-proven);
+}
+.tcs-cosmos-core[data-nature="open"],
+.tcs-cosmos-star[data-nature="open"],
+.tcs-cosmos-planet[data-nature="open"] {
+  --nature: var(--nature-open);
+}
+.tcs-cosmos-core[data-nature="tech"],
+.tcs-cosmos-star[data-nature="tech"],
+.tcs-cosmos-planet[data-nature="tech"] {
+  --nature: var(--nature-tech);
+}
+.tcs-cosmos-core[data-lit="hot"],
+.tcs-cosmos-star[data-hot="true"] .tcs-cosmos-name,
+.tcs-cosmos-planet[data-hot="true"] {
+  background: linear-gradient(
+      90deg,
+      rgba(var(--nature, 232, 194, 122), 0),
+      rgba(var(--nature, 232, 194, 122), 0.9) 30%,
+      rgba(var(--nature, 232, 194, 122), 0.9) 70%,
+      rgba(var(--nature, 232, 194, 122), 0)
+    )
+    no-repeat left bottom / 100% 1px;
+  text-shadow: 0 0 14px rgba(var(--nature, 232, 194, 122), 0.75);
+  animation: tcs-name-draw 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tcs-cosmos-core[data-lit="hot"] {
+  color: #fff6e6 !important;
+  text-shadow: 0 0 14px rgba(var(--nature, 232, 194, 122), 0.85);
+}
+@keyframes tcs-name-draw {
+  from {
+    clip-path: inset(-40% 100% -40% 0);
+    background-size: 0% 1px;
+  }
+  60% {
+    clip-path: inset(-40% 0 -40% 0);
+  }
+  to {
+    clip-path: inset(-40% 0 -40% 0);
+    background-size: 100% 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcs-cosmos-core[data-lit="hot"],
+  .tcs-cosmos-star[data-hot="true"] .tcs-cosmos-name,
+  .tcs-cosmos-planet[data-hot="true"] {
+    animation: none;
+  }
+}

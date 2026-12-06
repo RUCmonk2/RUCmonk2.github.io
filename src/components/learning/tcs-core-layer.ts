@@ -10,6 +10,7 @@ import {
   coreIdOf,
   coreNode,
   coreTours,
+  natureOf,
   skyIdOf,
 } from "@/data/tcs-core";
 import { type CorePath, corePath } from "@/data/tcs-core-path";
@@ -27,6 +28,11 @@ const learned = new THREE.Color(1, 0.97, 0.88);
  * LineSegments for the prerequisite web, and a small pool of DOM labels.
  * Far away only stars burn; planets come out as the camera closes in.
  * Hovering or opening a body lights its whole prerequisite chain in gold.
+ *
+ * Brightness has three layers, kept apart on purpose:
+ *  - base: kind and tier alone (field > star > planet; planets clearly fainter);
+ *  - mastery: only warms the colour (the ring is drawn by the hand-placed sky);
+ *  - hover, path and highlight: a temporary lift that fades when they end.
  */
 
 const { smoothstep, lerp } = THREE.MathUtils;
@@ -284,22 +290,55 @@ export function createCoreLayer(
   let after = new Set<string>(); // direct dependents (core ids)
   let chainTarget: string | null = null;
   let tourId: string | null = null;
+  // Generation of each ancestor (1 = direct prerequisite), for the flicker sequence.
+  let depth = new Map<string, number>();
+  let deepest = 0,
+    beat = 0.14,
+    chainSince = -10;
   function setChain(skyId: string | null, tour: CorePath | null = null) {
     const key = tour?.tour ? `tour:${tour.tour}` : skyId;
-    if (key === chainKey) return;
+    if (key === chainKey) return false;
     chainKey = key;
+    depth = new Map();
+    deepest = 0;
     if (tour?.tour) {
       tourId = tour.tour;
       chainTarget = null;
       chain = new Set(tour.steps);
       after = new Set();
-      return;
+      return true;
     }
     tourId = null;
     const id = skyId ? (coreIdOf.get(skyId) ?? skyId) : null;
     chainTarget = id && coreBodyById.has(id) ? id : null;
     chain = chainTarget ? coreAncestors(chainTarget) : new Set();
     after = new Set(chainTarget ? coreDependents(chainTarget) : []);
+    if (chainTarget) {
+      const queue = [chainTarget];
+      depth.set(chainTarget, 0);
+      while (queue.length) {
+        const next = queue.shift()!;
+        for (const dep of coreBodyById.get(next)?.deps ?? [])
+          if (!depth.has(dep)) {
+            depth.set(dep, depth.get(next)! + 1);
+            queue.push(dep);
+          }
+      }
+      depth.delete(chainTarget);
+      deepest = Math.max(0, ...depth.values());
+      // The whole sequence stays within about 1.3 s, however deep the chain.
+      beat = Math.min(0.16, 1.3 / Math.max(1, deepest));
+    }
+    return true;
+  }
+  /** 0..1: an ancestor's double blink, deepest generation first, direct prerequisites last. */
+  function flicker(time: number, id: string) {
+    const d = depth.get(id);
+    if (!d) return 0;
+    const t = time - chainSince - 0.2 - (deepest - d) * beat;
+    return (
+      Math.exp(-((t / 0.09) ** 2)) + 0.5 * Math.exp(-(((t - 0.18) / 0.06) ** 2))
+    );
   }
 
   const projected = new THREE.Vector3();
@@ -318,7 +357,7 @@ export function createCoreLayer(
   function visibility(b: Body, d: number) {
     if (b.kind === "field") return 1;
     if (b.tier === "S") return 0.95;
-    return 1 - smoothstep(d, 760, 1150);
+    return 0.6 * (1 - smoothstep(d, 760, 1150));
   }
   function labelVisibility(b: Body, d: number, lens: CosmosLens) {
     if (b.kind === "field")
@@ -336,12 +375,15 @@ export function createCoreLayer(
     material.uniforms.time.value = frame.time;
     const route = corePath.get();
     const step = route ? route.steps[route.index] : null;
-    setChain(
-      route
-        ? skyIdOf(route.target)
-        : (frame.hover ?? frame.focus ?? frame.selected),
-      route,
-    );
+    if (
+      setChain(
+        route
+          ? skyIdOf(route.target)
+          : (frame.hover ?? frame.focus ?? frame.selected),
+        route,
+      )
+    )
+      chainSince = frame.time;
     const lens =
       frame.lens === "fields" ? 1 : frame.lens === "classic" ? 0.8 : 0.62;
     const year = frame.year;
@@ -349,7 +391,7 @@ export function createCoreLayer(
     const dt = Math.min(0.1, Math.max(0, frame.time - lastTime));
     lastTime = frame.time;
     const lighting = chainTarget !== null || tourId !== null;
-    // bodies; what the learner knows burns brighter and stays visible from afar
+    // bodies; what the learner knows only warms in colour, never in size or light
     const progress = getProgress();
     for (const b of bodies) {
       const hot = b.id === chainTarget || b.id === step;
@@ -377,24 +419,28 @@ export function createCoreLayer(
             ? Math.max(visibility(b, d), 0.85) * b.born
             : visibility(b, d) * b.born;
       const target = inChain
-        ? 1
-        : Math.max(seen, known * 0.6) * lens * (lighting ? 0.45 : 1);
+        ? b.tier === "P" && !hot
+          ? 0.8
+          : 1
+        : seen * lens * (lighting ? 0.45 : 1);
       b.alpha = lerp(b.alpha, target, 0.12);
       b.lit = lerp(
         b.lit,
         hot ? 1 : chain.has(b.id) ? 0.7 : after.has(b.id) ? 0.35 : 0,
         0.15,
       );
-      alpha[b.index] = b.alpha;
+      const blink = flicker(frame.time, b.id);
+      alpha[b.index] = Math.min(1.5, b.alpha + blink * 0.9);
       const c = scratch
         .copy(b.base)
+        .lerp(learned, known * 0.5)
         .lerp(chain.has(b.id) || hot ? gold : cool, b.lit * 0.6)
-        .lerp(learned, known * 0.35);
+        .lerp(white, blink * 0.5);
+      if (b.open && year !== null) c.lerp(dusk, 0.6);
       col[b.index * 3] = c.r;
       col[b.index * 3 + 1] = c.g;
       col[b.index * 3 + 2] = c.b;
-      if (b.open && year !== null) c.lerp(dusk, 0.6);
-      size[b.index] = b.size * (1 + b.lit * 0.5 + known * 0.45 + flash * 1.4);
+      size[b.index] = b.size * (1 + b.lit * 0.5 + flash * 1.4 + blink * 0.9);
     }
     alphaAttr.needsUpdate = colorAttr.needsUpdate = sizeAttr.needsUpdate = true;
     // clouds
@@ -512,6 +558,7 @@ export function createCoreLayer(
         slot.id = c.b.id;
         slot.button.textContent = text;
         slot.button.dataset.id = c.b.id;
+        slot.button.dataset.nature = natureOf(c.b.id);
         slot.button.dataset.kind =
           c.b.kind === "field"
             ? "core-field"
@@ -586,6 +633,17 @@ export function createCoreLayer(
     closeness: (id: string) => {
       const b = bodyById.get(id);
       return !b ? 600 : b.kind === "field" ? 640 : b.tier === "S" ? 500 : 380;
+    },
+    /** rough world size of a body, for the highlight ring around it */
+    sizeOf: (id: string) => {
+      const b = bodyById.get(id);
+      return !b
+        ? undefined
+        : b.kind === "field"
+          ? 70
+          : b.tier === "S"
+            ? 48
+            : 26;
     },
     update,
     pick,

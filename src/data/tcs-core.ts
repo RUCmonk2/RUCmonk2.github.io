@@ -151,3 +151,18 @@ export function coreNode(body: CoreBody): TcsNode {
     tag: coreTag(body),
   };
 }
+
+/** What a body is, for its highlight colour: proven results gold, open problems violet, techniques jade. */
+export type CoreNature = "proven" | "open" | "tech";
+export const natureHex: Record<CoreNature, number> = {
+  proven: 0xe8c27a,
+  open: 0xb3a2ff,
+  tech: 0x7fe0b8,
+};
+/** Hand-placed stars without a core twin pass `research` for an open question. */
+export function natureOf(skyId: string, research = false): CoreNature {
+  const body = coreBodyById.get(coreIdOf.get(skyId) ?? skyId);
+  if (body)
+    return body.open ? "open" : body.kind === "tech" ? "tech" : "proven";
+  return research ? "open" : "proven";
+}

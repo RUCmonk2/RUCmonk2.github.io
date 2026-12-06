@@ -4,6 +4,7 @@ import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 import { clrsConnections, clrsParent, sameTheme } from "@/data/tcs-clrs";
+import { natureHex, natureOf } from "@/data/tcs-core";
 import {
   cosmosLinks,
   cosmosNebulae,
@@ -31,6 +32,8 @@ export type SkyExtras = {
   camera?: THREE.Camera;
   /** The river of time: show only stars born by this year; null shows all. */
   year?: number | null;
+  /** World size of a body the hand-placed sky does not own (the core circle's). */
+  sizeOf?: (id: string) => number | undefined;
 };
 
 const gold = 0xe8c27a;
@@ -334,20 +337,30 @@ export function createCosmosScene(
       positions.get(star.field)!.z + star.dz,
     );
     positions.set(star.id, position);
-    const primary = star.importance === 1;
-    const haloSize = star.size * (primary ? 16 : 12);
+    // Every star is drawn to one standard: size and halo follow importance only.
+    // The cross flare is a highlight, shown only while the star is hovered or centred.
+    const haloSize = star.size * 12;
     return {
       ...star,
       position,
       rest: position.clone(),
       velocity: new THREE.Vector3(),
       haloSize,
-      halo: sprite(glow, primary ? gold : cool, haloSize, position),
+      hot: 0,
+      halo: sprite(glow, cool, haloSize, position),
       core: sprite(glow, 0xfffaf0, star.size * 3.2, position),
-      flare: primary ? sprite(flare, gold, 150, position) : null,
+      flare: sprite(
+        flare,
+        natureHex[natureOf(star.id, researchLens.has(star.id))],
+        150,
+        position,
+      ),
     };
   });
   const starById = new Map(stars.map((star) => [star.id, star]));
+  // Planets are clearly fainter than any star: smaller dots, lower light.
+  const planetSize = (p: { exercise?: boolean }) => (p.exercise ? 5 : 9);
+  const planetLight = (p: { exercise?: boolean }) => (p.exercise ? 0.3 : 0.55);
   const planets = cosmosPlanets.map((planet) => {
     const parent = positions.get(planet.parent)!;
     const offset = new THREE.Vector3(
@@ -357,7 +370,7 @@ export function createCosmosScene(
     );
     const position = parent.clone().add(offset);
     positions.set(planet.id, position);
-    const dot = sprite(glow, 0xf0e1c3, planet.exercise ? 7 : 14, position);
+    const dot = sprite(glow, 0xf0e1c3, planetSize(planet), position);
     dot.scale.setScalar(0.01);
     const tether = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([parent, position]),
@@ -467,7 +480,7 @@ export function createCosmosScene(
   function place(star: Star) {
     star.core.position.copy(star.position);
     star.halo.position.copy(star.position);
-    star.flare?.position.copy(star.position);
+    star.flare.position.copy(star.position);
     dirty.add(star.id);
   }
   function placePlanet(planet: (typeof planets)[number]) {
@@ -479,7 +492,7 @@ export function createCosmosScene(
     dirty.add(planet.id);
     planet.dot.position.copy(planet.position);
     planet.dot.scale.setScalar(
-      Math.max(0.01, (planet.exercise ? 7 : 14) * Math.min(1.2, planet.spread)),
+      Math.max(0.01, planetSize(planet) * Math.min(1.2, planet.spread)),
     );
     planet.tether.geometry.setFromPoints([parent, planet.position]);
     planet.tether.geometry.computeBoundingSphere();
@@ -596,8 +609,11 @@ export function createCosmosScene(
 
   const brightness = new Map<string, number>();
   const lensValue = (id: string, lens: CosmosLens) => {
-    if (lens === "research") return researchLens.has(id) ? 1 : 0.45;
-    if (lens === "classic") return starById.get(id)?.classic ? 1 : 0.4;
+    // A lens leans the sky, it does not black it out: the research lens is the
+    // default view, so its own stars may only stand slightly above the rest.
+    // (Above 0.6 a name stays up at every distance; below it, names follow zoom.)
+    if (lens === "research") return researchLens.has(id) ? 0.82 : 0.58;
+    if (lens === "classic") return starById.get(id)?.classic ? 0.85 : 0.5;
     return 0.7;
   };
   for (const item of [...stars, ...fields])
@@ -663,31 +679,34 @@ export function createCosmosScene(
         brightness.get(star.id)! *
         (keep && !keep.has(star.id) ? 0.35 : 1);
       const hot = star.id === hover || star.id === focus;
+      star.hot = THREE.MathUtils.lerp(star.hot, hot ? 1 : 0, 0.12);
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
+      // Prerequisites of the lit star flicker one after another, oldest first.
+      const blink = flicker(time, star.id);
       const lit = ignition(star.id);
       const burst = flash(opening(star.id)) + flash(birthing(star.id));
       star.core.material.opacity = (peers.has(star.id) ? pulse : visible) * lit;
       star.halo.material.opacity = Math.min(
         1,
         (peers.has(star.id) ? pulse : visible) *
-          (hot ? 1 : 0.8) *
+          (0.8 + 0.2 * star.hot) *
           twinkle *
           lit +
-          burst * 0.6,
+          burst * 0.6 +
+          blink * 0.7,
       );
       // Foundational stars, the ones much of the map rests on, burn larger.
       const weight = Math.sqrt((foundation.get(star.id) ?? 0) / maxFoundation);
       const size =
         star.haloSize *
         (1 + 0.45 * weight) *
-        (hot ? 1.35 : 1) *
-        (1 + burst * 1.4) *
+        (1 + 0.35 * star.hot) *
+        (1 + burst * 1.4 + blink * 0.8) *
         shrink;
       star.halo.scale.set(size, size, 1);
-      star.flare?.scale.setScalar(150 * shrink);
-      if (star.flare)
-        star.flare.material.opacity =
-          (0.5 * visible * twinkle + burst * 0.8) * lit;
+      star.flare.scale.setScalar(130 * shrink * (0.6 + 0.4 * star.hot));
+      star.flare.material.opacity =
+        (0.55 * star.hot * twinkle + burst * 0.8 + blink * 0.25) * lit;
     }
     for (const field of fields) {
       const opacity =
@@ -704,18 +723,15 @@ export function createCosmosScene(
       const amount = Math.min(1, planet.spread);
       planet.dot.material.opacity = peers.has(planet.id)
         ? pulse
-        : (planet.exercise ? 0.44 : 0.9) * amount;
+        : planetLight(planet) * amount;
       planet.tether.material.opacity = (planet.exercise ? 0.075 : 0.3) * amount;
       if (peers.has(planet.id) && amount < 0.2) planet.dot.scale.setScalar(11);
       else if (shrink < 1)
         planet.dot.scale.setScalar(
-          Math.max(
-            0.01,
-            (planet.exercise ? 7 : 14) * Math.min(1.2, amount) * shrink,
-          ),
+          Math.max(0.01, planetSize(planet) * Math.min(1.2, amount) * shrink),
         );
       else if (planet.id === focus || planet.id === focalCourse)
-        planet.dot.material.opacity = 1;
+        planet.dot.material.opacity = 0.9;
     }
     const source = hover ?? focus ?? extras.selected ?? null;
     let flowIndex = 0;
@@ -783,6 +799,13 @@ export function createCosmosScene(
       for (const part of comets[flowIndex]) part.material.opacity = 0;
     flush();
     halo(time, extras.selected ?? null, distance);
+    spotlight(
+      time,
+      hover ?? focus,
+      extras.selected ?? null,
+      distance,
+      extras.sizeOf,
+    );
     lineage(time, source, extras.progress);
     learned(time, extras.progress, distance);
     if (extras.camera) shower(time, extras.camera);
@@ -822,12 +845,80 @@ export function createCosmosScene(
       0.55 * grow * THREE.MathUtils.clamp(1600 / distance, 0.4, 1);
   }
 
+  // The highlight of a hovered or centred body: a ring of light races out once,
+  // then a fine ring stays while it is lit. Gold for proven results, violet for
+  // open problems, jade for techniques. The opened star keeps its own crown.
+  const wave = sprite(ring, gold, 1, new THREE.Vector3());
+  const band = sprite(ring, gold, 1, new THREE.Vector3());
+  for (const item of [wave, band]) item.material.opacity = 0;
+  let beamId: string | null = null,
+    beamSince = -10,
+    beamFade = 0;
+  function spotlight(
+    time: number,
+    id: string | null,
+    selected: string | null,
+    distance: number,
+    sizeOf?: (id: string) => number | undefined,
+  ) {
+    const target = id && id !== selected && positions.has(id) ? id : null;
+    if (target && target !== beamId) {
+      beamId = target;
+      beamSince = time;
+      const hue = natureHex[natureOf(target, researchLens.has(target))];
+      wave.material.color.setHex(hue);
+      band.material.color.setHex(hue);
+    }
+    beamFade = THREE.MathUtils.lerp(beamFade, target ? 1 : 0, 0.14);
+    const position = beamId ? positions.get(beamId) : undefined;
+    if (!position || beamFade < 0.01) {
+      wave.material.opacity = band.material.opacity = 0;
+      if (!target) beamId = null;
+      return;
+    }
+    const planet = planetById.get(beamId!);
+    const own = planet
+      ? planet.exercise
+        ? 22
+        : 34
+      : (starById.get(beamId!)?.haloSize ?? sizeOf?.(beamId!) ?? 40) * 0.8;
+    // Never smaller than a few percent of the view, so the ring reads from afar too.
+    const base =
+      Math.max(own, distance * 0.05) *
+      THREE.MathUtils.clamp(distance / 320, 0.05, 1);
+    const age = time - beamSince;
+    const u = THREE.MathUtils.clamp(age / 1.05, 0, 1);
+    wave.position.copy(position);
+    const reach = base * (0.5 + 3.4 * (1 - (1 - u) ** 3));
+    wave.scale.set(reach, reach, 1);
+    wave.material.opacity = u < 1 ? 0.55 * (1 - u) ** 1.8 * beamFade : 0;
+    const grow = THREE.MathUtils.smoothstep(age, 0.25, 0.8);
+    const size = base * 1.3 * (1 + 0.04 * Math.sin(time * 2.6));
+    band.position.copy(position);
+    band.scale.set(size, size, 1);
+    band.material.opacity =
+      0.45 * grow * beamFade * THREE.MathUtils.clamp(1600 / distance, 0.5, 1);
+  }
+
   // The lineage: arcs that climb from a star back through everything it builds on.
   // Prerequisites already mastered glow gold; the rest stay cool, a hint to go there first.
   const lineSize = new THREE.Vector2(1, 1);
   let roots: { line: Line2; depth: number }[] = [];
   let rootKey: string | null = null;
   let rootSince = 0;
+  // Generation of each prerequisite (1 = direct) and the beat between generations.
+  let rootDepth = new Map<string, number>();
+  let rootBeat = 0.28,
+    rootDeepest = 0;
+  /** 0..1: a prerequisite's double blink, the deepest generation first, the direct ones last. */
+  function flicker(time: number, id: string) {
+    const d = rootDepth.get(id);
+    if (!d) return 0;
+    const t = time - rootSince - 0.2 - (rootDeepest - d) * rootBeat;
+    return (
+      Math.exp(-((t / 0.1) ** 2)) + 0.55 * Math.exp(-(((t - 0.2) / 0.07) ** 2))
+    );
+  }
   function lineage(
     time: number,
     id: string | null,
@@ -885,11 +976,15 @@ export function createCosmosScene(
           }
         }
       }
+      depth.delete(key ?? "");
+      rootDepth = depth;
+      rootDeepest = Math.max(0, ...depth.values());
+      rootBeat = Math.min(0.28, 1.2 / Math.max(1, rootDeepest));
     }
     // Each generation lights up a beat after the one before, flowing toward the star.
     for (const { line, depth } of roots) {
       const u = THREE.MathUtils.smoothstep(
-        time - rootSince - (depth - 1) * 0.28,
+        time - rootSince - 0.2 - (rootDeepest - depth) * rootBeat,
         0,
         0.6,
       );
