@@ -678,8 +678,13 @@ export function createCosmosScene(
         star.haloSize *
         (1 + 0.45 * weight) *
         (hot ? 1.35 : 1) *
-        (1 + burst * 1.4);
+        (1 + burst * 1.4) *
+        // Below the old closest zoom, halos shrink so a star never floods the view.
+        THREE.MathUtils.clamp(distance / 320, 0.4, 1);
       star.halo.scale.set(size, size, 1);
+      star.flare?.scale.setScalar(
+        150 * THREE.MathUtils.clamp(distance / 320, 0.4, 1),
+      );
       if (star.flare)
         star.flare.material.opacity =
           (0.5 * visible * twinkle + burst * 0.8) * lit;

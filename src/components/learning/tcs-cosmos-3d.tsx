@@ -24,7 +24,8 @@ import { getProgress } from "./tcs-progress";
 import { getRiverYear } from "./tcs-river";
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
-const minDistance = 320,
+// Close enough to read a crowded planet cluster of the core circle.
+const minDistance = 100,
   maxDistance = 2400;
 const halfFov = Math.tan(THREE.MathUtils.degToRad(21));
 const homeTarget = new THREE.Vector3(20, -30, 0);

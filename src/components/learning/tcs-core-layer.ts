@@ -146,7 +146,7 @@ export function createCoreLayer(
       varying vec3 vC; varying float vA;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.);
-        gl_PointSize = min(size * pr * (900. / -mv.z), 90. * pr);
+        gl_PointSize = min(size * pr * min(900. / -mv.z, 4.), 90. * pr);
         vC = color;
         vA = alpha * (0.88 + 0.12 * sin(time * 1.1 + phase));
         gl_Position = projectionMatrix * mv;
