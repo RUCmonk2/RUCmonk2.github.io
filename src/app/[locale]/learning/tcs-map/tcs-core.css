@@ -203,8 +203,10 @@
   line-height: 1.6;
 }
 .tcs-core-papers a {
-  color: inherit;
+  color: #7a5a22;
+  text-decoration: underline;
   text-decoration-color: rgba(154, 116, 50, 0.6);
+  text-underline-offset: 3px;
 }
 .tcs-core-papers li[data-verified="no"] {
   opacity: 0.62;
