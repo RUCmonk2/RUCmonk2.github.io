@@ -25,7 +25,7 @@ import { getRiverYear } from "./tcs-river";
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 // Close enough to read a crowded planet cluster of the core circle.
-const minDistance = 100,
+const minDistance = 22,
   maxDistance = 2400;
 const halfFov = Math.tan(THREE.MathUtils.degToRad(21));
 const homeTarget = new THREE.Vector3(20, -30, 0);
@@ -1022,7 +1022,7 @@ export default function TcsCosmos3D(props: CosmosProps) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setClearColor(0x06080b, 1);
       scene.fog = new THREE.FogExp2(0x06080b, 0.00028);
-      const camera = new THREE.PerspectiveCamera(42, 1, 10, 9000);
+      const camera = new THREE.PerspectiveCamera(42, 1, 1, 9000);
       const sky = createCosmosScene(
         scene,
         renderer.getPixelRatio(),

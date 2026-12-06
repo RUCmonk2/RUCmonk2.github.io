@@ -137,7 +137,7 @@ function makeDust(random: () => number, pixelRatio: number) {
       varying vec3 vC; varying float vA;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.);
-        gl_PointSize = size * pr * (900. / -mv.z);
+        gl_PointSize = min(size * pr * (900. / -mv.z), 14. * pr);
         vC = color;
         vA = (.62 + .38 * sin(time * .9 + phase)) * clamp(1.6 - (-mv.z) / 2600., .18, 1.);
         gl_Position = projectionMatrix * mv;
@@ -654,7 +654,10 @@ export function createCosmosScene(
         id,
         THREE.MathUtils.lerp(alpha, lensValue(id, lens), 0.08),
       );
+    // Below the old closest zoom (320), bodies stop growing so a star never floods the view.
+    const shrink = THREE.MathUtils.clamp(distance / 320, 0.05, 1);
     for (const star of stars) {
+      star.core.scale.setScalar(star.size * 3.2 * shrink);
       const visible =
         visibility(star.id, distance) *
         brightness.get(star.id)! *
@@ -679,12 +682,9 @@ export function createCosmosScene(
         (1 + 0.45 * weight) *
         (hot ? 1.35 : 1) *
         (1 + burst * 1.4) *
-        // Below the old closest zoom, halos shrink so a star never floods the view.
-        THREE.MathUtils.clamp(distance / 320, 0.4, 1);
+        shrink;
       star.halo.scale.set(size, size, 1);
-      star.flare?.scale.setScalar(
-        150 * THREE.MathUtils.clamp(distance / 320, 0.4, 1),
-      );
+      star.flare?.scale.setScalar(150 * shrink);
       if (star.flare)
         star.flare.material.opacity =
           (0.5 * visible * twinkle + burst * 0.8) * lit;
@@ -707,6 +707,13 @@ export function createCosmosScene(
         : (planet.exercise ? 0.44 : 0.9) * amount;
       planet.tether.material.opacity = (planet.exercise ? 0.075 : 0.3) * amount;
       if (peers.has(planet.id) && amount < 0.2) planet.dot.scale.setScalar(11);
+      else if (shrink < 1)
+        planet.dot.scale.setScalar(
+          Math.max(
+            0.01,
+            (planet.exercise ? 7 : 14) * Math.min(1.2, amount) * shrink,
+          ),
+        );
       else if (planet.id === focus || planet.id === focalCourse)
         planet.dot.material.opacity = 1;
     }
