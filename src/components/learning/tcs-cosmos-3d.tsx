@@ -10,9 +10,14 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { clrsConnections, sameTheme } from "@/data/tcs-clrs";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 
+import { readingStarsEvent } from "./tcs-article-motion";
 import { type CoreLayer, createCoreLayer } from "./tcs-core-layer";
 import { TcsCosmos } from "./tcs-cosmos";
-import { createCosmosScene, starVisibility } from "./tcs-cosmos-scene";
+import {
+  createCosmosScene,
+  readerWidth,
+  starVisibility,
+} from "./tcs-cosmos-scene";
 import {
   cosmosElements,
   cosmosNodeById,
@@ -105,6 +110,8 @@ function explore(
   let shown: string | null | undefined;
   let before: Rig | null = null;
   let keep: Set<string> | null = null;
+  // Stars the section being read talks about; the sky lights them while it is read.
+  let reading = new Set<string>();
   // Velocity of the last drag, in px per frame, so orbit and pan coast after release.
   const coast = { x: 0, y: 0, pan: false };
   const parallax = new THREE.Vector2(),
@@ -164,7 +171,8 @@ function explore(
     }
     button.style.opacity = String(alpha);
     // While reading, labels under the article panel must not take clicks or focus.
-    if (shift > 0.5 && x > width * 0.28) alpha = Math.min(alpha, 0.2);
+    if (shift > 0.5 && x > width - readerWidth(width))
+      alpha = Math.min(alpha, 0.2);
     const interactive = alpha > 0.3;
     button.style.pointerEvents = interactive ? "auto" : "none";
     button.tabIndex = interactive ? 0 : -1;
@@ -239,7 +247,7 @@ function explore(
       camera.setViewOffset(
         width,
         height,
-        shift * 0.36 * width,
+        (shift * readerWidth(width)) / 2,
         0,
         width,
         height,
@@ -271,6 +279,7 @@ function explore(
         camera,
         year: getRiverYear(),
         sizeOf: core.sizeOf,
+        reading,
       },
     );
     try {
@@ -293,7 +302,7 @@ function explore(
       label(
         star.id,
         star.position,
-        peers.has(star.id)
+        peers.has(star.id) || reading.has(star.id)
           ? 1
           : (hot
               ? 1
@@ -336,6 +345,7 @@ function explore(
       height,
       shift,
       locale: props().locale,
+      reading,
       taken,
     });
     taken.length = 0;
@@ -389,6 +399,28 @@ function explore(
     shown = id;
     card(null);
     focusLink = null;
+    // The reader opens out of the star that was chosen (tcs-cosmos.css).
+    // On a cold load the camera is not placed yet; the page then opens from its left edge.
+    const reader = section.querySelector<HTMLElement>(".tcs-cosmos-reader");
+    const at = id && entering && !first ? sky.positions.get(id) : undefined;
+    if (at) projected.copy(at).project(camera);
+    if (
+      reader &&
+      at &&
+      Math.abs(projected.x) <= 1 &&
+      Math.abs(projected.y) <= 1
+    ) {
+      const x = ((projected.x + 1) * width) / 2,
+        y = ((1 - projected.y) * height) / 2;
+      reader.style.setProperty(
+        "--from-x",
+        `${x - (width - readerWidth(width))}px`,
+      );
+      reader.style.setProperty("--from-y", `${y}px`);
+    } else if (reader && entering) {
+      reader.style.removeProperty("--from-x");
+      reader.style.removeProperty("--from-y");
+    }
     focused = id;
     if (!id) {
       keep = null;
@@ -933,6 +965,13 @@ function explore(
       safariScale = 0;
     },
     activeOptions,
+  );
+  window.addEventListener(
+    readingStarsEvent,
+    (e) => {
+      reading = new Set((e as CustomEvent<string[]>).detail);
+    },
+    options,
   );
   // The search box asks the sky to fly to a star without opening its article.
   window.addEventListener(

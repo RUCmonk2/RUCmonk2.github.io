@@ -4,6 +4,7 @@ import {
   type MouseEvent,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -188,6 +189,16 @@ export function CosmosStage({
 }: CosmosProps & { root: RefObject<HTMLElement | null>; mode: "flat" | "3d" }) {
   const en = locale === "en";
   const [river, setRiver] = useState(false);
+  // Night reading: a dark, translucent page with the sky showing through. Cream stays the default.
+  const [night, setNight] = useState(false);
+  useEffect(() => {
+    if (localStorage.getItem("tcs-reader-theme") === "night") setNight(true);
+  }, []);
+  const toggleNight = () =>
+    setNight((on) => {
+      localStorage.setItem("tcs-reader-theme", on ? "paper" : "night");
+      return !on;
+    });
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     panel.current?.scrollTo({ top: readerScroll ?? 0, behavior: "instant" });
@@ -227,6 +238,7 @@ export function CosmosStage({
       className="tcs-cosmos"
       data-mode={mode}
       data-reading={!!selected}
+      data-night={night && mode === "3d"}
       data-river={river && mode === "3d"}
       tabIndex={0}
       aria-label={en ? "Explore the TCS sky" : "探索 TCS 星空"}
@@ -427,6 +439,19 @@ export function CosmosStage({
           >
             {en ? "← Back to the sky (Esc)" : "← 回到星空（Esc）"}
           </button>
+          {mode === "3d" && (
+            <button
+              type="button"
+              className="tcs-reader-theme"
+              data-chrome
+              onClick={toggleNight}
+              inert={!reading}
+              aria-pressed={night}
+              title={en ? "Night reading" : "夜读"}
+            >
+              {night ? (en ? "☀ Paper" : "☀ 纸面") : en ? "☾ Night" : "☾ 夜读"}
+            </button>
+          )}
           <div
             ref={panel}
             className="tcs-cosmos-reader"

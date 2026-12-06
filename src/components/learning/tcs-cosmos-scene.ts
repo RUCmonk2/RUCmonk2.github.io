@@ -34,6 +34,8 @@ export type SkyExtras = {
   year?: number | null;
   /** World size of a body the hand-placed sky does not own (the core circle's). */
   sizeOf?: (id: string) => number | undefined;
+  /** Stars the section being read names: lit softly in their nature's colour. */
+  reading?: ReadonlySet<string>;
 };
 
 const gold = 0xe8c27a;
@@ -44,6 +46,9 @@ const additive = {
   fog: false,
   blending: THREE.AdditiveBlending,
 } as const;
+
+/** Width of the reading panel; tcs-cosmos.css draws it as min(72%, 940px). */
+export const readerWidth = (width: number) => Math.min(width * 0.72, 940);
 
 export function starVisibility(importance: number, distance: number) {
   if (importance === 1) return 1;
@@ -347,6 +352,7 @@ export function createCosmosScene(
       velocity: new THREE.Vector3(),
       haloSize,
       hot: 0,
+      read: 0,
       halo: sprite(glow, cool, haloSize, position),
       core: sprite(glow, 0xfffaf0, star.size * 3.2, position),
       flare: sprite(
@@ -683,6 +689,11 @@ export function createCosmosScene(
       const twinkle = 0.9 + 0.1 * Math.sin(time * 1.3 + star.x);
       // Prerequisites of the lit star flicker one after another, oldest first.
       const blink = flicker(time, star.id);
+      star.read = THREE.MathUtils.lerp(
+        star.read,
+        extras.reading?.has(star.id) ? 1 : 0,
+        0.06,
+      );
       const lit = ignition(star.id);
       const burst = flash(opening(star.id)) + flash(birthing(star.id));
       star.core.material.opacity = (peers.has(star.id) ? pulse : visible) * lit;
@@ -693,7 +704,8 @@ export function createCosmosScene(
           twinkle *
           lit +
           burst * 0.6 +
-          blink * 0.7,
+          blink * 0.7 +
+          star.read * 0.5,
       );
       // Foundational stars, the ones much of the map rests on, burn larger.
       const weight = Math.sqrt((foundation.get(star.id) ?? 0) / maxFoundation);
@@ -701,12 +713,13 @@ export function createCosmosScene(
         star.haloSize *
         (1 + 0.45 * weight) *
         (1 + 0.35 * star.hot) *
-        (1 + burst * 1.4 + blink * 0.8) *
+        (1 + burst * 1.4 + blink * 0.8 + star.read * 0.3) *
         shrink;
       star.halo.scale.set(size, size, 1);
-      star.flare.scale.setScalar(130 * shrink * (0.6 + 0.4 * star.hot));
+      const spark = Math.max(star.hot, star.read * 0.6);
+      star.flare.scale.setScalar(130 * shrink * (0.6 + 0.4 * spark));
       star.flare.material.opacity =
-        (0.55 * star.hot * twinkle + burst * 0.8 + blink * 0.25) * lit;
+        (0.55 * spark * twinkle + burst * 0.8 + blink * 0.25) * lit;
     }
     for (const field of fields) {
       const opacity =
@@ -721,9 +734,10 @@ export function createCosmosScene(
     }
     for (const planet of planets) {
       const amount = Math.min(1, planet.spread);
-      planet.dot.material.opacity = peers.has(planet.id)
-        ? pulse
-        : planetLight(planet) * amount;
+      planet.dot.material.opacity =
+        peers.has(planet.id) || extras.reading?.has(planet.id)
+          ? pulse
+          : planetLight(planet) * amount;
       planet.tether.material.opacity = (planet.exercise ? 0.075 : 0.3) * amount;
       if (peers.has(planet.id) && amount < 0.2) planet.dot.scale.setScalar(11);
       else if (shrink < 1)

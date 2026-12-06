@@ -10,12 +10,14 @@ import {
   coreIdOf,
   coreNode,
   coreTours,
+  natureHex,
   natureOf,
   skyIdOf,
 } from "@/data/tcs-core";
 import { type CorePath, corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
+import { readerWidth } from "./tcs-cosmos-scene";
 import type { CosmosLens } from "./tcs-cosmos-stage";
 import { getProgress } from "./tcs-progress";
 
@@ -64,6 +66,9 @@ type Body = CoreBody & {
   size: number;
   alpha: number;
   lit: number;
+  /** 0..1, lit while the section being read names it */
+  read: number;
+  hue: THREE.Color;
   /** 0..1, lit by the river of time once its year is reached */
   born: number;
 };
@@ -82,6 +87,8 @@ export type CoreFrame = {
   height: number;
   /** 0..1, how far the view has slid aside for the reader */
   shift: number;
+  /** sky ids named by the section being read: lit in their nature's colour */
+  reading?: ReadonlySet<string>;
   /** screen boxes already taken by the hand-placed sky's names */
   taken: readonly { x0: number; x1: number; y0: number; y1: number }[];
   locale: "zh" | "en";
@@ -138,7 +145,19 @@ export function createCoreLayer(
           : 7 + Math.min(6, Math.sqrt(b.dependents) * 2);
     const position = new THREE.Vector3(b.x, b.y, b.z);
     positions.set(b.id, position);
-    return { ...b, index, position, base, size, alpha: 0, lit: 0, born: 1 };
+    const hue = new THREE.Color(natureHex[natureOf(b.id)]);
+    return {
+      ...b,
+      index,
+      position,
+      base,
+      size,
+      alpha: 0,
+      lit: 0,
+      read: 0,
+      hue,
+      born: 1,
+    };
   });
   const bodyById = new Map(bodies.map((b) => [b.id, b]));
   for (const b of coreBodies) if (!b.alias) nodes.set(b.id, coreNode(b));
@@ -423,7 +442,8 @@ export function createCoreLayer(
           ? 0.8
           : 1
         : seen * lens * (lighting ? 0.45 : 1);
-      b.alpha = lerp(b.alpha, target, 0.12);
+      b.read = lerp(b.read, frame.reading?.has(b.id) ? 1 : 0, 0.06);
+      b.alpha = lerp(b.alpha, Math.max(target, b.read), 0.12);
       b.lit = lerp(
         b.lit,
         hot ? 1 : chain.has(b.id) ? 0.7 : after.has(b.id) ? 0.35 : 0,
@@ -435,12 +455,14 @@ export function createCoreLayer(
         .copy(b.base)
         .lerp(learned, known * 0.5)
         .lerp(chain.has(b.id) || hot ? gold : cool, b.lit * 0.6)
+        .lerp(b.hue, b.read * 0.55)
         .lerp(white, blink * 0.5);
       if (b.open && year !== null) c.lerp(dusk, 0.6);
       col[b.index * 3] = c.r;
       col[b.index * 3 + 1] = c.g;
       col[b.index * 3 + 2] = c.b;
-      size[b.index] = b.size * (1 + b.lit * 0.5 + flash * 1.4 + blink * 0.9);
+      size[b.index] =
+        b.size * (1 + b.lit * 0.5 + flash * 1.4 + blink * 0.9 + b.read * 0.5);
     }
     alphaAttr.needsUpdate = colorAttr.needsUpdate = sizeAttr.needsUpdate = true;
     // clouds
@@ -518,17 +540,21 @@ export function createCoreLayer(
     for (const b of bodies) {
       const hot = b.id === chainTarget || b.id === step;
       const inChain = hot || chain.has(b.id) || after.has(b.id);
-      let a = inChain
-        ? 1
-        : labelVisibility(b, d, frame.lens) * Math.min(1, b.alpha * 1.4);
+      const read = !!frame.reading?.has(b.id);
+      let a =
+        inChain || read
+          ? 1
+          : labelVisibility(b, d, frame.lens) * Math.min(1, b.alpha * 1.4);
       if (a < 0.08) continue;
       const p = screen(b.position, frame);
       if (!p || p.x < 0 || p.x > frame.width || p.y < 0 || p.y > frame.height)
         continue;
       // While reading, names under the article stay quiet.
-      if (frame.shift > 0.5 && p.x > frame.width * 0.28) a = Math.min(a, 0.2);
+      if (frame.shift > 0.5 && p.x > frame.width - readerWidth(frame.width))
+        a = Math.min(a, 0.2);
       const rank =
         (hot ? 1e4 : 0) +
+        (read ? 8e3 : 0) +
         (chain.has(b.id) ? 5e3 : 0) +
         (after.has(b.id) ? 2e3 : 0) +
         (b.kind === "field" ? 900 : b.tier === "S" ? 600 : 100) +
@@ -573,7 +599,9 @@ export function createCoreLayer(
             ? "chain"
             : after.has(c.b.id)
               ? "after"
-              : "";
+              : frame.reading?.has(c.b.id)
+                ? "read"
+                : "";
       slot.button.style.transform = `translate(${c.x}px,${top}px) translate(-50%,0)`;
       slot.button.style.opacity = String(c.a);
       const live = c.a > 0.3;

@@ -22,6 +22,7 @@ import {
   MathFormula,
   Step,
 } from "./tcs-article-kit";
+import { useReadingMotion } from "./tcs-article-motion";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
 import { TcsPractice } from "./tcs-practice";
 import { TcsPrereqs } from "./tcs-prereqs";
@@ -702,6 +703,7 @@ export function TcsArticle({
   const root = useRef<HTMLElement>(null);
   const { article, failed } = useArticle(node.id);
   const progress = useProgress();
+  const states = useReadingMotion(root, node.id, en, !!article);
   if (!article)
     return (
       <article className="tcs-article tcs-article-loading" aria-busy={!failed}>
@@ -813,10 +815,18 @@ export function TcsArticle({
           </section>
         ))}
       </div>
+      {/* A small star chain: read sections are lit, the current one glows. */}
       <nav className="tcs-toc" aria-label={en ? "In this article" : "本篇"}>
         <b>{en ? "IN THIS ARTICLE" : "本篇"}</b>
         {beats.map((beat) => (
-          <button key={beat.key} onClick={() => go(beat.key)}>
+          <button
+            key={beat.key}
+            onClick={() => go(beat.key)}
+            data-state={states[beat.key] ?? "todo"}
+            aria-current={
+              states[beat.key] === "current" ? "location" : undefined
+            }
+          >
             {beat.label[k]}
           </button>
         ))}
