@@ -1,6 +1,7 @@
 // Prints the existing cosmos positions (world units, scene axes) as JSON for the core-layout script.
-import { createJiti } from "jiti";
 import { fileURLToPath } from "node:url";
+
+import { createJiti } from "jiti";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const jiti = createJiti(import.meta.url, { alias: { "@": root + "src" } });
 const { cosmosNebulae, cosmosStars, cosmosPlanets } = await jiti.import(
