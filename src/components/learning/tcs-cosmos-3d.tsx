@@ -27,6 +27,7 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils;
 // Close enough to read a crowded planet cluster of the core circle.
 const minDistance = 22,
   maxDistance = 2400;
+const maxPitch = 1.45;
 const halfFov = Math.tan(THREE.MathUtils.degToRad(21));
 const homeTarget = new THREE.Vector3(20, -30, 0);
 
@@ -227,15 +228,11 @@ function explore(
     aim(
       camera,
       rig,
-      clamp(
-        rig.yaw + parallax.x + drift * 0.16 * Math.sin(t * 0.07),
-        -0.61,
-        0.61,
-      ),
+      rig.yaw + parallax.x + drift * 0.16 * Math.sin(t * 0.07),
       clamp(
         rig.pitch + parallax.y + drift * 0.05 * Math.sin(t * 0.05 + 1),
-        -0.35,
-        0.35,
+        -maxPitch,
+        maxPitch,
       ),
     );
     if (shift > 0.001)
@@ -362,6 +359,9 @@ function explore(
   }
   function launch(to: Rig, duration = 1100, reading = false, toShift = shift) {
     setHover(null);
+    // Yaw is unbounded now: turn the short way round to the destination.
+    const turn = to.yaw - rig.yaw;
+    to = { ...to, yaw: rig.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) };
     pointerParallax.set(0, 0);
     flight = {
       from: { ...rig, target: rig.target.clone() },
@@ -406,7 +406,7 @@ function explore(
       const to = {
         target: position.clone(),
         distance: clamp(goal.distance / 1.6, 420, maxDistance),
-        yaw: clamp(goal.yaw + side * 0.18, -0.61, 0.61),
+        yaw: goal.yaw + side * 0.18,
         pitch: goal.pitch,
       };
       if (first) {
@@ -470,6 +470,12 @@ function explore(
             : 900,
     );
     card(node.title[props().locale], node.question[props().locale], id);
+  }
+  function dive(id: string) {
+    const position = sky.positions.get(id);
+    if (!position) return;
+    const star = sky.starById.get(id);
+    glide(position, star ? star.size * 14 : core.has(id) ? 45 : 60);
   }
   function centreLink(link: Link) {
     focused = null;
@@ -571,7 +577,8 @@ function explore(
   function zoomAt(factor: number, p: Point) {
     touched = true;
     flight = null;
-    const distance = clamp(goal.distance * factor, minDistance, maxDistance);
+    const want = goal.distance * factor;
+    const distance = clamp(want, minDistance, maxDistance);
     const span = (goal.distance - distance) * halfFov;
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     up.setFromMatrixColumn(camera.matrixWorld, 1);
@@ -579,11 +586,25 @@ function explore(
       .addScaledVector(right, ((2 * p.x) / width - 1) * camera.aspect * span)
       .addScaledVector(up, (1 - (2 * p.y) / height) * span);
     goal.distance = distance;
+    // Zoom and flight are one motion: past the closest orbit the camera keeps
+    // going, carrying its pivot along the ray under the pointer.
+    if (want < minDistance) {
+      ray.setFromCamera(
+        ndc.set((2 * p.x) / width - 1, 1 - (2 * p.y) / height),
+        camera,
+      );
+      goal.target.addScaledVector(
+        ray.ray.direction,
+        (minDistance - want) * 2.2,
+      );
+    }
     bound();
   }
   function orbit(dx: number, dy: number) {
-    goal.yaw = clamp(goal.yaw - dx * 0.0042, -0.61, 0.61);
-    goal.pitch = clamp(goal.pitch + dy * 0.0036, -0.35, 0.35);
+    // Turn freely around; tilt stops just short of straight up or down,
+    // where the horizon would flip over.
+    goal.yaw -= dx * 0.0042;
+    goal.pitch = clamp(goal.pitch + dy * 0.0036, -maxPitch, maxPitch);
   }
   function pan(dx: number, dy: number) {
     const k = (rig.distance * halfFov * 2) / height;
@@ -653,8 +674,19 @@ function explore(
       return;
     }
     if (id) {
+      // A second click on the same star flies right up to it.
+      if (sameTap(id, p)) {
+        clearTap();
+        dive(id);
+        return;
+      }
       clearTap();
       centre(id);
+      pending = {
+        id,
+        point: p,
+        timer: window.setTimeout(() => (pending = null), 450),
+      };
       return;
     }
     const link = pickLink(p);
