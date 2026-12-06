@@ -15,6 +15,10 @@ import { corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
+import { getProgress } from "./tcs-progress";
+
+const mastery = { none: 0, read: 0.35, basic: 0.7, mastered: 1 } as const;
+const learned = new THREE.Color(1, 0.97, 0.88);
 
 /**
  * The core circle drawn into the cosmos: 30 field stars, the milestone stars around
@@ -279,13 +283,18 @@ export function createCoreLayer(
       frame.lens === "fields" ? 1 : frame.lens === "classic" ? 0.8 : 0.62;
     const river = frame.year === null ? 1 : 0.12;
     const lighting = chainTarget !== null;
-    // bodies
+    // bodies; what the learner knows burns brighter and stays visible from afar
+    const progress = getProgress();
     for (const b of bodies) {
       const hot = b.id === chainTarget || b.id === step;
       const inChain = hot || chain.has(b.id) || after.has(b.id);
+      const known = mastery[progress.get(b.alias ?? b.id) ?? "none"];
       const target = inChain
         ? 1
-        : visibility(b, d) * lens * river * (lighting ? 0.45 : 1);
+        : Math.max(visibility(b, d), known * 0.6) *
+          lens *
+          river *
+          (lighting ? 0.45 : 1);
       b.alpha = lerp(b.alpha, target, 0.12);
       b.lit = lerp(
         b.lit,
@@ -295,11 +304,12 @@ export function createCoreLayer(
       alpha[b.index] = b.alpha;
       const c = scratch
         .copy(b.base)
-        .lerp(chain.has(b.id) || hot ? gold : cool, b.lit * 0.6);
+        .lerp(chain.has(b.id) || hot ? gold : cool, b.lit * 0.6)
+        .lerp(learned, known * 0.35);
       col[b.index * 3] = c.r;
       col[b.index * 3 + 1] = c.g;
       col[b.index * 3 + 2] = c.b;
-      size[b.index] = b.size * (1 + b.lit * 0.5);
+      size[b.index] = b.size * (1 + b.lit * 0.5 + known * 0.45);
     }
     alphaAttr.needsUpdate = colorAttr.needsUpdate = sizeAttr.needsUpdate = true;
     // clouds

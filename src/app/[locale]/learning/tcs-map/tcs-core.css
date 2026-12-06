@@ -233,7 +233,7 @@
   letter-spacing: 0.22em;
   color: #9a7432;
 }
-.tcs-core-note {
+.tcs-core-gloss {
   flex-basis: 100%;
   font-size: 0.84rem;
   line-height: 1.6;
@@ -343,4 +343,60 @@
 }
 .tcs-core-route:hover {
   background: #84621f;
+}
+
+/* Learning trace: seen / understood / can prove, and a private note. */
+.tcs-core-trace {
+  display: grid;
+  gap: 0.5rem;
+}
+.tcs-core-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tcs-core-levels button {
+  all: unset;
+  cursor: pointer;
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 116, 50, 0.4);
+  font-size: 0.82rem;
+}
+.tcs-core-levels button[data-reached] {
+  background: rgba(232, 194, 122, 0.25);
+  border-color: rgba(154, 116, 50, 0.7);
+}
+.tcs-core-levels button[aria-pressed="true"] {
+  background: #9a7432;
+  color: #fffaf0;
+}
+.tcs-core-levels .tcs-core-note-toggle {
+  border-style: dashed;
+  margin-left: auto;
+  opacity: 0.8;
+}
+.tcs-core-note {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(154, 116, 50, 0.35);
+  border-radius: 6px;
+  background: rgba(255, 252, 244, 0.6);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: inherit;
+  resize: vertical;
+}
+.tcs-study-core {
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: rgba(232, 214, 176, 0.75);
+}
+.tcs-study-core b {
+  color: #f3dfae;
+  font-weight: 600;
 }

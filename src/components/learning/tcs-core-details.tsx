@@ -17,6 +17,7 @@ import loreData from "@/data/tcs-core/lore.json";
 import { corePath, routeTo } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
+import { TcsCoreTrace } from "./tcs-core-trace";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
 import { atLeast, getProgress } from "./tcs-progress";
 
@@ -166,9 +167,10 @@ export default function TcsCoreDetails({
           </span>
         )}
         {info.status_note && (
-          <span className="tcs-core-note">{info.status_note}</span>
+          <span className="tcs-core-gloss">{info.status_note}</span>
         )}
       </p>
+      <TcsCoreTrace skyId={skyIdOf(body.id)} en={en} />
       {full && info.origin && (
         <p className="tcs-core-origin">
           {info.year ? `${info.year} · ` : ""}

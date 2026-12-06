@@ -936,6 +936,10 @@ function explore(
     "keydown",
     (e) => {
       if (e.defaultPrevented || !inView || document.hidden) return;
+      // Typing in a note or a field is not steering the sky.
+      const field = e.target as HTMLElement | null;
+      if (field?.closest?.("input, textarea, select, [contenteditable]"))
+        return;
       if (e.key === "Escape") {
         clearTap();
         if (props().selected) props().onClose?.();

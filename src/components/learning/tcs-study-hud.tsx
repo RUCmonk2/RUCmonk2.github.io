@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import type { TcsNode } from "@/data/tcs-map";
 
+import { useCoreTally } from "./tcs-core-trace";
 import {
   atLeast,
   dueReviews,
@@ -49,6 +50,7 @@ export function TcsStudyHud({
     count("basic"),
     count("mastered"),
   ];
+  const core = useCoreTally();
   const due = dueReviews(progress);
   const next = nextStop(progress);
   const nextNode = next ? nodes.get(next) : undefined;
@@ -103,6 +105,20 @@ export function TcsStudyHud({
           <em>{en ? "proficient" : "熟练"}</em>
         </span>
       </button>
+      {core.read > 0 && (
+        <p
+          className="tcs-study-core"
+          title={
+            en
+              ? "Core circle: seen · understood · can prove"
+              : "核心星图：看过 · 理解 · 能证明"
+          }
+        >
+          {en ? "Core" : "核心星图"} <b>{core.read}</b> · <b>{core.basic}</b> ·{" "}
+          <b>{core.mastered}</b>
+          <small> / {core.total}</small>
+        </p>
+      )}
       {nextNode && (
         <button
           type="button"
