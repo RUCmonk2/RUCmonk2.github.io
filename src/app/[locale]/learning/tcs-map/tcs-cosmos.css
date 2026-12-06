@@ -619,6 +619,13 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   border-radius: 6px;
   background: var(--r-paper2);
 }
+/* Phones: the page gutter is narrower than the figure's bleed, so keep it inside. */
+@media (max-width: 720px) {
+  .tcs-figure {
+    margin-inline: 0;
+    padding-inline: 14px;
+  }
+}
 .tcs-figure figcaption {
   margin-top: 14px;
   font-size: 13px;

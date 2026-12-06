@@ -187,6 +187,8 @@ function BaseCurve({ en }: { en: boolean }) {
 }
 
 const cell = { padding: "2px 10px", textAlign: "center" as const };
+// Wide tables scroll sideways on phones instead of widening the page.
+const tableScroll = { overflowX: "auto" as const, marginBottom: "1em" };
 const mono = { fontFamily: "monospace" };
 
 const article: Article = {
@@ -350,34 +352,36 @@ const article: Article = {
             </>
           )}
         </p>
-        <table style={{ margin: "0 auto 1em" }}>
-          <tbody>
-            <tr>
-              <th style={cell}>k</th>
-              {tableKs.map((k) => (
-                <td key={k} style={cell}>
-                  {k}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <th style={cell}>{en ? "base" : "底数"}</th>
-              {tableKs.map((k) => (
-                <td key={k} style={cell}>
-                  {schoeningBase(k).toFixed(3)}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <th style={cell}>{en ? "bits saved" : "省下的比特"}</th>
-              {tableKs.map((k) => (
-                <td key={k} style={cell}>
-                  {saving(k).toFixed(3)}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+        <div style={tableScroll}>
+          <table style={{ margin: "0 auto" }}>
+            <tbody>
+              <tr>
+                <th style={cell}>k</th>
+                {tableKs.map((k) => (
+                  <td key={k} style={cell}>
+                    {k}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th style={cell}>{en ? "base" : "底数"}</th>
+                {tableKs.map((k) => (
+                  <td key={k} style={cell}>
+                    {schoeningBase(k).toFixed(3)}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th style={cell}>{en ? "bits saved" : "省下的比特"}</th>
+                {tableKs.map((k) => (
+                  <td key={k} style={cell}>
+                    {saving(k).toFixed(3)}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <Figure
           n={1}
           caption={
@@ -409,24 +413,26 @@ const article: Article = {
             </>
           )}
         </p>
-        <table style={{ margin: "0 auto 1em" }}>
-          <tbody>
-            <tr>
-              <th style={cell}>{en ? "left x₁x₂" : "左半 x₁x₂"}</th>
-              <th style={cell}>{en ? "vector" : "向量"}</th>
-              <th style={cell}>{en ? "right x₃x₄" : "右半 x₃x₄"}</th>
-              <th style={cell}>{en ? "vector" : "向量"}</th>
-            </tr>
-            {halfStrings.map((s, h) => (
-              <tr key={s}>
-                <td style={{ ...cell, ...mono }}>{s}</td>
-                <td style={{ ...cell, ...mono }}>{leftVecs[h].join("")}</td>
-                <td style={{ ...cell, ...mono }}>{s}</td>
-                <td style={{ ...cell, ...mono }}>{rightVecs[h].join("")}</td>
+        <div style={tableScroll}>
+          <table style={{ margin: "0 auto" }}>
+            <tbody>
+              <tr>
+                <th style={cell}>{en ? "left x₁x₂" : "左半 x₁x₂"}</th>
+                <th style={cell}>{en ? "vector" : "向量"}</th>
+                <th style={cell}>{en ? "right x₃x₄" : "右半 x₃x₄"}</th>
+                <th style={cell}>{en ? "vector" : "向量"}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+              {halfStrings.map((s, h) => (
+                <tr key={s}>
+                  <td style={{ ...cell, ...mono }}>{s}</td>
+                  <td style={{ ...cell, ...mono }}>{leftVecs[h].join("")}</td>
+                  <td style={{ ...cell, ...mono }}>{s}</td>
+                  <td style={{ ...cell, ...mono }}>{rightVecs[h].join("")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p>
           {en ? (
             <>
