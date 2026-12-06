@@ -485,3 +485,16 @@
 .tcs-map:has(> .tcs-core-path, > .tcs-core-tours) {
   position: relative;
 }
+/* River of time: the core circle's milestone stars as small ticks under the old ones. */
+.tcs-river-track i[data-core] {
+  top: 12px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  background: rgba(127, 207, 224, 0.3);
+  box-shadow: none;
+}
+.tcs-river-track i[data-core][data-born="true"] {
+  background: #9fe3f0;
+  box-shadow: 0 0 4px rgba(127, 207, 224, 0.8);
+}

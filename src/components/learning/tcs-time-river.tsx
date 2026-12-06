@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { coreBodies } from "@/data/tcs-core";
 import type { TcsNode } from "@/data/tcs-map";
 import { births } from "@/data/tcs-timeline";
 
@@ -24,6 +25,8 @@ type RiverEvent = {
 
 // The early decades hold few stars, so 1900–1960 gets a fifth of the track.
 const split = 0.22;
+/** Dated, non-aliased bodies of the core circle; aliased ones are already in `births`. */
+const coreDated = coreBodies.filter((b) => b.year && !b.alias && !b.open);
 const first = 1900,
   middle = 1960,
   last = 2025;
@@ -104,6 +107,7 @@ export function TcsTimeRiver({
   }, [events, year]);
   const born = Object.values(births).filter((b) => b <= year).length;
   const total = Object.keys(births).length;
+  const coreBorn = coreDated.filter((b) => b.year! <= year).length;
   const name = (id: string) => nodes.get(id)?.title[en ? "en" : "zh"] ?? id;
 
   return (
@@ -118,8 +122,8 @@ export function TcsTimeRiver({
         <b aria-live="polite">{year}</b>
         <small>
           {en
-            ? `${born} of ${total} stars born`
-            : `已诞生 ${born} / ${total} 颗星`}
+            ? `${born} of ${total} stars born · core ${coreBorn} of ${coreDated.length}`
+            : `已诞生 ${born} / ${total} 颗星 · 核心 ${coreBorn} / ${coreDated.length}`}
         </small>
         <button
           type="button"
@@ -149,6 +153,17 @@ export function TcsTimeRiver({
             title={`${b} · ${name(id)}`}
           />
         ))}
+        {coreDated
+          .filter((b) => b.tier === "S" && b.year! >= first)
+          .map((b) => (
+            <i
+              key={b.id}
+              data-core
+              data-born={b.year! <= year}
+              style={{ "--u": toU(b.year!) } as CSSProperties}
+              title={`${b.year} · ${b.zh}`}
+            />
+          ))}
         <input
           type="range"
           min={0}

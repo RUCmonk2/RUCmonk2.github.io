@@ -30,6 +30,8 @@ export type CoreBody = {
   z: number;
   /** year it was found or proved, when known */
   year?: number;
+  /** an open problem or conjecture: it stays dark in the river of time */
+  open?: boolean;
   /** non-prerequisite relations: [target id, "uses" | "generalizes" | "refutes"] */
   typed?: [string, string][];
   alias?: string;

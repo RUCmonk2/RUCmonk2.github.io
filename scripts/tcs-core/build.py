@@ -168,6 +168,8 @@ for n in data["nodes"]:
     }
     if n.get("year"):
         row["year"] = n["year"]
+    if n["kind"] == "conj" or (n.get("lore") or {}).get("status") in ("开放", "猜想", "假设"):
+        row["open"] = True
     typed = [e for e in n.get("edges_typed") or [] if e["type"] != "prereq"]
     if typed:
         row["typed"] = [[e["to"], e["type"]] for e in typed]

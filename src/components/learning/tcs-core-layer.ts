@@ -47,6 +47,7 @@ export const relationColor: Record<string, THREE.Color> = {
   refutes: new THREE.Color(0xff8a7a),
 };
 const tourLine = new THREE.Color(0xfff0c8);
+const dusk = new THREE.Color(0x5a5f8a);
 
 type Body = CoreBody & {
   index: number;
@@ -55,6 +56,8 @@ type Body = CoreBody & {
   size: number;
   alpha: number;
   lit: number;
+  /** 0..1, lit by the river of time once its year is reached */
+  born: number;
 };
 
 export type CoreFrame = {
@@ -122,7 +125,7 @@ export function createCoreLayer(
           : 7 + Math.min(6, Math.sqrt(b.dependents) * 2);
     const position = new THREE.Vector3(b.x, b.y, b.z);
     positions.set(b.id, position);
-    return { ...b, index, position, base, size, alpha: 0, lit: 0 };
+    return { ...b, index, position, base, size, alpha: 0, lit: 0, born: 1 };
   });
   const bodyById = new Map(bodies.map((b) => [b.id, b]));
   for (const b of coreBodies) if (!b.alias) nodes.set(b.id, coreNode(b));
@@ -304,6 +307,7 @@ export function createCoreLayer(
   }
 
   let lastLocale = "";
+  let lastTime = 0;
   function update(frame: CoreFrame) {
     const d = frame.distance;
     material.uniforms.time.value = frame.time;
@@ -317,7 +321,10 @@ export function createCoreLayer(
     );
     const lens =
       frame.lens === "fields" ? 1 : frame.lens === "classic" ? 0.8 : 0.62;
-    const river = frame.year === null ? 1 : 0.12;
+    const year = frame.year;
+    const river = year === null ? 1 : 0.12;
+    const dt = Math.min(0.1, Math.max(0, frame.time - lastTime));
+    lastTime = frame.time;
     const lighting = chainTarget !== null || tourId !== null;
     // bodies; what the learner knows burns brighter and stays visible from afar
     const progress = getProgress();
@@ -325,12 +332,30 @@ export function createCoreLayer(
       const hot = b.id === chainTarget || b.id === step;
       const inChain = hot || chain.has(b.id) || after.has(b.id);
       const known = mastery[progress.get(b.alias ?? b.id) ?? "none"];
+      // River of time: dated bodies catch one by one; open problems stay dark.
+      const want =
+        year === null
+          ? 1
+          : b.open
+            ? 0.16
+            : b.year === undefined
+              ? 0.1
+              : +(b.year <= year);
+      const rising = want > b.born;
+      b.born += Math.max(-2.5 * dt, Math.min(1.2 * dt, want - b.born));
+      const flash =
+        year !== null && rising && b.year !== undefined
+          ? Math.sin(Math.PI * b.born)
+          : 0;
+      const seen =
+        year === null
+          ? visibility(b, d)
+          : b.year !== undefined && !b.open
+            ? Math.max(visibility(b, d), 0.85) * b.born
+            : visibility(b, d) * b.born;
       const target = inChain
         ? 1
-        : Math.max(visibility(b, d), known * 0.6) *
-          lens *
-          river *
-          (lighting ? 0.45 : 1);
+        : Math.max(seen, known * 0.6) * lens * (lighting ? 0.45 : 1);
       b.alpha = lerp(b.alpha, target, 0.12);
       b.lit = lerp(
         b.lit,
@@ -345,7 +370,8 @@ export function createCoreLayer(
       col[b.index * 3] = c.r;
       col[b.index * 3 + 1] = c.g;
       col[b.index * 3 + 2] = c.b;
-      size[b.index] = b.size * (1 + b.lit * 0.5 + known * 0.45);
+      if (b.open && year !== null) c.lerp(dusk, 0.6);
+      size[b.index] = b.size * (1 + b.lit * 0.5 + known * 0.45 + flash * 1.4);
     }
     alphaAttr.needsUpdate = colorAttr.needsUpdate = sizeAttr.needsUpdate = true;
     // clouds
@@ -369,7 +395,18 @@ export function createCoreLayer(
       // Long threads cross the whole sky; keep them a whisper so local structure reads.
       const span = p.distanceTo(q);
       const reach = 1 / (1 + (span / 260) ** 2);
-      let a = (stars ? 0.1 : 0.09 * planetsOut) * reach * lens * river;
+      const born =
+        year === null
+          ? 1
+          : Math.min(
+              bodyById.get(e.from)?.born ?? 1,
+              bodyById.get(e.to)?.born ?? 1,
+            ) * 0.9;
+      let a =
+        (stars || year !== null ? 0.1 : 0.09 * planetsOut) *
+        reach *
+        lens *
+        born;
       let color = cool;
       if (e.type.startsWith("tour:")) {
         a = e.type === `tour:${tourId}` ? 0.9 : 0;
