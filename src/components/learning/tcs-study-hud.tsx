@@ -197,8 +197,12 @@ export function TcsStudyHud({
                   .map((n) => String(n).padStart(2, "0"))
                   .join("-");
                 link.download = `tcs-sky-progress-${date}.json`;
+                // Safari needs the link in the document, and cancels the
+                // download if the URL is revoked in the same task.
+                document.body.append(link);
                 link.click();
-                URL.revokeObjectURL(link.href);
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
                 setNotice(en ? "Exported." : "已导出。");
               }}
             >
@@ -267,18 +271,22 @@ function StudyLog({
   const perDay = new Map<string, number>();
   for (const event of log)
     perDay.set(dayKey(event.t), (perDay.get(dayKey(event.t)) ?? 0) + 1);
+  // Calendar days are built with the Date constructor, never by subtracting
+  // 24 h, so a daylight-saving change cannot shift a square onto the wrong day.
   const today = new Date(now);
-  const end = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() + (6 - today.getDay()),
-  );
+  const dayAt = (offset: number) =>
+    new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() + offset,
+    ).getTime();
+  const endOffset = 6 - today.getDay();
   const cells = Array.from({ length: 84 }, (_, i) => {
-    const t = end.getTime() - (83 - i) * day;
+    const t = dayAt(endOffset - (83 - i));
     return { t, n: t > now ? -1 : (perDay.get(dayKey(t)) ?? 0) };
   });
   let streak = 0;
-  for (let t = now; perDay.has(dayKey(t)); t -= day) streak++;
+  while (perDay.has(dayKey(dayAt(-streak)))) streak++;
   const label = (event: LogEvent) => {
     const zh = {
       read: "读完",

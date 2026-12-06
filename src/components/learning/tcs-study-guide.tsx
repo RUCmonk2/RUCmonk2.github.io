@@ -16,9 +16,13 @@ function useGuide(id: string) {
   const [guide, setGuide] = useState<StudyGuide | null>(null);
   useEffect(() => {
     let live = true;
-    guides ??= import("@/data/tcs-study-guides.json").then(
-      (module) => module.default as Record<string, StudyGuide>,
-    );
+    // A failed chunk load is forgotten, so the next article tries again.
+    guides ??= import("@/data/tcs-study-guides.json")
+      .then((module) => module.default as Record<string, StudyGuide>)
+      .catch(() => {
+        guides = null;
+        return {};
+      });
     guides.then((all) => live && setGuide(all[id] ?? null));
     return () => {
       live = false;
@@ -123,9 +127,12 @@ export function TcsCitations({
   const [list, setList] = useState<Citation[]>([]);
   useEffect(() => {
     let live = true;
-    citations ??= import("@/data/tcs-citations.json").then(
-      (module) => module.default as Citations,
-    );
+    citations ??= import("@/data/tcs-citations.json")
+      .then((module) => module.default as Citations)
+      .catch(() => {
+        citations = null;
+        return {};
+      });
     citations.then((all) => live && setList(all[id]?.[beat] ?? []));
     return () => {
       live = false;

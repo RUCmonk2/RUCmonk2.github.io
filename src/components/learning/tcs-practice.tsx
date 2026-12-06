@@ -88,18 +88,24 @@ export function TcsPractice({
   const nextNode = next ? cosmosNodeById.get(next) : undefined;
   const done = studyPath.filter((s) => progress.get(s) === "mastered").length;
   const basicItems = items.filter((item) => levelOf(item) <= 2);
+  // A review covers what the star's level was earned with: basic stars redo the
+  // concept and compute checks, proficient ones every check.
+  const reviewItems = mastery === "mastered" ? items : basicItems;
 
   function mark(index: number, value: boolean) {
     setCheck(id, index, value);
-    if (reviewing) {
-      // A review passes when every check is solved again, and fails at the first miss.
+    if (reviewing && reviewItems.some((item) => item.index === index)) {
+      // A review passes when its checks are solved again, and fails at the first miss.
       if (!value) {
         review(id, false);
         setReviewing(false);
-      } else if (items.every((item) => okAt(item.index))) {
-        review(id, true);
-        setReviewing(false);
+        return;
       }
+      if (!reviewItems.every((item) => okAt(item.index))) return;
+      review(id, true);
+      setReviewing(false);
+      // Solving the proof probes too during a review earns proficient back.
+      if (items.every((item) => okAt(item.index))) setMastery(id, "mastered");
       return;
     }
     const level = progress.get(id);
@@ -132,7 +138,7 @@ export function TcsPractice({
           <button
             type="button"
             onClick={() => {
-              clearChecks(items.map((item) => item.index));
+              clearChecks(reviewItems.map((item) => item.index));
               setOpen({});
               setTicks({});
               setDrafts({});

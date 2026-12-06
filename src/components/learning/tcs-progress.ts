@@ -23,12 +23,70 @@ const listeners = new Set<() => void>();
 const empty: ReadonlyMap<string, Mastery> = new Map();
 const day = 86_400_000;
 
-function read<T>(key: string, fallback: T): T {
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
+// Shape checks for everything kept in storage or imported from a backup:
+// a bad value is dropped rather than allowed to crash every later visit.
+function cleanSchedules(v: unknown): Record<string, Schedule> {
+  if (!isRecord(v)) return {};
+  const out: Record<string, Schedule> = {};
+  for (const [id, s] of Object.entries(v))
+    if (
+      isRecord(s) &&
+      isFiniteNumber(s.due) &&
+      isFiniteNumber(s.interval) &&
+      isFiniteNumber(s.ef) &&
+      isFiniteNumber(s.reps)
+    )
+      out[id] = { due: s.due, interval: s.interval, ef: s.ef, reps: s.reps };
+  return out;
+}
+function cleanChecks(v: unknown): Record<string, CheckResult> {
+  if (!isRecord(v)) return {};
+  const out: Record<string, CheckResult> = {};
+  for (const [index, c] of Object.entries(v))
+    if (isRecord(c) && typeof c.ok === "boolean" && isFiniteNumber(c.at))
+      out[index] = { ok: c.ok, at: c.at };
+  return out;
+}
+const logKinds = new Set<LogEvent["kind"]>([
+  "read",
+  "basic",
+  "mastered",
+  "unmark",
+  "check",
+  "review",
+  "credit",
+]);
+function cleanLog(v: unknown): LogEvent[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter(
+      (e): e is LogEvent =>
+        isRecord(e) &&
+        isFiniteNumber(e.t) &&
+        typeof e.id === "string" &&
+        logKinds.has(e.kind as LogEvent["kind"]) &&
+        (e.ok === undefined || typeof e.ok === "boolean"),
+    )
+    .slice(-600);
+}
+function cleanProgress(v: unknown): Record<string, Mastery> {
+  if (!isRecord(v)) return {};
+  return Object.fromEntries(
+    Object.entries(v).filter((entry): entry is [string, Mastery] =>
+      ["read", "basic", "mastered"].includes(entry[1] as string),
+    ),
+  );
+}
+
+function read(key: string): unknown {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(key) || "null");
-    return (raw ?? fallback) as T;
+    return JSON.parse(localStorage.getItem(key) || "null");
   } catch {
-    return fallback;
+    return null;
   }
 }
 function write(key: string, value: unknown) {
@@ -49,12 +107,7 @@ function changed() {
 let cache: ReadonlyMap<string, Mastery> | null = null;
 function load(): ReadonlyMap<string, Mastery> {
   if (cache) return cache;
-  const raw = read<Record<string, unknown>>(keys.progress, {});
-  cache = new Map(
-    Object.entries(raw).filter((entry): entry is [string, Mastery] =>
-      ["read", "basic", "mastered"].includes(entry[1] as string),
-    ),
-  );
+  cache = new Map(Object.entries(cleanProgress(read(keys.progress))));
   return cache;
 }
 export function getProgress() {
@@ -67,11 +120,14 @@ type Schedule = { due: number; interval: number; ef: number; reps: number };
 let schedules: Record<string, Schedule> | null = null;
 function loadSchedules() {
   if (schedules) return schedules;
-  schedules = read<Record<string, Schedule>>(keys.schedule, {});
-  // Migrate the first version's stamps: [last mastered, reviews] with doubling gaps.
-  const legacy = read<Record<string, [number, number]>>(keys.legacyStamps, {});
-  for (const [id, [at, reviews]] of Object.entries(legacy))
-    if (!schedules[id]) {
+  schedules = cleanSchedules(read(keys.schedule));
+  // Migrate the first version's stamps once: [last mastered, reviews] with doubling gaps.
+  const legacy = read(keys.legacyStamps);
+  if (!isRecord(legacy)) return schedules;
+  for (const [id, stamp] of Object.entries(legacy)) {
+    if (!Array.isArray(stamp)) continue;
+    const [at, reviews] = stamp as unknown[];
+    if (!schedules[id] && isFiniteNumber(at) && isFiniteNumber(reviews)) {
       const interval = 2 * 2 ** Math.min(reviews, 5);
       schedules[id] = {
         due: at + interval * day,
@@ -80,6 +136,13 @@ function loadSchedules() {
         reps: reviews + 1,
       };
     }
+  }
+  write(keys.schedule, schedules);
+  try {
+    localStorage.removeItem(keys.legacyStamps);
+  } catch {
+    // Storage unavailable: the migration simply runs again next visit.
+  }
   return schedules;
 }
 function saveSchedules(next: Record<string, Schedule>) {
@@ -119,7 +182,7 @@ export type LogEvent = {
 let log: LogEvent[] | null = null;
 export function getLog(): readonly LogEvent[] {
   if (typeof window === "undefined") return [];
-  log ??= read<LogEvent[]>(keys.log, []);
+  log ??= cleanLog(read(keys.log));
   return log;
 }
 function record(event: Omit<LogEvent, "t">, now = Date.now()) {
@@ -219,7 +282,7 @@ export type CheckResult = { ok: boolean; at: number };
 let checks: Record<string, CheckResult> | null = null;
 export function getChecks(): Readonly<Record<string, CheckResult>> {
   if (typeof window === "undefined") return {};
-  checks ??= read<Record<string, CheckResult>>(keys.checks, {});
+  checks ??= cleanChecks(read(keys.checks));
   return checks;
 }
 export function setCheck(id: string, index: number, ok: boolean | null) {
@@ -276,39 +339,50 @@ export function exportProgress() {
 export function importProgress(
   text: string,
 ): { ok: true } | { ok: false; error: string } {
-  let backup: Backup;
+  let backup: unknown;
   try {
-    backup = JSON.parse(text) as Backup;
+    backup = JSON.parse(text);
   } catch {
     return { ok: false, error: "json" };
   }
-  if (backup?.app !== "tcs-sky" || typeof backup.schemaVersion !== "number")
+  if (
+    !isRecord(backup) ||
+    backup.app !== "tcs-sky" ||
+    !Number.isInteger(backup.schemaVersion) ||
+    (backup.schemaVersion as number) < 1 ||
+    !isRecord(backup.data)
+  )
     return { ok: false, error: "format" };
-  if (backup.schemaVersion > schemaVersion)
-    return { ok: false, error: "newer" };
-  let data = backup.data ?? {};
-  for (let v = backup.schemaVersion; v < schemaVersion; v++)
-    data = migrations[v - 1](data);
-  write(keys.progress, data.progress ?? {});
-  write(keys.schedule, data.schedule ?? {});
-  write(keys.checks, data.checks ?? {});
-  write(keys.log, data.log ?? []);
+  const version = backup.schemaVersion as number;
+  if (version > schemaVersion) return { ok: false, error: "newer" };
+  let data = backup.data;
+  for (let v = version; v < schemaVersion; v++) data = migrations[v - 1](data);
+  write(keys.progress, cleanProgress(data.progress));
+  write(keys.schedule, cleanSchedules(data.schedule));
+  write(keys.checks, cleanChecks(data.checks));
+  write(keys.log, cleanLog(data.log));
+  try {
+    localStorage.removeItem(keys.legacyStamps);
+  } catch {
+    // Nothing to clean up without storage.
+  }
   cache = schedules = checks = log = null;
   changed();
   return { ok: true };
 }
 
+// Another tab wrote progress: drop the caches once and notify every subscriber.
+function onStorage(event: StorageEvent) {
+  if (event.key && !Object.values(keys).includes(event.key as never)) return;
+  cache = schedules = checks = log = null;
+  changed();
+}
 function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (!event.key || !Object.values(keys).includes(event.key as never)) return;
-    cache = schedules = checks = log = null;
-    changed();
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
   };
 }
 
