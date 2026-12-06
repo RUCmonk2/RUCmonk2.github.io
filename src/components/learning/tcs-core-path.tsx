@@ -27,45 +27,58 @@ export function TcsCorePath({
   );
   const progress = useProgress();
   const [menu, setMenu] = useState(false);
+  const legend = (
+    <ul className="tcs-core-legend" aria-label={en ? "Legend" : "图例"}>
+      <li data-k="star">{en ? "Star" : "恒星"}</li>
+      <li data-k="planet">{en ? "Planet" : "行星"}</li>
+      <li data-k="tech">{en ? "Technique" : "技巧"}</li>
+      <li data-k="open">{en ? "Open problem" : "开放问题"}</li>
+      <li data-k="uses">{en ? "uses" : "用到"}</li>
+      <li data-k="generalizes">{en ? "generalizes" : "推广"}</li>
+    </ul>
+  );
   if (!path)
     return (
-      <div className="tcs-core-tours" data-open={menu}>
-        {menu && (
-          <ul>
-            {coreTours.map((t) => (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenu(false);
-                    const steps = t.stops.map(([id]) => id);
-                    corePath.set({
-                      target: steps[steps.length - 1],
-                      steps,
-                      index: 0,
-                      tour: t.id,
-                    });
-                    onGo(coreSkyNode(steps[0]));
-                  }}
-                >
-                  <b>{t.zh}</b>
-                  <span>
-                    {t.sub} · {t.stops.length} 站
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          type="button"
-          className="tcs-core-tours-open"
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          ✦ {en ? "Theme tours" : "主题巡游"}
-        </button>
-      </div>
+      <>
+        {legend}
+        <div className="tcs-core-tours" data-open={menu}>
+          {menu && (
+            <ul>
+              {coreTours.map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenu(false);
+                      const steps = t.stops.map(([id]) => id);
+                      corePath.set({
+                        target: steps[steps.length - 1],
+                        steps,
+                        index: 0,
+                        tour: t.id,
+                      });
+                      onGo(coreSkyNode(steps[0]));
+                    }}
+                  >
+                    <b>{t.zh}</b>
+                    <span>
+                      {t.sub} · {t.stops.length} 站
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            className="tcs-core-tours-open"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            ✦ {en ? "Theme tours" : "主题巡游"}
+          </button>
+        </div>
+      </>
     );
   const locale = en ? "en" : "zh";
   const tour = path.tour

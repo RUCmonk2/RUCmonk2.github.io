@@ -498,3 +498,63 @@
   background: #9fe3f0;
   box-shadow: 0 0 4px rgba(127, 207, 224, 0.8);
 }
+
+/* Legend: the same glyphs and colours the sky uses. */
+.tcs-core-legend {
+  position: absolute;
+  right: 48px;
+  bottom: 84px;
+  z-index: 6;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: rgba(233, 228, 216, 0.5);
+  pointer-events: none;
+}
+.tcs-core-legend li::before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.tcs-core-legend [data-k="star"]::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff6e6;
+  box-shadow: 0 0 6px #fff1d0;
+}
+.tcs-core-legend [data-k="planet"]::before {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9fd0e6;
+}
+.tcs-core-legend [data-k="tech"]::before {
+  width: 6px;
+  height: 6px;
+  background: #7fe0b8;
+  transform: rotate(45deg);
+}
+.tcs-core-legend [data-k="open"]::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid #a99cff;
+}
+.tcs-core-legend [data-k="uses"]::before,
+.tcs-core-legend [data-k="generalizes"]::before {
+  width: 12px;
+  height: 1.5px;
+  background: #7fe0b8;
+}
+.tcs-core-legend [data-k="generalizes"]::before {
+  background: #c4a5ff;
+}
+.tcs-cosmos[data-reading="true"] ~ .tcs-core-legend {
+  display: none;
+}

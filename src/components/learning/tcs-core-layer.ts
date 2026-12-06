@@ -48,6 +48,8 @@ export const relationColor: Record<string, THREE.Color> = {
 };
 const tourLine = new THREE.Color(0xfff0c8);
 const dusk = new THREE.Color(0x5a5f8a);
+const openHue = new THREE.Color(0xa99cff);
+const techHue = new THREE.Color(0x7fe0b8);
 
 type Body = CoreBody & {
   index: number;
@@ -111,12 +113,17 @@ export function createCoreLayer(
       field.color[1] / 255,
       field.color[2] / 255,
     );
-    const base =
-      b.kind === "field"
-        ? white.clone().lerp(gold, 0.35)
-        : b.tier === "S"
-          ? white.clone().lerp(tint, 0.35)
-          : tint.clone().lerp(white, 0.3);
+    // One visual language: open problems are dusk-violet rings that breathe,
+    // techniques jade diamonds that flicker; everything else a round star in its field's hue.
+    const base = b.open
+      ? openHue.clone()
+      : b.kind === "tech"
+        ? techHue.clone().lerp(white, b.tier === "S" ? 0.3 : 0.1)
+        : b.kind === "field"
+          ? white.clone().lerp(gold, 0.35)
+          : b.tier === "S"
+            ? white.clone().lerp(tint, 0.35)
+            : tint.clone().lerp(white, 0.3);
     const size =
       b.kind === "field"
         ? 30
@@ -141,7 +148,9 @@ export function createCoreLayer(
   const size = new Float32Array(count);
   const alpha = new Float32Array(count);
   const phase = new Float32Array(count);
+  const shape = new Float32Array(count);
   for (const b of bodies) {
+    shape[b.index] = b.open ? 1 : b.kind === "tech" ? 2 : 0;
     pos.set([b.x, b.y, b.z], b.index * 3);
     col.set([b.base.r, b.base.g, b.base.b], b.index * 3);
     size[b.index] = b.size;
@@ -155,25 +164,39 @@ export function createCoreLayer(
   geometry.setAttribute("size", sizeAttr);
   geometry.setAttribute("alpha", alphaAttr);
   geometry.setAttribute("phase", new THREE.BufferAttribute(phase, 1));
+  geometry.setAttribute("shape", new THREE.BufferAttribute(shape, 1));
   const material = new THREE.ShaderMaterial({
     ...additive,
     uniforms: { pr: { value: pixelRatio }, time: { value: 0 } },
-    vertexShader: `attribute float size, alpha, phase; attribute vec3 color; uniform float pr, time;
-      varying vec3 vC; varying float vA;
+    vertexShader: `attribute float size, alpha, phase, shape; attribute vec3 color; uniform float pr, time;
+      varying vec3 vC; varying float vA, vS;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.);
         gl_PointSize = min(size * pr * min(900. / -mv.z, 4.), 90. * pr);
         vC = color;
-        vA = alpha * (0.88 + 0.12 * sin(time * 1.1 + phase));
+        vS = shape;
+        // twinkle by kind: stars shimmer, open problems breathe slowly, techniques flicker
+        float tw = shape > 1.5 ? 0.8 + 0.2 * sin(time * 3.1 + phase)
+          : shape > 0.5 ? 0.62 + 0.38 * sin(time * 0.6 + phase)
+          : 0.88 + 0.12 * sin(time * 1.1 + phase);
+        vA = alpha * tw;
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: `varying vec3 vC; varying float vA;
+    fragmentShader: `varying vec3 vC; varying float vA, vS;
       void main() {
-        float d = length(gl_PointCoord - .5) * 2.;
+        vec2 p = (gl_PointCoord - .5) * 2.;
+        float d = length(p);
         if (d > 1.) discard;
-        float core = smoothstep(.22, 0., d);
         float halo = exp(-d * d * 7.) * .6;
-        gl_FragColor = vec4(vC * (core * 1.4 + halo) * vA, 1.);
+        float body;
+        if (vS > 1.5) {
+          float m = abs(p.x) + abs(p.y);
+          body = smoothstep(.42, .3, m) * 1.2;
+        } else if (vS > .5) {
+          body = smoothstep(.13, 0., abs(d - .42)) * 1.1 + smoothstep(.12, 0., d) * .35;
+          halo *= .55;
+        } else body = smoothstep(.22, 0., d) * 1.4;
+        gl_FragColor = vec4(vC * (body + halo) * vA, 1.);
       }`,
   });
   const points = new THREE.Points(geometry, material);
