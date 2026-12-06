@@ -3,20 +3,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用八行真值表算出三位多数函数的傅里叶展开。",
-        "en": "Can compute the Fourier expansion of three-bit majority from its eight-row truth table."
+        "zh": "用八行真值表算出三位多数函数的傅里叶展开。",
+        "en": "compute the Fourier expansion of three-bit majority from its eight-row truth table."
       },
       {
-        "zh": "能从系数平方和算出三位多数函数每一位的影响力。",
-        "en": "Can sum squared coefficients to find the influence of each bit in three-bit majority."
+        "zh": "从系数平方和算出三位多数函数每一位的影响力。",
+        "en": "sum squared coefficients to find the influence of each bit in three-bit majority."
       },
       {
-        "zh": "能从各阶谱权重算出相关系数为 0.8 时三位多数函数的噪声稳定度。",
-        "en": "Can compute the noise stability of three-bit majority at correlation 0.8 from its spectral weight at each degree."
+        "zh": "从各阶谱权重算出相关系数为 0.8 时三位多数函数的噪声稳定度。",
+        "en": "compute the noise stability of three-bit majority at correlation 0.8 from its spectral weight at each degree."
       },
       {
-        "zh": "能用 Parseval 恒等式求出舍去高阶项后的均方误差。",
-        "en": "Can use Parseval’s identity to compute the mean squared error after discarding high-degree terms."
+        "zh": "用 Parseval 恒等式求出舍去高阶项后的均方误差。",
+        "en": "use Parseval’s identity to compute the mean squared error after discarding high-degree terms."
       }
     ],
     "pitfalls": [
@@ -46,20 +46,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按门的类型和前驱的选法，给出固定规模电路的数量上界。",
-        "en": "Can bound the number of circuits of a given size by counting gate types and predecessor choices."
+        "zh": "按门的类型和前驱的选法，给出固定规模电路的数量上界。",
+        "en": "bound the number of circuits of a given size by counting gate types and predecessor choices."
       },
       {
-        "zh": "能比较电路数与真值表数，证明有些函数至少需要 Ω(2ⁿ/n) 个门。",
-        "en": "Can compare counts of truth tables and circuits to prove that some functions need Ω(2ⁿ/n) gates."
+        "zh": "比较电路数与真值表数，证明有些函数至少需要 Ω(2ⁿ/n) 个门。",
+        "en": "compare counts of truth tables and circuits to prove that some functions need Ω(2ⁿ/n) gates."
       },
       {
-        "zh": "能证明 n 位奇偶函数的最小 DNF 恰有 2ⁿ⁻¹ 项。",
-        "en": "Can prove that a smallest DNF for n-bit parity has exactly 2ⁿ⁻¹ terms."
+        "zh": "证明 n 位奇偶函数的最小 DNF 恰有 2ⁿ⁻¹ 项。",
+        "en": "prove that a smallest DNF for n-bit parity has exactly 2ⁿ⁻¹ terms."
       },
       {
-        "zh": "能说明随机限制后，奇偶函数为何仍需查询每个自由变量。",
-        "en": "Can explain why parity still requires querying every free variable after a random restriction."
+        "zh": "说明随机限制后，奇偶函数为何仍需查询每个自由变量。",
+        "en": "explain why parity still requires querying every free variable after a random restriction."
       }
     ],
     "pitfalls": [
@@ -89,16 +89,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用差多项式的根数给出相等性指纹协议的误判概率上界。",
-        "en": "Can bound the error of a polynomial fingerprint for equality by counting roots of the difference polynomial."
+        "zh": "用差多项式的根数给出相等性指纹协议的误判概率上界。",
+        "en": "bound the error of a polynomial fingerprint for equality by counting roots of the difference polynomial."
       },
       {
-        "zh": "能算出两个不同串通过 k 次独立公共随机奇偶校验的概率。",
-        "en": "Can compute the probability that two different strings pass k independent public random parity checks."
+        "zh": "算出两个不同串通过 k 次独立公共随机奇偶校验的概率。",
+        "en": "compute the probability that two different strings pass k independent public random parity checks."
       },
       {
-        "zh": "能沿与或公式运行 KW 游戏，找出两输入取值不同的一位。",
-        "en": "Can follow an AND/OR formula in the KW game to find a coordinate where the two inputs differ."
+        "zh": "沿与或公式运行 KW 游戏，找出两输入取值不同的一位。",
+        "en": "follow an AND/OR formula in the KW game to find a coordinate where the two inputs differ."
       }
     ],
     "pitfalls": [
@@ -128,20 +128,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能画出三位多数函数的决策树，算出最坏查询次数和均匀输入下的平均次数。",
-        "en": "Can draw a decision tree for three-bit majority and compute its worst-case and uniform-average query counts."
+        "zh": "画出三位多数函数的决策树，算出最坏查询次数和均匀输入下的平均次数。",
+        "en": "draw a decision tree for three-bit majority and compute its worst-case and uniform-average query counts."
       },
       {
-        "zh": "能用一个未查询的位证明 n 位奇偶函数的决策树深度为 n。",
-        "en": "Can use an unqueried bit to prove that n-bit parity has decision-tree depth n."
+        "zh": "用一个未查询的位证明 n 位奇偶函数的决策树深度为 n。",
+        "en": "use an unqueried bit to prove that n-bit parity has decision-tree depth n."
       },
       {
-        "zh": "能把通往输出 1 的路径写成多项式，推出 deg(f) ≤ D(f)。",
-        "en": "Can turn paths to 1-leaves into polynomial terms and derive deg(f) ≤ D(f)."
+        "zh": "把通往输出 1 的路径写成多项式，推出 deg(f) ≤ D(f)。",
+        "en": "turn paths to 1-leaves into polynomial terms and derive deg(f) ≤ D(f)."
       },
       {
-        "zh": "能用 Huang 定理由多项式次数给出灵敏度下界。",
-        "en": "Can use Huang’s theorem to lower-bound sensitivity from polynomial degree."
+        "zh": "用 Huang 定理由多项式次数给出灵敏度下界。",
+        "en": "use Huang’s theorem to lower-bound sensitivity from polynomial degree."
       }
     ],
     "pitfalls": [
@@ -171,16 +171,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用边的指示变量算出随机割的期望大小 m/2。",
-        "en": "Can sum edge indicators to compute the expected random cut size m/2."
+        "zh": "用边的指示变量算出随机割的期望大小 m/2。",
+        "en": "sum edge indicators to compute the expected random cut size m/2."
       },
       {
-        "zh": "能逐点比较两个条件期望，构造至少切断一半边的割。",
-        "en": "Can compare two conditional expectations at each vertex to construct a cut crossing at least half the edges."
+        "zh": "逐点比较两个条件期望，构造至少切断一半边的割。",
+        "en": "compare two conditional expectations at each vertex to construct a cut crossing at least half the edges."
       },
       {
-        "zh": "能对每个子句含三个不同变量的 3-CNF 构造满足至少 7/8 子句的赋值。",
-        "en": "Can construct an assignment satisfying at least 7/8 of the clauses in a 3-CNF with three distinct variables per clause."
+        "zh": "对每个子句含三个不同变量的 3-CNF 构造满足至少 7/8 子句的赋值。",
+        "en": "construct an assignment satisfying at least 7/8 of the clauses in a 3-CNF with three distinct variables per clause."
       }
     ],
     "pitfalls": [
@@ -210,16 +210,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用三个一元关系和一阶约束写出图可三染色的 ESO 句子。",
-        "en": "Can express graph 3-colorability as an ESO sentence with three unary relations and first-order constraints."
+        "zh": "用三个一元关系和一阶约束写出图可三染色的 ESO 句子。",
+        "en": "express graph 3-colorability as an ESO sentence with three unary relations and first-order constraints."
       },
       {
-        "zh": "能从空关系开始迭代最小不动点规则，求出图中的可达点对。",
-        "en": "Can iterate the least fixed-point rule from the empty relation to compute reachable pairs in a graph."
+        "zh": "从空关系开始迭代最小不动点规则，求出图中的可达点对。",
+        "en": "iterate the least fixed-point rule from the empty relation to compute reachable pairs in a graph."
       },
       {
-        "zh": "能按关系的元数计算证书长度，说明固定 ESO 句子为何可在 NP 中判定。",
-        "en": "Can count certificate bits from relation arities to show why a fixed ESO sentence can be evaluated in NP."
+        "zh": "按关系的元数计算证书长度，说明固定 ESO 句子为何可在 NP 中判定。",
+        "en": "count certificate bits from relation arities to show why a fixed ESO sentence can be evaluated in NP."
       }
     ],
     "pitfalls": [
@@ -249,20 +249,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用随机应答的上报概率算出 ε，并从上报比例估计真实比例。",
-        "en": "Can derive ε from randomized-response probabilities and estimate the true proportion from the reported proportion."
+        "zh": "用随机应答的上报概率算出 ε，并从上报比例估计真实比例。",
+        "en": "derive ε from randomized-response probabilities and estimate the true proportion from the reported proportion."
       },
       {
-        "zh": "能按查询的 ℓ₁ 敏感度和 ε 确定 Laplace 噪声的尺度。",
-        "en": "Can set the Laplace noise scale from a query’s ℓ₁ sensitivity and ε."
+        "zh": "按查询的 ℓ₁ 敏感度和 ε 确定 Laplace 噪声的尺度。",
+        "en": "set the Laplace noise scale from a query’s ℓ₁ sensitivity and ε."
       },
       {
-        "zh": "能用相邻数据库的输出密度比证明 Laplace 机制满足纯差分隐私。",
-        "en": "Can prove pure differential privacy for the Laplace mechanism by bounding the output density ratio on adjacent databases."
+        "zh": "用相邻数据库的输出密度比证明 Laplace 机制满足纯差分隐私。",
+        "en": "prove pure differential privacy for the Laplace mechanism by bounding the output density ratio on adjacent databases."
       },
       {
-        "zh": "能用基本组合定理计算多次发布的总隐私预算。",
-        "en": "Can apply basic composition to compute a privacy budget for multiple releases."
+        "zh": "用基本组合定理计算多次发布的总隐私预算。",
+        "en": "apply basic composition to compute a privacy budget for multiple releases."
       }
     ],
     "pitfalls": [
@@ -292,20 +292,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按最优对齐的最后一列推导编辑距离的三种转移和边界值。",
-        "en": "Can derive the three edit-distance transitions from the last alignment column and give the boundary values."
+        "zh": "按最优对齐的最后一列推导编辑距离的三种转移和边界值。",
+        "en": "derive the three edit-distance transitions from the last alignment column and give the boundary values."
       },
       {
-        "zh": "能填出 kitten 到 sitting 的前缀距离表，回溯出最优编辑步骤。",
-        "en": "Can fill the prefix-distance table for kitten and sitting and trace back an optimal sequence of edits."
+        "zh": "填出 kitten 到 sitting 的前缀距离表，回溯出最优编辑步骤。",
+        "en": "fill the prefix-distance table for kitten and sitting and trace back an optimal sequence of edits."
       },
       {
-        "zh": "能在只求距离时按较短串安排表的列，用两行完成计算。",
-        "en": "Can compute just the distance with two rows by assigning columns to the shorter string."
+        "zh": "在只求距离时按较短串安排表的列，用两行完成计算。",
+        "en": "compute just the distance with two rows by assigning columns to the shorter string."
       },
       {
-        "zh": "能沿 SAT 到正交向量再到编辑距离的归约，说明真正亚二次算法为何会推翻 SETH。",
-        "en": "Can trace the reductions from SAT through Orthogonal Vectors to edit distance to explain why a truly subquadratic algorithm would refute SETH."
+        "zh": "沿 SAT 到正交向量再到编辑距离的归约，说明真正亚二次算法为何会推翻 SETH。",
+        "en": "trace the reductions from SAT through Orthogonal Vectors to edit distance to explain why a truly subquadratic algorithm would refute SETH."
       }
     ],
     "pitfalls": [
@@ -335,16 +335,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能由四种天气的概率算出熵，并核对给定前缀码的平均码长。",
-        "en": "Can compute the entropy of the four weather outcomes and check the average length of the given prefix code."
+        "zh": "由四种天气的概率算出熵，并核对给定前缀码的平均码长。",
+        "en": "compute the entropy of the four weather outcomes and check the average length of the given prefix code."
       },
       {
-        "zh": "能用 Kraft–McMillan 不等式和 Gibbs 不等式证明平均码长的熵下界。",
-        "en": "Can derive the entropy lower bound on average code length from the Kraft–McMillan and Gibbs inequalities."
+        "zh": "用 Kraft–McMillan 不等式和 Gibbs 不等式证明平均码长的熵下界。",
+        "en": "derive the entropy lower bound on average code length from the Kraft–McMillan and Gibbs inequalities."
       },
       {
-        "zh": "能证明独立同分布信源按 n 个符号一块编码时，最优码率与熵之差小于 1/n。",
-        "en": "Can show that optimal block coding of n i.i.d. symbols has less than 1/n bit of overhead per symbol above entropy."
+        "zh": "证明独立同分布信源按 n 个符号一块编码时，最优码率与熵之差小于 1/n。",
+        "en": "show that optimal block coding of n i.i.d. symbols has less than 1/n bit of overhead per symbol above entropy."
       }
     ],
     "pitfalls": [
@@ -374,16 +374,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能为消息 1011 编出 Hamming [7,4] 码，用伴随式定位单比特错误。",
-        "en": "Can encode 1011 with the Hamming [7,4] code and use the syndrome to locate a single-bit error."
+        "zh": "为消息 1011 编出 Hamming [7,4] 码，用伴随式定位单比特错误。",
+        "en": "encode 1011 with the Hamming [7,4] code and use the syndrome to locate a single-bit error."
       },
       {
-        "zh": "能用 Hamming 球是否相交推导最小距离 d 对应的唯一纠错半径。",
-        "en": "Can derive the unique-decoding radius from minimum distance d by examining when Hamming balls overlap."
+        "zh": "用 Hamming 球是否相交推导最小距离 d 对应的唯一纠错半径。",
+        "en": "derive the unique-decoding radius from minimum distance d by examining when Hamming balls overlap."
       },
       {
-        "zh": "能用非零多项式的根数证明 Reed–Solomon 码达到 Singleton 界。",
-        "en": "Can use the root bound for nonzero polynomials to show that Reed–Solomon codes attain the Singleton bound."
+        "zh": "用非零多项式的根数证明 Reed–Solomon 码达到 Singleton 界。",
+        "en": "use the root bound for nonzero polynomials to show that Reed–Solomon codes attain the Singleton bound."
       }
     ],
     "pitfalls": [
@@ -413,16 +413,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能算出 cⁿ 在对数时间图上的斜率，并用 s₃>0 表述 ETH。",
-        "en": "Can find the slope of the log-time plot for cⁿ and state ETH as s₃>0."
+        "zh": "算出 cⁿ 在对数时间图上的斜率，并用 s₃>0 表述 ETH。",
+        "en": "find the slope of the log-time plot for cⁿ and state ETH as s₃>0."
       },
       {
-        "zh": "能按三文字子句中第一个为真的文字分支，写出搜索树规模的递推上界。",
-        "en": "Can branch on the first true literal of a three-literal clause to derive a recurrence bounding the search tree size."
+        "zh": "按三文字子句中第一个为真的文字分支，写出搜索树规模的递推上界。",
+        "en": "branch on the first true literal of a three-literal clause to derive a recurrence bounding the search tree size."
       },
       {
-        "zh": "能追踪稀疏化后的子句数和归约后的顶点数，推出独立集的 ETH 下界。",
-        "en": "Can track clause counts after sparsification and vertex counts after reduction to derive the ETH lower bound for Independent Set."
+        "zh": "追踪稀疏化后的子句数和归约后的顶点数，推出独立集的 ETH 下界。",
+        "en": "track clause counts after sparsification and vertex counts after reduction to derive the ETH lower bound for Independent Set."
       }
     ],
     "pitfalls": [
@@ -452,16 +452,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能数出 Petersen 图外圈的跨割边，再用 Cheeger 下界确定边扩张。",
-        "en": "Can count edges leaving the outer cycle of the Petersen graph and use Cheeger’s lower bound to determine its edge expansion."
+        "zh": "数出 Petersen 图外圈的跨割边，再用 Cheeger 下界确定边扩张。",
+        "en": "count edges leaving the outer cycle of the Petersen graph and use Cheeger’s lower bound to determine its edge expansion."
       },
       {
-        "zh": "能从正则图的邻接谱算出 λ，用混合引理估计两个点集之间的边数。",
-        "en": "Can compute λ from the adjacency spectrum of a regular graph and use the mixing lemma to estimate the edge count between two sets."
+        "zh": "从正则图的邻接谱算出 λ，用混合引理估计两个点集之间的边数。",
+        "en": "compute λ from the adjacency spectrum of a regular graph and use the mixing lemma to estimate the edge count between two sets."
       },
       {
-        "zh": "能用 λ/d 估计随机游走分布到均匀分布的 ℓ₂ 距离。",
-        "en": "Can use λ/d to bound the ℓ₂ distance of the random walk distribution from uniform."
+        "zh": "用 λ/d 估计随机游走分布到均匀分布的 ℓ₂ 距离。",
+        "en": "use λ/d to bound the ℓ₂ distance of the random walk distribution from uniform."
       }
     ],
     "pitfalls": [
@@ -491,16 +491,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用余数更新式构造判定二进制数能否被 3 整除的自动机。",
-        "en": "Can build an automaton for divisibility of binary numbers by 3 using the remainder update rule."
+        "zh": "用余数更新式构造判定二进制数能否被 3 整除的自动机。",
+        "en": "build an automaton for divisibility of binary numbers by 3 using the remainder update rule."
       },
       {
-        "zh": "能为前缀 ε、1、10 两两找出区分后缀，证明余数自动机至少需要三个状态。",
-        "en": "Can find distinguishing suffixes for each pair among ε, 1, and 10 to prove that the remainder automaton needs at least three states."
+        "zh": "为前缀 ε、1、10 两两找出区分后缀，证明余数自动机至少需要三个状态。",
+        "en": "find distinguishing suffixes for each pair among ε, 1, and 10 to prove that the remainder automaton needs at least three states."
       },
       {
-        "zh": "能用两两可区分的前缀证明语言 {0ⁿ1ⁿ | n≥0} 非正则。",
-        "en": "Can prove that {0ⁿ1ⁿ | n≥0} is nonregular using pairwise distinguishable prefixes."
+        "zh": "用两两可区分的前缀证明语言 {0ⁿ1ⁿ | n≥0} 非正则。",
+        "en": "prove that {0ⁿ1ⁿ | n≥0} is nonregular using pairwise distinguishable prefixes."
       }
     ],
     "pitfalls": [
@@ -530,20 +530,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用并查集在只插入的边流上单遍维护生成森林。",
-        "en": "Can maintain a spanning forest in one pass over an insertion-only edge stream using union–find."
+        "zh": "用并查集在只插入的边流上单遍维护生成森林。",
+        "en": "maintain a spanning forest in one pass over an insertion-only edge stream using union–find."
       },
       {
-        "zh": "能给边的两端记相反的符号，求和后读出点集的跨割边。",
-        "en": "Can give an edge opposite signs at its endpoints and sum incidence vectors to identify a set’s crossing edges."
+        "zh": "给边的两端记相反的符号，求和后读出点集的跨割边。",
+        "en": "give an edge opposite signs at its endpoints and sum incidence vectors to identify a set’s crossing edges."
       },
       {
-        "zh": "能说明 Borůvka 每轮怎样从分量的线性摘要中采样出边。",
-        "en": "Can explain how each Borůvka round samples an outgoing edge from a component’s linear sketch."
+        "zh": "说明 Borůvka 每轮怎样从分量的线性摘要中采样出边。",
+        "en": "explain how each Borůvka round samples an outgoing edge from a component’s linear sketch."
       },
       {
-        "zh": "能把 INDEX 的一位编码成图是否连通，推出单遍空间下界。",
-        "en": "Can encode one INDEX bit as graph connectivity to derive a one-pass space lower bound."
+        "zh": "把 INDEX 的一位编码成图是否连通，推出单遍空间下界。",
+        "en": "encode one INDEX bit as graph connectivity to derive a one-pass space lower bound."
       }
     ],
     "pitfalls": [
@@ -573,16 +573,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用通用机的逐步模拟构造 HALT 的识别器。",
-        "en": "Can construct a recognizer for HALT by simulating the given machine step by step."
+        "zh": "用通用机的逐步模拟构造 HALT 的识别器。",
+        "en": "construct a recognizer for HALT by simulating the given machine step by step."
       },
       {
-        "zh": "能从假设的停机判定器构造程序 D，推出 D 读入自身描述时的矛盾。",
-        "en": "Can construct a program D from a hypothetical halting decider and derive the contradiction when D reads its own description."
+        "zh": "从假设的停机判定器构造程序 D，推出 D 读入自身描述时的矛盾。",
+        "en": "construct a program D from a hypothetical halting decider and derive the contradiction when D reads its own description."
       },
       {
-        "zh": "能用交替模拟两个识别器的办法证明 HALT 的补集不可识别。",
-        "en": "Can prove that the complement of HALT is unrecognizable by interleaving the HALT recognizer with a hypothetical recognizer for its complement."
+        "zh": "用交替模拟两个识别器的办法证明 HALT 的补集不可识别。",
+        "en": "prove that the complement of HALT is unrecognizable by interleaving the HALT recognizer with a hypothetical recognizer for its complement."
       }
     ],
     "pitfalls": [
@@ -612,16 +612,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用鸽巢原理说明：若消息少于 n 位，必有两个不同输入串产生同一消息，Bob 在它们不同的位置上必答错。",
-        "en": "Can use pigeonhole to show that with fewer than n bits two distinct strings share a message, so Bob errs on an index where they differ."
+        "zh": "用鸽巢原理说明：若消息少于 n 位，必有两个不同输入串产生同一消息，Bob 在它们不同的位置上必答错。",
+        "en": "use pigeonhole to show that with fewer than n bits two distinct strings share a message, so Bob errs on an index where they differ."
       },
       {
-        "zh": "能对每个输入位应用 Fano 不等式，给出允许误差 ε 时的单向通信下界。",
-        "en": "Can apply Fano’s inequality to each input bit to derive the one-way communication lower bound at error ε."
+        "zh": "对每个输入位应用 Fano 不等式，给出允许误差 ε 时的单向通信下界。",
+        "en": "apply Fano’s inequality to each input bit to derive the one-way communication lower bound at error ε."
       },
       {
-        "zh": "能用追加下标前后的不同元素计数读出一位，把单向下界转成单遍空间下界。",
-        "en": "Can recover an INDEX bit from distinct counts before and after appending an index, turning the one-way lower bound into a one-pass space bound."
+        "zh": "用追加下标前后的不同元素计数读出一位，把单向下界转成单遍空间下界。",
+        "en": "recover an INDEX bit from distinct counts before and after appending an index, turning the one-way lower bound into a one-pass space bound."
       }
     ],
     "pitfalls": [
@@ -651,16 +651,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能对文中的 AND 协议和输入分布，分别算出 Alice 和 Bob 各自获得多少新信息。",
-        "en": "Can calculate, for the article’s AND protocol and input distribution, how much new information Alice and Bob each gain."
+        "zh": "对文中的 AND 协议和输入分布，分别算出 Alice 和 Bob 各自获得多少新信息。",
+        "en": "calculate, for the article’s AND protocol and input distribution, how much new information Alice and Bob each gain."
       },
       {
-        "zh": "能用互信息的链式法则说明每传一位最多贡献一比特内部信息。",
-        "en": "Can use the chain rule for mutual information to show that each transmitted bit contributes at most one bit of internal information."
+        "zh": "用互信息的链式法则说明每传一位最多贡献一比特内部信息。",
+        "en": "use the chain rule for mutual information to show that each transmitted bit contributes at most one bit of internal information."
       },
       {
-        "zh": "能把一个输入嵌入随机选中的独立副本，用链式法则推出摊还通信下界。",
-        "en": "Can embed one input in a randomly chosen coordinate of an independent batch and use the chain rule to lower-bound amortized communication."
+        "zh": "把一个输入嵌入随机选中的独立副本，用链式法则推出摊还通信下界。",
+        "en": "embed one input in a randomly chosen coordinate of an independent batch and use the chain rule to lower-bound amortized communication."
       }
     ],
     "pitfalls": [
@@ -690,20 +690,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能计算图非同构协议中，证明者面对同构图和非同构图时的最大获胜概率。",
-        "en": "Can compute the prover’s maximum success probability on isomorphic and nonisomorphic graphs in the graph nonisomorphism protocol."
+        "zh": "计算图非同构协议中，证明者面对同构图和非同构图时的最大获胜概率。",
+        "en": "compute the prover’s maximum success probability on isomorphic and nonisomorphic graphs in the graph nonisomorphism protocol."
       },
       {
-        "zh": "能在有限域中逐轮核验 sum-check 的求和等式和最后一次求值。",
-        "en": "Can check each sum identity and the final evaluation in a finite-field sum-check transcript."
+        "zh": "在有限域中逐轮核验 sum-check 的求和等式和最后一次求值。",
+        "en": "check each sum identity and the final evaluation in a finite-field sum-check transcript."
       },
       {
-        "zh": "能用一元多项式的根数和并集界推导 sum-check 的可靠性误差。",
-        "en": "Can use the univariate root bound and a union bound to derive the soundness error of sum-check."
+        "zh": "用一元多项式的根数和并集界推导 sum-check 的可靠性误差。",
+        "en": "use the univariate root bound and a union bound to derive the soundness error of sum-check."
       },
       {
-        "zh": "能把 3-CNF 算术化，写出其满足赋值数在布尔立方体上的求和式。",
-        "en": "Can arithmetize a 3-CNF and express its number of satisfying assignments as a sum over the Boolean cube."
+        "zh": "把 3-CNF 算术化，写出其满足赋值数在布尔立方体上的求和式。",
+        "en": "arithmetize a 3-CNF and express its number of satisfying assignments as a sum over the Boolean cube."
       }
     ],
     "pitfalls": [
@@ -733,20 +733,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能在玩具语言 D 中比较原样输出和重复输出，求出给定短串的最短描述。",
-        "en": "Can compare literal and repeated output in the toy language D to find the shortest description of a given short string."
+        "zh": "在玩具语言 D 中比较原样输出和重复输出，求出给定短串的最短描述。",
+        "en": "compare literal and repeated output in the toy language D to find the shortest description of a given short string."
       },
       {
-        "zh": "能通过数短程序，给出 n 位串中可压缩超过 c 位的比例上界。",
-        "en": "Can count short programs to bound the fraction of n-bit strings compressible by more than c bits."
+        "zh": "通过数短程序，给出 n 位串中可压缩超过 c 位的比例上界。",
+        "en": "count short programs to bound the fraction of n-bit strings compressible by more than c bits."
       },
       {
-        "zh": "能用固定长度的解释器证明更换通用前缀自由机只造成加性常数差。",
-        "en": "Can use a fixed-length interpreter to prove that changing universal prefix-free machines changes complexity by at most an additive constant."
+        "zh": "用固定长度的解释器证明更换通用前缀自由机只造成加性常数差。",
+        "en": "use a fixed-length interpreter to prove that changing universal prefix-free machines changes complexity by at most an additive constant."
       },
       {
-        "zh": "能用搜索第一个高复杂度串的程序反证 K 可计算的假设。",
-        "en": "Can refute computability of K using a program that searches for the first string above a complexity threshold."
+        "zh": "用搜索第一个高复杂度串的程序反证 K 可计算的假设。",
+        "en": "refute computability of K using a program that searches for the first string above a complexity threshold."
       }
     ],
     "pitfalls": [
@@ -776,20 +776,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能在同一个格的两组基下分别取整，比较所得格点到目标的距离。",
-        "en": "Can round in two bases of the same lattice and compare the distances from the resulting lattice points to the target."
+        "zh": "在同一个格的两组基下分别取整，比较所得格点到目标的距离。",
+        "en": "round in two bases of the same lattice and compare the distances from the resulting lattice points to the target."
       },
       {
-        "zh": "能计算模 17 的 LWE 样本残差，检验给定向量是否符合误差范围。",
-        "en": "Can compute residuals for LWE samples modulo 17 and test whether a candidate vector meets the error bound."
+        "zh": "计算模 17 的 LWE 样本残差，检验给定向量是否符合误差范围。",
+        "en": "compute residuals for LWE samples modulo 17 and test whether a candidate vector meets the error bound."
       },
       {
-        "zh": "能展开 Regev 解密式，说明相减后剩下的噪声来自哪些样本。",
-        "en": "Can expand Regev’s decryption expression to identify which sample errors remain after subtraction."
+        "zh": "展开 Regev 解密式，说明相减后剩下的噪声来自哪些样本。",
+        "en": "expand Regev’s decryption expression to identify which sample errors remain after subtraction."
       },
       {
-        "zh": "能说明 Regev 如何用平均情形 LWE 求解器得到最坏情形格问题的量子算法。",
-        "en": "Can explain how Regev’s reduction uses an average-case LWE solver to obtain a quantum algorithm for worst-case lattice problems."
+        "zh": "说明 Regev 如何用平均情形 LWE 求解器得到最坏情形格问题的量子算法。",
+        "en": "explain how Regev’s reduction uses an average-case LWE solver to obtain a quantum algorithm for worst-case lattice problems."
       }
     ],
     "pitfalls": [
@@ -819,20 +819,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能为 Ax≤b、x≥0 下的线性最大化问题写出对偶。",
-        "en": "Can write the dual of a linear maximization problem with Ax≤b and x≥0."
+        "zh": "为 Ax≤b、x≥0 下的线性最大化问题写出对偶。",
+        "en": "write the dual of a linear maximization problem with Ax≤b and x≥0."
       },
       {
-        "zh": "能给两条资源约束选取非负乘子，证明例中利润的最大值为 21。",
-        "en": "Can choose nonnegative multipliers for the two resource constraints to certify that the maximum profit in the example is 21."
+        "zh": "给两条资源约束选取非负乘子，证明例中利润的最大值为 21。",
+        "en": "choose nonnegative multipliers for the two resource constraints to certify that the maximum profit in the example is 21."
       },
       {
-        "zh": "能用互补松弛检验一对原问题和对偶问题的可行解是否同时最优。",
-        "en": "Can use complementary slackness to test whether a primal and a dual feasible solution are both optimal."
+        "zh": "用互补松弛检验一对原问题和对偶问题的可行解是否同时最优。",
+        "en": "use complementary slackness to test whether a primal and a dual feasible solution are both optimal."
       },
       {
-        "zh": "能按 ½ 阈值取整顶点覆盖的松弛解，证明所得覆盖满足二倍近似保证。",
-        "en": "Can round a fractional vertex cover at threshold ½ and prove the resulting cover has a factor-two approximation guarantee."
+        "zh": "按 ½ 阈值取整顶点覆盖的松弛解，证明所得覆盖满足二倍近似保证。",
+        "en": "round a fractional vertex cover at threshold ½ and prove the resulting cover has a factor-two approximation guarantee."
       }
     ],
     "pitfalls": [
@@ -862,16 +862,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用细致平衡求出两状态链的平稳分布，算出从状态 1 出发的全变差距离。",
-        "en": "Can use detailed balance to find the stationary law of the two-state chain and compute total variation distance starting from state 1."
+        "zh": "用细致平衡求出两状态链的平稳分布，算出从状态 1 出发的全变差距离。",
+        "en": "use detailed balance to find the stationary law of the two-state chain and compute total variation distance starting from state 1."
       },
       {
-        "zh": "能用可逆链的非平凡特征值求绝对谱隙，并用谱界估算混合时间。",
-        "en": "Can find a reversible chain’s absolute spectral gap from its nontrivial eigenvalues and use the spectral bound to estimate mixing time."
+        "zh": "用可逆链的非平凡特征值求绝对谱隙，并用谱界估算混合时间。",
+        "en": "find a reversible chain’s absolute spectral gap from its nontrivial eigenvalues and use the spectral bound to estimate mixing time."
       },
       {
-        "zh": "能由 n 点圈上懒惰游走的特征值推出其谱隙随 n 增大的量级。",
-        "en": "Can use the eigenvalues of the lazy walk on an n-cycle to derive how its spectral gap scales with n."
+        "zh": "由 n 点圈上懒惰游走的特征值推出其谱隙随 n 增大的量级。",
+        "en": "use the eigenvalues of the lazy walk on an n-cycle to derive how its spectral gap scales with n."
       }
     ],
     "pitfalls": [
@@ -901,16 +901,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用 Strassen 的七个乘积还原两个二阶矩阵乘积的四个元素。",
-        "en": "Can reconstruct all four entries of a 2×2 matrix product from Strassen’s seven products."
+        "zh": "用 Strassen 的七个乘积还原两个二阶矩阵乘积的四个元素。",
+        "en": "reconstruct all four entries of a 2×2 matrix product from Strassen’s seven products."
       },
       {
-        "zh": "能把七次块乘和十八次块加减写成递推式，算出增长指数 log₂7。",
-        "en": "Can turn seven block products and eighteen block additions or subtractions into a recurrence and derive the exponent log₂7."
+        "zh": "把七次块乘和十八次块加减写成递推式，算出增长指数 log₂7。",
+        "en": "turn seven block products and eighteen block additions or subtractions into a recurrence and derive the exponent log₂7."
       },
       {
-        "zh": "能从 m 阶矩阵乘法的秩 r 双线性算法推出 ω≤logₘr。",
-        "en": "Can derive ω≤logₘr from a rank-r bilinear algorithm for m×m matrix multiplication."
+        "zh": "从 m 阶矩阵乘法的秩 r 双线性算法推出 ω≤logₘr。",
+        "en": "derive ω≤logₘr from a rank-r bilinear algorithm for m×m matrix multiplication."
       }
     ],
     "pitfalls": [
@@ -940,16 +940,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能为给定流画出正反向残量边，沿增广路径更新流量。",
-        "en": "Can construct forward and backward residual edges for a given flow and update the flow along an augmenting path."
+        "zh": "为给定流画出正反向残量边，沿增广路径更新流量。",
+        "en": "construct forward and backward residual edges for a given flow and update the flow along an augmenting path."
       },
       {
-        "zh": "能在没有增广路径时找出源点的残量可达集，用割容量核对最大流值。",
-        "en": "Can find the vertices reachable from the source in the final residual network and check the maximum flow value against the resulting cut capacity."
+        "zh": "在没有增广路径时找出源点的残量可达集，用割容量核对最大流值。",
+        "en": "find the vertices reachable from the source in the final residual network and check the maximum flow value against the resulting cut capacity."
       },
       {
-        "zh": "能用最短增广路径上关键边再次饱和的条件解释 Edmonds–Karp 的增广次数界。",
-        "en": "Can bound the number of Edmonds–Karp augmentations using the condition for a critical edge to saturate again on a shortest augmenting path."
+        "zh": "用最短增广路径上关键边再次饱和的条件解释 Edmonds–Karp 的增广次数界。",
+        "en": "bound the number of Edmonds–Karp augmentations using the condition for a critical edge to saturate again on a shortest augmenting path."
       }
     ],
     "pitfalls": [
@@ -979,20 +979,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按一段对话逐次筛去行或列，找出确定性协议叶子对应的单色矩形。",
-        "en": "Can follow a transcript to eliminate rows or columns and identify the monochromatic rectangle at a deterministic protocol leaf."
+        "zh": "按一段对话逐次筛去行或列，找出确定性协议叶子对应的单色矩形。",
+        "en": "follow a transcript to eliminate rows or columns and identify the monochromatic rectangle at a deterministic protocol leaf."
       },
       {
-        "zh": "能把输出 1 的叶子矩形写成秩一矩阵，用秩的次可加性证明通信下界。",
-        "en": "Can express 1-leaf rectangles as rank-one matrices and use rank subadditivity to prove the communication lower bound."
+        "zh": "把输出 1 的叶子矩形写成秩一矩阵，用秩的次可加性证明通信下界。",
+        "en": "express 1-leaf rectangles as rank-one matrices and use rank subadditivity to prove the communication lower bound."
       },
       {
-        "zh": "能对「x ≥ y」的 4×4 表计算实数秩，区分秩下界与示例协议的最坏通信量。",
-        "en": "Can compute the real rank of the 4×4 table of x ≥ y and distinguish the rank lower bound from the example protocol’s worst-case cost."
+        "zh": "对「x ≥ y」的 4×4 表计算实数秩，区分秩下界与示例协议的最坏通信量。",
+        "en": "compute the real rank of the 4×4 table of x ≥ y and distinguish the rank lower bound from the example protocol’s worst-case cost."
       },
       {
-        "zh": "能用矩阵的实数秩写出 log-rank 猜想对确定性通信量的预言。",
-        "en": "Can state the log-rank conjecture’s predicted upper bound on deterministic communication in terms of real matrix rank."
+        "zh": "用矩阵的实数秩写出 log-rank 猜想对确定性通信量的预言。",
+        "en": "state the log-rank conjecture’s predicted upper bound on deterministic communication in terms of real matrix rank."
       }
     ],
     "pitfalls": [
@@ -1022,20 +1022,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用加边成环再换边的论证，证明唯一最轻的跨割边属于每棵最小生成树。",
-        "en": "Can add an edge to make a cycle and exchange edges to prove that a cut’s unique lightest edge belongs to every minimum spanning tree."
+        "zh": "用加边成环再换边的论证，证明唯一最轻的跨割边属于每棵最小生成树。",
+        "en": "add an edge to make a cycle and exchange edges to prove that a cut’s unique lightest edge belongs to every minimum spanning tree."
       },
       {
-        "zh": "能按 Kruskal、Prim 和 Borůvka 的规则，在给定图上依次选边。",
-        "en": "Can trace the edge choices of Kruskal’s, Prim’s, and Borůvka’s algorithms on a given graph."
+        "zh": "按 Kruskal、Prim 和 Borůvka 的规则，在给定图上依次选边。",
+        "en": "trace the edge choices of Kruskal’s, Prim’s, and Borůvka’s algorithms on a given graph."
       },
       {
-        "zh": "能证明在连通图上，只要森林还有多个分量，一轮 Borůvka 合并就使分量数至少减半。",
-        "en": "Can explain why a Borůvka round at least halves the component count in a connected graph with multiple components."
+        "zh": "证明在连通图上，只要森林还有多个分量，一轮 Borůvka 合并就使分量数至少减半。",
+        "en": "explain why a Borůvka round at least halves the component count in a connected graph with multiple components."
       },
       {
-        "zh": "能比较非树边与样本森林中的路径，判断 KKT 算法可以删掉哪些重边。",
-        "en": "Can compare a non-tree edge with its path in the sampled forest to identify heavy edges that KKT can discard."
+        "zh": "比较非树边与样本森林中的路径，判断 KKT 算法可以删掉哪些重边。",
+        "en": "compare a non-tree edge with its path in the sampled forest to identify heavy edges that KKT can discard."
       }
     ],
     "pitfalls": [
@@ -1065,20 +1065,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能从双方最优反应的交点找出“性别之战”的全部均衡。",
-        "en": "Can find all equilibria of Battle of the Sexes where the players’ best responses intersect."
+        "zh": "从双方最优反应的交点找出“性别之战”的全部均衡。",
+        "en": "find all equilibria of Battle of the Sexes where the players’ best responses intersect."
       },
       {
-        "zh": "能列出让对手两种纯策略收益相等的方程，求出混合概率。",
-        "en": "Can solve for the mixing probabilities by equating the payoffs of the opponent’s two pure strategies."
+        "zh": "列出让对手两种纯策略收益相等的方程，求出混合概率。",
+        "en": "solve for the mixing probabilities by equating the payoffs of the opponent’s two pure strategies."
       },
       {
-        "zh": "能在三位顶点名的 End-of-Line 图中找到另一端点，并解释它为何存在。",
-        "en": "Can find another endpoint in the three-bit End-of-Line graph and explain why one must exist."
+        "zh": "在三位顶点名的 End-of-Line 图中找到另一端点，并解释它为何存在。",
+        "en": "find another endpoint in the three-bit End-of-Line graph and explain why one must exist."
       },
       {
-        "zh": "能用归约方向说明，两人博弈求均衡若有多项式算法，对整个 PPAD 有何影响。",
-        "en": "Can use the direction of reduction to explain what a polynomial-time equilibrium algorithm for two-player games would imply for all of PPAD."
+        "zh": "用归约方向说明，两人博弈求均衡若有多项式算法，对整个 PPAD 有何影响。",
+        "en": "use the direction of reduction to explain what a polynomial-time equilibrium algorithm for two-player games would imply for all of PPAD."
       }
     ],
     "pitfalls": [
@@ -1108,20 +1108,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用反复平方法算出 5¹³ mod 23。",
-        "en": "Can compute 5¹³ mod 23 by repeated squaring."
+        "zh": "用反复平方法算出 5¹³ mod 23。",
+        "en": "compute 5¹³ mod 23 by repeated squaring."
       },
       {
-        "zh": "能写出单向函数求逆实验的取样方式、成功条件和概率上界。",
-        "en": "Can specify the sampling rule, success condition and probability bound in the one-way function inversion experiment."
+        "zh": "写出单向函数求逆实验的取样方式、成功条件和概率上界。",
+        "en": "specify the sampling rule, success condition and probability bound in the one-way function inversion experiment."
       },
       {
-        "zh": "能在 P = NP 的假设下，用前缀查询逐位找出一个原像。",
-        "en": "Can use prefix queries to recover a preimage one bit at a time under the assumption P = NP."
+        "zh": "在 P = NP 的假设下，用前缀查询逐位找出一个原像。",
+        "en": "use prefix queries to recover a preimage one bit at a time under the assumption P = NP."
       },
       {
-        "zh": "能把 ⟨x, r⟩ 与 ⟨x, r ⊕ eᵢ⟩ 异或，还原 x 的第 i 位。",
-        "en": "Can recover the i-th bit of x from its inner products modulo 2 with r and with r ⊕ eᵢ."
+        "zh": "把 ⟨x, r⟩ 与 ⟨x, r ⊕ eᵢ⟩ 异或，还原 x 的第 i 位。",
+        "en": "recover the i-th bit of x from its inner products modulo 2 with r and with r ⊕ eᵢ."
       }
     ],
     "pitfalls": [
@@ -1151,16 +1151,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用离线最优代价 min(N, B) 算出租雪具策略的最坏代价比。",
-        "en": "Can use the offline optimum min(N, B) to compute a ski-rental strategy’s worst-case cost ratio."
+        "zh": "用离线最优代价 min(N, B) 算出租雪具策略的最坏代价比。",
+        "en": "use the offline optimum min(N, B) to compute a ski-rental strategy’s worst-case cost ratio."
       },
       {
-        "zh": "能用买入当天结束的雪季，证明最优确定性策略是先租 B − 1 天再买。",
-        "en": "Can use a season ending on the purchase day to prove that the optimal deterministic strategy rents for B − 1 days before buying."
+        "zh": "用买入当天结束的雪季，证明最优确定性策略是先租 B − 1 天再买。",
+        "en": "use a season ending on the purchase day to prove that the optimal deterministic strategy rents for B − 1 days before buying."
       },
       {
-        "zh": "能把请求序列分段，证明容量为 k 的 LRU 每段至多缺页 k 次。",
-        "en": "Can partition a request sequence into phases and prove that LRU with capacity k faults at most k times per phase."
+        "zh": "把请求序列分段，证明容量为 k 的 LRU 每段至多缺页 k 次。",
+        "en": "partition a request sequence into phases and prove that LRU with capacity k faults at most k times per phase."
       }
     ],
     "pitfalls": [
@@ -1190,16 +1190,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能为旅行商判定问题写出证书，并说明如何在多项式时间内核对。",
-        "en": "Can give a certificate for the traveling salesperson decision problem and explain how to verify it in polynomial time."
+        "zh": "为旅行商判定问题写出证书，并说明如何在多项式时间内核对。",
+        "en": "give a certificate for the traveling salesperson decision problem and explain how to verify it in polynomial time."
       },
       {
-        "zh": "能用忽略证书和枚举证书两个办法证明 P ⊆ NP ⊆ EXP。",
-        "en": "Can prove P ⊆ NP ⊆ EXP by ignoring certificates for the first inclusion and enumerating them for the second."
+        "zh": "用忽略证书和枚举证书两个办法证明 P ⊆ NP ⊆ EXP。",
+        "en": "prove P ⊆ NP ⊆ EXP by ignoring certificates for the first inclusion and enumerating them for the second."
       },
       {
-        "zh": "能用至多 n + 1 次 SAT 判定，在有解时找出 n 个变量的满足赋值。",
-        "en": "Can use at most n + 1 SAT decision queries to find a satisfying assignment for n variables when one exists."
+        "zh": "用至多 n + 1 次 SAT 判定，在有解时找出 n 个变量的满足赋值。",
+        "en": "use at most n + 1 SAT decision queries to find a satisfying assignment for n variables when one exists."
       }
     ],
     "pitfalls": [
@@ -1229,16 +1229,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能区分 PAC 保证中对训练样本和对新样本取的两次概率。",
-        "en": "Can distinguish probability over training samples from probability over a fresh example in the PAC guarantee."
+        "zh": "区分 PAC 保证中对训练样本和对新样本取的两次概率。",
+        "en": "distinguish probability over training samples from probability over a fresh example in the PAC guarantee."
       },
       {
-        "zh": "能用均匀分布下的最小正例估计阈值，并算出所得规则的误差。",
-        "en": "Can estimate a threshold from the smallest observed positive under the uniform distribution and compute the resulting error."
+        "zh": "用均匀分布下的最小正例估计阈值，并算出所得规则的误差。",
+        "en": "estimate a threshold from the smallest observed positive under the uniform distribution and compute the resulting error."
       },
       {
-        "zh": "能对有限假设类中的坏假设用并集界，推出一致学习所需的样本量上界。",
-        "en": "Can use a union bound over bad hypotheses in a finite class to derive a sample-size bound for consistent learning."
+        "zh": "对有限假设类中的坏假设用并集界，推出一致学习所需的样本量上界。",
+        "en": "use a union bound over bad hypotheses in a finite class to derive a sample-size bound for consistent learning."
       }
     ],
     "pitfalls": [
@@ -1268,20 +1268,20 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能对二元 AND 的真值表做三点线性性检验，算出拒绝概率。",
-        "en": "Can apply the three-query linearity test to the two-bit AND truth table and compute its rejection probability."
+        "zh": "对二元 AND 的真值表做三点线性性检验，算出拒绝概率。",
+        "en": "apply the three-query linearity test to the two-bit AND truth table and compute its rejection probability."
       },
       {
-        "zh": "能分别写出 PCP 验证者对真命题和假命题的接受条件。",
-        "en": "Can state the PCP verifier’s acceptance conditions for true and false statements."
+        "zh": "分别写出 PCP 验证者对真命题和假命题的接受条件。",
+        "en": "state the PCP verifier’s acceptance conditions for true and false statements."
       },
       {
-        "zh": "能从至少 ε 比例的子句被违反，推出 k 次独立抽查的漏检概率上界。",
-        "en": "Can bound the probability that k independent checks miss every violation when at least an ε fraction of clauses are violated."
+        "zh": "从至少 ε 比例的子句被违反，推出 k 次独立抽查的漏检概率上界。",
+        "en": "bound the probability that k independent checks miss every violation when at least an ε fraction of clauses are violated."
       },
       {
-        "zh": "能用间隙归约说明，区分全部可满足与至多 1 − ε 比例可满足为何是 NP 难的。",
-        "en": "Can use the gap reduction to explain why distinguishing full satisfiability from an optimum of at most 1 − ε is NP-hard."
+        "zh": "用间隙归约说明，区分全部可满足与至多 1 − ε 比例可满足为何是 NP 难的。",
+        "en": "use the gap reduction to explain why distinguishing full satisfiability from an optimum of at most 1 − ε is NP-hard."
       }
     ],
     "pitfalls": [
@@ -1311,16 +1311,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能把两个代数电路的恒等性问题化为对差多项式的零检验。",
-        "en": "Can reduce equality of two arithmetic circuits’ polynomials to a zero test on their difference."
+        "zh": "把两个代数电路的恒等性问题化为对差多项式的零检验。",
+        "en": "reduce equality of two arithmetic circuits’ polynomials to a zero test on their difference."
       },
       {
-        "zh": "能数出文中两条交于 (3, 3) 的零点直线在 7 × 7 网格上共占 13 个点，并验证 13/49 不超过 Schwartz–Zippel 给出的 2/7。",
-        "en": "Can count the 13 grid points on the article’s two zero lines meeting at (3, 3) in the 7 × 7 grid, and check that 13/49 stays below the Schwartz–Zippel bound 2/7."
+        "zh": "数出文中两条交于 (3, 3) 的零点直线在 7 × 7 网格上共占 13 个点，并验证 13/49 不超过 Schwartz–Zippel 给出的 2/7。",
+        "en": "count the 13 grid points on the article’s two zero lines meeting at (3, 3) in the 7 × 7 grid, and check that 13/49 stays below the Schwartz–Zippel bound 2/7."
       },
       {
-        "zh": "能按首项系数是否取零分情形，从一元根数界归纳推出 Schwartz–Zippel 界。",
-        "en": "Can derive the Schwartz–Zippel bound inductively from the univariate root bound by separating the case where the leading coefficient vanishes."
+        "zh": "按首项系数是否取零分情形，从一元根数界归纳推出 Schwartz–Zippel 界。",
+        "en": "derive the Schwartz–Zippel bound inductively from the univariate root bound by separating the case where the leading coefficient vanishes."
       }
     ],
     "pitfalls": [
@@ -1350,16 +1350,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能沿二叉码树逐位译码，在每个叶子处输出符号并回到根。",
-        "en": "Can decode a bitstream down a binary code tree, emitting a symbol and returning to the root at each leaf."
+        "zh": "沿二叉码树逐位译码，在每个叶子处输出符号并回到根。",
+        "en": "decode a bitstream down a binary code tree, emitting a symbol and returning to the root at each leaf."
       },
       {
-        "zh": "能用 Kraft 不等式判定一组码长能否构成二进制前缀码。",
-        "en": "Can use Kraft’s inequality to decide whether a list of lengths admits a binary prefix code."
+        "zh": "用 Kraft 不等式判定一组码长能否构成二进制前缀码。",
+        "en": "use Kraft’s inequality to decide whether a list of lengths admits a binary prefix code."
       },
       {
-        "zh": "能按字母频数构造 abracadabra 的 Huffman 树，算出编码总位数。",
-        "en": "Can build a Huffman tree from the letter counts in abracadabra and compute the total encoded length."
+        "zh": "按字母频数构造 abracadabra 的 Huffman 树，算出编码总位数。",
+        "en": "build a Huffman tree from the letter counts in abracadabra and compute the total encoded length."
       }
     ],
     "pitfalls": [
@@ -1389,16 +1389,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能沿模 561 的平方链找出 1 的非平凡平方根，并用最大公因数取出因子。",
-        "en": "Can find a nontrivial square root of 1 along the squaring chain modulo 561 and extract a factor using a gcd."
+        "zh": "沿模 561 的平方链找出 1 的非平凡平方根，并用最大公因数取出因子。",
+        "en": "find a nontrivial square root of 1 along the squaring chain modulo 561 and extract a factor using a gcd."
       },
       {
-        "zh": "能从单轮误判界推出 k 轮独立 Miller–Rabin 检验的误判界。",
-        "en": "Can derive the error bound for k independent Miller–Rabin rounds from the single-round bound."
+        "zh": "从单轮误判界推出 k 轮独立 Miller–Rabin 检验的误判界。",
+        "en": "derive the error bound for k independent Miller–Rabin rounds from the single-round bound."
       },
       {
-        "zh": "能用二项式系数得到 (x + a)ᵖ ≡ xᵖ + aᵖ（模 p），再用费马小定理 aᵖ ≡ a 推出 (x + a)ᵖ ≡ xᵖ + a。",
-        "en": "Can use binomial coefficients to get (x + a)ᵖ ≡ xᵖ + aᵖ mod p, then Fermat’s little theorem aᵖ ≡ a to reach (x + a)ᵖ ≡ xᵖ + a."
+        "zh": "用二项式系数得到 (x + a)ᵖ ≡ xᵖ + aᵖ（模 p），再用费马小定理 aᵖ ≡ a 推出 (x + a)ᵖ ≡ xᵖ + a。",
+        "en": "use binomial coefficients to get (x + a)ᵖ ≡ xᵖ + aᵖ mod p, then Fermat’s little theorem aᵖ ≡ a to reach (x + a)ᵖ ≡ xᵖ + a."
       }
     ],
     "pitfalls": [
@@ -1428,16 +1428,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能核对两份证明的假设、目标和可引用引理，再在同一系统中比较证明长度。",
-        "en": "Can check two proofs’ assumptions, target and allowed lemmas before comparing their lengths in the same proof system."
+        "zh": "核对两份证明的假设、目标和可引用引理，再在同一系统中比较证明长度。",
+        "en": "check two proofs’ assumptions, target and allowed lemmas before comparing their lengths in the same proof system."
       },
       {
-        "zh": "能从奇数求和推广到同余情形，证明 n 项都与 a 模 m 同余时，其和与 na 同余。",
-        "en": "Can generalize the odd-sum argument by proving that if all n terms are congruent to a modulo m, their sum is congruent to na."
+        "zh": "从奇数求和推广到同余情形，证明 n 项都与 a 模 m 同余时，其和与 na 同余。",
+        "en": "generalize the odd-sum argument by proving that if all n terms are congruent to a modulo m, their sum is congruent to na."
       },
       {
-        "zh": "能选取阈值，把比较器网络输出中的逆序变成一个 0/1 反例。",
-        "en": "Can choose a threshold that turns an inversion in a comparator network’s output into a binary counterexample."
+        "zh": "选取阈值，把比较器网络输出中的逆序变成一个 0/1 反例。",
+        "en": "choose a threshold that turns an inversion in a comparator network’s output into a binary counterexample."
       }
     ],
     "pitfalls": [
@@ -1467,16 +1467,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按输入 101 从根到叶计算 GGM 函数值，并指出查询 100 可复用哪段路径。",
-        "en": "Can evaluate the GGM function on 101 from root to leaf and identify the path segment reused for 100."
+        "zh": "按输入 101 从根到叶计算 GGM 函数值，并指出查询 100 可复用哪段路径。",
+        "en": "evaluate the GGM function on 101 from root to leaf and identify the path segment reused for 100."
       },
       {
-        "zh": "能用惰性采样模拟随机函数，为新输入抽值，为重复输入查表。",
-        "en": "Can simulate a random function by lazy sampling, drawing a value for each new input and looking up repeated inputs."
+        "zh": "用惰性采样模拟随机函数，为新输入抽值，为重复输入查表。",
+        "en": "simulate a random function by lazy sampling, drawing a value for each new input and looking up repeated inputs."
       },
       {
-        "zh": "能写出 n·q 个混合分布，并推出 Adv_PRG ≥ Adv_GGM /(n·q)。",
-        "en": "Can write down the n·q hybrid distributions and derive Adv_PRG ≥ Adv_GGM /(n·q)."
+        "zh": "写出 n·q 个混合分布，并推出 Adv_PRG ≥ Adv_GGM /(n·q)。",
+        "en": "write down the n·q hybrid distributions and derive Adv_PRG ≥ Adv_GGM /(n·q)."
       }
     ],
     "pitfalls": [
@@ -1506,16 +1506,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能在模 23 的例子中分别算出双方的 Diffie–Hellman 共享密钥。",
-        "en": "Can compute the Diffie–Hellman shared key from each party’s perspective in the example modulo 23."
+        "zh": "在模 23 的例子中分别算出双方的 Diffie–Hellman 共享密钥。",
+        "en": "compute the Diffie–Hellman shared key from each party’s perspective in the example modulo 23."
       },
       {
-        "zh": "能分别在模 p 和模 q 下证明 RSA 解密正确，再用中国剩余定理合并。",
-        "en": "Can prove RSA decryption correct modulo p and modulo q, then combine the results using the Chinese remainder theorem."
+        "zh": "分别在模 p 和模 q 下证明 RSA 解密正确，再用中国剩余定理合并。",
+        "en": "prove RSA decryption correct modulo p and modulo q, then combine the results using the Chinese remainder theorem."
       },
       {
-        "zh": "能解释 ElGamal 证明中用独立均匀群元素替换共享因子后，密文为何与消息无关。",
-        "en": "Can explain why replacing the shared factor in the ElGamal proof with an independent uniform group element makes the ciphertext independent of the message."
+        "zh": "解释 ElGamal 证明中用独立均匀群元素替换共享因子后，密文为何与消息无关。",
+        "en": "explain why replacing the shared factor in the ElGamal proof with an independent uniform group element makes the ciphertext independent of the message."
       }
     ],
     "pitfalls": [
@@ -1545,16 +1545,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能逐个符号记录栈高，指出括号串第一次下溢的位置或末尾未闭合的括号数。",
-        "en": "Can trace stack height one symbol at a time to find the first underflow or count the opening parentheses left unmatched at the end."
+        "zh": "逐个符号记录栈高，指出括号串第一次下溢的位置或末尾未闭合的括号数。",
+        "en": "trace stack height one symbol at a time to find the first underflow or count the opening parentheses left unmatched at the end."
       },
       {
-        "zh": "能在偶数长度回文 abba 上写出猜中点、逐个出栈匹配的接受运行。",
-        "en": "Can trace an accepting run on the even palindrome abba by guessing the midpoint and matching symbols as they pop."
+        "zh": "在偶数长度回文 abba 上写出猜中点、逐个出栈匹配的接受运行。",
+        "en": "trace an accepting run on the even palindrome abba by guessing the midpoint and matching symbols as they pop."
       },
       {
-        "zh": "能把上下文无关文法的最左推导改写成下推自动机的压栈、匹配与出栈步骤。",
-        "en": "Can translate a context-free grammar’s leftmost derivation into stack expansions and terminal matches in a pushdown automaton."
+        "zh": "把上下文无关文法的最左推导改写成下推自动机的压栈、匹配与出栈步骤。",
+        "en": "translate a context-free grammar’s leftmost derivation into stack expansions and terminal matches in a pushdown automaton."
       }
     ],
     "pitfalls": [
@@ -1584,16 +1584,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能从 7 的幂模 15 的循环读出阶，再用两个最大公因数求出因子。",
-        "en": "Can read the order of 7 from its powers modulo 15 and recover the factors using two gcds."
+        "zh": "从 7 的幂模 15 的循环读出阶，再用两个最大公因数求出因子。",
+        "en": "read the order of 7 from its powers modulo 15 and recover the factors using two gcds."
       },
       {
-        "zh": "能在周期为 4 的十六点例子中，算出傅里叶变换后可能测到的四个频率。",
-        "en": "Can calculate the four possible frequency outcomes after the Fourier transform in the 16-point example of period 4."
+        "zh": "在周期为 4 的十六点例子中，算出傅里叶变换后可能测到的四个频率。",
+        "en": "calculate the four possible frequency outcomes after the Fourier transform in the 16-point example of period 4."
       },
       {
-        "zh": "能用连分数从 y/Q 恢复候选分母，并说明当 |y/Q − k/r| < 1/(2r²)、且 gcd(k, r) = 1 时，它就等于阶 r。",
-        "en": "Can recover a candidate denominator from y/Q by continued fractions, and state that it equals the order r when |y/Q − k/r| < 1/(2r²) and gcd(k, r) = 1."
+        "zh": "用连分数从 y/Q 恢复候选分母，并说明当 |y/Q − k/r| < 1/(2r²)、且 gcd(k, r) = 1 时，它就等于阶 r。",
+        "en": "recover a candidate denominator from y/Q by continued fractions, and state that it equals the order r when |y/Q − k/r| < 1/(2r²) and gcd(k, r) = 1."
       }
     ],
     "pitfalls": [
@@ -1623,16 +1623,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能用两个对角格的交叉格，证明相等函数的对角线构成迷惑集。",
-        "en": "Can use the crossed cells of two diagonal entries to prove that the equality function’s diagonal is a fooling set."
+        "zh": "用两个对角格的交叉格，证明相等函数的对角线构成迷惑集。",
+        "en": "use the crossed cells of two diagonal entries to prove that the equality function’s diagonal is a fooling set."
       },
       {
-        "zh": "能从两比特相等函数至少需要五片单色叶子，推出三比特通信下界。",
-        "en": "Can derive a three-bit communication lower bound for two-bit equality from the need for at least five monochromatic leaves."
+        "zh": "从两比特相等函数至少需要五片单色叶子，推出三比特通信下界。",
+        "en": "derive a three-bit communication lower bound for two-bit equality from the need for at least five monochromatic leaves."
       },
       {
-        "zh": "能把各叶子上答对与答错的概率差相加，用差异度推出随机通信下界。",
-        "en": "Can derive a randomized communication lower bound from discrepancy by summing the difference between correct and incorrect probability mass over the leaves."
+        "zh": "把各叶子上答对与答错的概率差相加，用差异度推出随机通信下界。",
+        "en": "derive a randomized communication lower bound from discrepancy by summing the difference between correct and incorrect probability mass over the leaves."
       }
     ],
     "pitfalls": [
@@ -1662,16 +1662,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能从含 x、y 的四个二文字子句出发，用三次归结推出空子句。",
-        "en": "Can derive the empty clause in three resolution steps from the four two-literal clauses on x and y."
+        "zh": "从含 x、y 的四个二文字子句出发，用三次归结推出空子句。",
+        "en": "derive the empty clause in three resolution steps from the four two-literal clauses on x and y."
       },
       {
-        "zh": "能数出归结反驳的子句条数，再找出最宽的子句，分别求出规模与宽度。",
-        "en": "Can determine the size and width of a resolution refutation by counting clause lines and finding the largest clause."
+        "zh": "数出归结反驳的子句条数，再找出最宽的子句，分别求出规模与宽度。",
+        "en": "determine the size and width of a resolution refutation by counting clause lines and finding the largest clause."
       },
       {
-        "zh": "能从不可满足公式的 DPLL 搜索树出发，自底向上构造树状归结反驳。",
-        "en": "Can construct a tree-like resolution refutation bottom-up from a DPLL search tree for an unsatisfiable formula."
+        "zh": "从不可满足公式的 DPLL 搜索树出发，自底向上构造树状归结反驳。",
+        "en": "construct a tree-like resolution refutation bottom-up from a DPLL search tree for an unsatisfiable formula."
       }
     ],
     "pitfalls": [
@@ -1701,16 +1701,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能检验程序性质是否只取决于所算的部分函数，并举例核对它是否非平凡。",
-        "en": "Can test whether a property depends only on the partial function computed and use examples to check nontriviality."
+        "zh": "检验程序性质是否只取决于所算的部分函数，并举例核对它是否非平凡。",
+        "en": "test whether a property depends only on the partial function computed and use examples to check nontriviality."
       },
       {
-        "zh": "能构造先模拟 M(x)、停机后再运行指定程序的机器，把停机问题归约到性质判定。",
-        "en": "Can reduce halting to a property test by constructing a machine that simulates M(x) and runs a chosen program only after the simulation halts."
+        "zh": "构造先模拟 M(x)、停机后再运行指定程序的机器，把停机问题归约到性质判定。",
+        "en": "reduce halting to a property test by constructing a machine that simulates M(x) and runs a chosen program only after the simulation halts."
       },
       {
-        "zh": "能根据处处无定义的函数是否具有该性质，选定指标集或其补集作为归约目标。",
-        "en": "Can choose the index set or its complement as the reduction target according to whether the nowhere-defined function has the property."
+        "zh": "根据处处无定义的函数是否具有该性质，选定指标集或其补集作为归约目标。",
+        "en": "choose the index set or its complement as the reduction target according to whether the nowhere-defined function has the property."
       }
     ],
     "pitfalls": [
@@ -1740,16 +1740,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能从有 m 个子句的 3-CNF 构造团问题实例，为每次出现的文字建点并按相容性连边。",
-        "en": "Can build a clique instance from a 3-CNF with m clauses by creating a vertex for each literal occurrence and adding the compatibility edges."
+        "zh": "从有 m 个子句的 3-CNF 构造团问题实例，为每次出现的文字建点并按相容性连边。",
+        "en": "build a clique instance from a 3-CNF with m clauses by creating a vertex for each literal occurrence and adding the compatibility edges."
       },
       {
-        "zh": "能从满足赋值选出 m 团，也能从 m 团补全一个满足赋值。",
-        "en": "Can select an m-clique from a satisfying assignment and extend the literals in an m-clique to a satisfying assignment."
+        "zh": "从满足赋值选出 m 团，也能从 m 团补全一个满足赋值。",
+        "en": "select an m-clique from a satisfying assignment and extend the literals in an m-clique to a satisfying assignment."
       },
       {
-        "zh": "能用新变量把长子句拆成宽度至多三的子句，并证明拆分保留可满足性。",
-        "en": "Can split a long clause into clauses of width at most three with fresh variables and prove that satisfiability is preserved."
+        "zh": "用新变量把长子句拆成宽度至多三的子句，并证明拆分保留可满足性。",
+        "en": "split a long clause into clauses of width at most three with fresh variables and prove that satisfiability is preserved."
       }
     ],
     "pitfalls": [
@@ -1779,16 +1779,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能写出 SETH 中 ε 与宽度 k 的量词顺序，判断给定的提速能否反驳该假设。",
-        "en": "Can state the order of the quantifiers on ε and clause width k in SETH and use it to decide whether a speedup would refute the hypothesis."
+        "zh": "写出 SETH 中 ε 与宽度 k 的量词顺序，判断给定的提速能否反驳该假设。",
+        "en": "state the order of the quantifiers on ε and clause width k in SETH and use it to decide whether a speedup would refute the hypothesis."
       },
       {
-        "zh": "能把每个半赋值编码为子句向量，证明两向量正交等价于合并赋值满足公式。",
-        "en": "Can encode each half-assignment as a clause vector and prove that orthogonality is equivalent to the combined assignment satisfying the formula."
+        "zh": "把每个半赋值编码为子句向量，证明两向量正交等价于合并赋值满足公式。",
+        "en": "encode each half-assignment as a clause vector and prove that orthogonality is equivalent to the combined assignment satisfying the formula."
       },
       {
-        "zh": "能把每侧 N = 2^{n/2} 个半赋值代入 N^{2−ε} 时间的正交向量算法，算出 k-SAT 的指数节省；并说明朴素 N² 算法没有任何节省。",
-        "en": "Can plug N = 2^{n/2} half-assignments per side into an N^{2−ε} orthogonal vectors algorithm to get the saving in the k-SAT exponent, and explain why the naive N² algorithm saves nothing."
+        "zh": "把每侧 N = 2^{n/2} 个半赋值代入 N^{2−ε} 时间的正交向量算法，算出 k-SAT 的指数节省；并说明朴素 N² 算法没有任何节省。",
+        "en": "plug N = 2^{n/2} half-assignments per side into an N^{2−ε} orthogonal vectors algorithm to get the saving in the k-SAT exponent, and explain why the naive N² algorithm saves nothing."
       }
     ],
     "pitfalls": [
@@ -1818,16 +1818,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能在六点图上逐步松弛边，从最终的前驱指针读出一条最短路。",
-        "en": "Can relax edges step by step on the six-vertex graph and recover a shortest path from the final predecessor pointers."
+        "zh": "在六点图上逐步松弛边，从最终的前驱指针读出一条最短路。",
+        "en": "relax edges step by step on the six-vertex graph and recover a shortest path from the final predecessor pointers."
       },
       {
-        "zh": "能用最短路上第一条离开已确定集合的边，证明 Dijkstra 取出的最小标号正确。",
-        "en": "Can use the first edge of a shortest path leaving the settled set to prove that Dijkstra’s minimum extracted label is correct."
+        "zh": "用最短路上第一条离开已确定集合的边，证明 Dijkstra 取出的最小标号正确。",
+        "en": "use the first edge of a shortest path leaving the settled set to prove that Dijkstra’s minimum extracted label is correct."
       },
       {
-        "zh": "能用简单路径至多含 n − 1 条边，解释无可达负环时 Bellman–Ford 的轮数。",
-        "en": "Can explain why n − 1 Bellman–Ford rounds suffice without a reachable negative cycle by bounding the length of a simple path."
+        "zh": "用简单路径至多含 n − 1 条边，解释无可达负环时 Bellman–Ford 的轮数。",
+        "en": "explain why n − 1 Bellman–Ford rounds suffice without a reachable negative cycle by bounding the length of a simple path."
       }
     ],
     "pitfalls": [
@@ -1857,16 +1857,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能逐层追踪四线网络对 (4, 1, 3, 2) 的比较交换，分别数出规模和深度。",
-        "en": "Can trace the four-wire network on (4, 1, 3, 2) layer by layer and determine both size and depth."
+        "zh": "逐层追踪四线网络对 (4, 1, 3, 2) 的比较交换，分别数出规模和深度。",
+        "en": "trace the four-wire network on (4, 1, 3, 2) layer by layer and determine both size and depth."
       },
       {
-        "zh": "能用与比较器可交换的阈值函数，把任意未排好的输出变成 0/1 反例。",
-        "en": "Can turn any unsorted output into a binary counterexample using a threshold function that commutes with comparators."
+        "zh": "用与比较器可交换的阈值函数，把任意未排好的输出变成 0/1 反例。",
+        "en": "turn any unsorted output into a binary counterexample using a threshold function that commutes with comparators."
       },
       {
-        "zh": "能由每层至多让一根线依赖的输入数翻倍，推出排序网络的深度下界。",
-        "en": "Can derive a depth lower bound from the fact that each layer at most doubles the number of inputs on which one wire depends."
+        "zh": "由每层至多让一根线依赖的输入数翻倍，推出排序网络的深度下界。",
+        "en": "derive a depth lower bound from the fact that each layer at most doubles the number of inputs on which one wire depends."
       }
     ],
     "pitfalls": [
@@ -1896,16 +1896,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按读写规则逐步写出输入 1011 的二进制加一过程，标出进位结束的位置。",
-        "en": "Can trace the binary increment on 1011 using the transition rules and identify where the carry stops."
+        "zh": "按读写规则逐步写出输入 1011 的二进制加一过程，标出进位结束的位置。",
+        "en": "trace the binary increment on 1011 using the transition rules and identify where the carry stops."
       },
       {
-        "zh": "能在单带上用多条轨道和头位置标记表示一台多带机的格局。",
-        "en": "Can represent a multitape machine’s configuration on one tape using tracks and head markers."
+        "zh": "在单带上用多条轨道和头位置标记表示一台多带机的格局。",
+        "en": "represent a multitape machine’s configuration on one tape using tracks and head markers."
       },
       {
-        "zh": "能按每步扫描的纸带长度求和，推出单带模拟 t 步计算的 O(t²) 时间上界。",
-        "en": "Can sum the tape lengths scanned per step to derive the O(t²) time bound for a single-tape simulation of t steps."
+        "zh": "按每步扫描的纸带长度求和，推出单带模拟 t 步计算的 O(t²) 时间上界。",
+        "en": "sum the tape lengths scanned per step to derive the O(t²) time bound for a single-tape simulation of t steps."
       }
     ],
     "pitfalls": [
@@ -1935,16 +1935,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能把每个二元子句转为两条蕴含边，并为单文字子句画出相应的边。",
-        "en": "Can translate each binary clause into two implication edges and draw the edge for a unit clause."
+        "zh": "把每个二元子句转为两条蕴含边，并为单文字子句画出相应的边。",
+        "en": "translate each binary clause into two implication edges and draw the edge for a unit clause."
       },
       {
-        "zh": "能检查强连通分量，在不可满足时找出连接 x 与 ¬x 的两条反向路径。",
-        "en": "Can inspect strongly connected components and exhibit paths in both directions between x and ¬x when the formula is unsatisfiable."
+        "zh": "检查强连通分量，在不可满足时找出连接 x 与 ¬x 的两条反向路径。",
+        "en": "inspect strongly connected components and exhibit paths in both directions between x and ¬x when the formula is unsatisfiable."
       },
       {
-        "zh": "能在可满足时按缩点图的拓扑序给互补文字赋值，再逐条核对子句。",
-        "en": "Can assign complementary literals using a topological order of the condensation graph when the formula is satisfiable, then check each clause."
+        "zh": "在可满足时按缩点图的拓扑序给互补文字赋值，再逐条核对子句。",
+        "en": "assign complementary literals using a topological order of the condensation graph when the formula is satisfiable, then check each clause."
       }
     ],
     "pitfalls": [
@@ -1974,16 +1974,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能扫描边表构造极大匹配，用它的端点集给出一个顶点覆盖。",
-        "en": "Can scan an edge list to construct a maximal matching and use its endpoints as a vertex cover."
+        "zh": "扫描边表构造极大匹配，用它的端点集给出一个顶点覆盖。",
+        "en": "scan an edge list to construct a maximal matching and use its endpoints as a vertex cover."
       },
       {
-        "zh": "能用匹配边互不相交证明覆盖大小的下界，并推出取全部端点的 2-近似保证。",
-        "en": "Can use disjoint matching edges to lower-bound the cover size and prove the factor-two guarantee for taking all endpoints."
+        "zh": "用匹配边互不相交证明覆盖大小的下界，并推出取全部端点的 2-近似保证。",
+        "en": "use disjoint matching edges to lower-bound the cover size and prove the factor-two guarantee for taking all endpoints."
       },
       {
-        "zh": "能把线性规划最优解中取值至少为 1/2 的顶点选入覆盖，并证明大小至多为最优值的两倍。",
-        "en": "Can round an optimal LP solution by taking vertices of value at least 1/2 and prove the cover has size at most twice the optimum."
+        "zh": "把线性规划最优解中取值至少为 1/2 的顶点选入覆盖，并证明大小至多为最优值的两倍。",
+        "en": "round an optimal LP solution by taking vertices of value at least 1/2 and prove the cover has size at most twice the optimum."
       }
     ],
     "pitfalls": [
@@ -2013,16 +2013,16 @@
     "status": "validated",
     "goals": [
       {
-        "zh": "能按顺序演示三着色协议中的颜色重命名、承诺、抽边和打开承诺。",
-        "en": "Can carry out a round of the three-coloring protocol in order, from permuting colors and committing to them to sampling an edge and opening its endpoints."
+        "zh": "按顺序演示三着色协议中的颜色重命名、承诺、抽边和打开承诺。",
+        "en": "carry out a round of the three-coloring protocol in order, from permuting colors and committing to them to sampling an edge and opening its endpoints."
       },
       {
-        "zh": "能用 K₄ 的六条边算出单轮拒绝概率的下界，并估算顺序重复后的作弊成功率。",
-        "en": "Can use the six edges of K₄ to bound the rejection probability in one round and estimate cheating success after sequential repetition."
+        "zh": "用 K₄ 的六条边算出单轮拒绝概率的下界，并估算顺序重复后的作弊成功率。",
+        "en": "use the six edges of K₄ to bound the rejection probability in one round and estimate cheating success after sequential repetition."
       },
       {
-        "zh": "能在只给图、不给着色的条件下，用猜边和倒带模拟可三着色图的一轮交互。",
-        "en": "Can simulate one round on a three-colorable graph by guessing an edge and rewinding, given the graph alone without a coloring."
+        "zh": "在只给图、不给着色的条件下，用猜边和倒带模拟可三着色图的一轮交互。",
+        "en": "simulate one round on a three-colorable graph by guessing an edge and rewinding, given the graph alone without a coloring."
       }
     ],
     "pitfalls": [

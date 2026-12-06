@@ -2434,3 +2434,14 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   border-color: #6f9f78;
   color: #6f9f78;
 }
+
+/* Touch screens: no keyboard hints, and inputs at 16px so iOS does not zoom on focus */
+@media (hover: none) and (pointer: coarse) {
+  .tcs-search-keys,
+  .tcs-search-trigger kbd {
+    display: none;
+  }
+  .tcs-practice-draft {
+    font-size: 16px;
+  }
+}

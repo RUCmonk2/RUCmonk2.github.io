@@ -196,7 +196,7 @@ export function TcsPractice({
                   >
                     {needsDraft && !draft.trim()
                       ? en
-                        ? "Write an answer above to unlock the solution"
+                        ? "Write an answer above to unlock the solution · 中文"
                         : "写下答案后才能核对"
                       : en
                         ? "Show the reasoning · 中文"
