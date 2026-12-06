@@ -32,6 +32,10 @@ import paperShelf from "@/data/tcs-papers.json";
 import type { CosmosProps } from "./tcs-cosmos-stage";
 
 // Prerequisites and follow-ons from the core circle; its data loads with the reader.
+const TcsCorePath = dynamic(
+  () => import("./tcs-core-path").then((m) => m.TcsCorePath),
+  { ssr: false },
+);
 const TcsCoreDetails = dynamic(() => import("./tcs-core-details"), {
   ssr: false,
 });
@@ -483,6 +487,7 @@ export function TcsInkMap({
           readerScroll={restoredScroll}
           onClose={() => showOverview(explorationOrigin.current?.view ?? view)}
         />
+        <TcsCorePath en={en} onGo={(node) => choose(node)} />
       </section>
     );
   if (!selected || clrsSections.has(selected.id) || readingTrail.length > 0)

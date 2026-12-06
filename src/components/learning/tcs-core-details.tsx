@@ -14,9 +14,11 @@ import {
   skyIdOf,
 } from "@/data/tcs-core";
 import loreData from "@/data/tcs-core/lore.json";
+import { corePath, routeTo } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
 import { cosmosNodeById } from "./tcs-cosmos-stage";
+import { atLeast, getProgress } from "./tcs-progress";
 
 type Paper = {
   authors: string;
@@ -267,7 +269,27 @@ export default function TcsCoreDetails({
           en
             ? `Learn first · ${chain} in the whole chain`
             : `先学这些 · 整条前置链共 ${chain} 颗`,
-          <ul className="tcs-core-chips">{body.deps.map(chip)}</ul>,
+          <>
+            <ul className="tcs-core-chips">{body.deps.map(chip)}</ul>
+            <button
+              type="button"
+              className="tcs-core-route"
+              onClick={() => {
+                const steps = routeTo(body.id);
+                const progress = getProgress();
+                const first = steps.findIndex(
+                  (cid) => !atLeast(progress.get(skyIdOf(cid)), "basic"),
+                );
+                const index = first < 0 ? steps.length - 1 : first;
+                corePath.set({ target: body.id, steps, index });
+                onJump(node(steps[index]));
+              }}
+            >
+              {en
+                ? `Walk the route from zero · ${chain + 1} steps →`
+                : `从零走到这里 · ${chain + 1} 步 →`}
+            </button>
+          </>,
         )}
       {next.length > 0 &&
         section(

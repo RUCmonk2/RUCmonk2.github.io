@@ -239,3 +239,108 @@
   line-height: 1.6;
   opacity: 0.85;
 }
+
+/* Learning route: a bar over the sky that walks the lit prerequisite chain. */
+.tcs-core-path {
+  position: fixed;
+  left: 24px;
+  bottom: 96px;
+  z-index: 30;
+  width: min(340px, calc(100vw - 48px));
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(232, 194, 122, 0.35);
+  border-radius: 10px;
+  background: rgba(10, 14, 22, 0.78);
+  backdrop-filter: blur(10px);
+  color: rgba(240, 232, 214, 0.92);
+  font-size: 0.84rem;
+}
+.tcs-core-path p {
+  margin: 0;
+}
+.tcs-core-path button {
+  all: unset;
+  cursor: pointer;
+}
+.tcs-core-path-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  letter-spacing: 0.08em;
+  color: #e8c27a;
+}
+.tcs-core-path-head b {
+  font-weight: 600;
+}
+.tcs-core-path-now {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 8px !important;
+}
+.tcs-core-path-now span {
+  opacity: 0.6;
+  font-size: 0.78rem;
+}
+.tcs-core-path-now b {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.tcs-core-path ol {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tcs-core-path ol button {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 194, 122, 0.55);
+}
+.tcs-core-path ol button[data-star] {
+  width: 11px;
+  height: 11px;
+}
+.tcs-core-path ol button[data-done] {
+  background: rgba(232, 194, 122, 0.55);
+}
+.tcs-core-path ol button[aria-current="step"] {
+  background: #fff3d6;
+  box-shadow: 0 0 8px 2px rgba(255, 220, 150, 0.8);
+}
+.tcs-core-path-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.tcs-core-path-actions span {
+  opacity: 0.6;
+}
+.tcs-core-path-actions button {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 122, 0.45);
+}
+.tcs-core-path-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tcs-core-route {
+  all: unset;
+  cursor: pointer;
+  justify-self: start;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  background: #9a7432;
+  color: #fffaf0;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+}
+.tcs-core-route:hover {
+  background: #84621f;
+}

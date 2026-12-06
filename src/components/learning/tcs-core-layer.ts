@@ -11,6 +11,7 @@ import {
   coreNode,
   skyIdOf,
 } from "@/data/tcs-core";
+import { corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
@@ -267,14 +268,20 @@ export function createCoreLayer(
   function update(frame: CoreFrame) {
     const d = frame.distance;
     material.uniforms.time.value = frame.time;
-    setChain(frame.hover ?? frame.focus ?? frame.selected);
+    const route = corePath.get();
+    const step = route ? route.steps[route.index] : null;
+    setChain(
+      route
+        ? skyIdOf(route.target)
+        : (frame.hover ?? frame.focus ?? frame.selected),
+    );
     const lens =
       frame.lens === "fields" ? 1 : frame.lens === "classic" ? 0.8 : 0.62;
     const river = frame.year === null ? 1 : 0.12;
     const lighting = chainTarget !== null;
     // bodies
     for (const b of bodies) {
-      const hot = b.id === chainTarget;
+      const hot = b.id === chainTarget || b.id === step;
       const inChain = hot || chain.has(b.id) || after.has(b.id);
       const target = inChain
         ? 1
@@ -344,8 +351,10 @@ export function createCoreLayer(
   function labels(frame: CoreFrame) {
     const d = frame.distance;
     const candidates: Candidate[] = [];
+    const route = corePath.get();
+    const step = route ? route.steps[route.index] : null;
     for (const b of bodies) {
-      const hot = b.id === chainTarget;
+      const hot = b.id === chainTarget || b.id === step;
       const inChain = hot || chain.has(b.id) || after.has(b.id);
       let a = inChain
         ? 1
