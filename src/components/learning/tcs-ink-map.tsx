@@ -25,6 +25,7 @@ import {
   skyLinks,
   tcsSatellites,
 } from "@/data/tcs-constellations";
+import { coreIdOf } from "@/data/tcs-core";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
 
@@ -307,12 +308,27 @@ export function TcsInkMap({
     : undefined;
   const reader =
     selected && hasArticle(selected.id) ? (
-      <TcsArticle
-        key={selected.id}
-        node={selected}
-        en={en}
-        onJump={(node) => choose(node)}
-      />
+      <>
+        <TcsArticle
+          key={selected.id}
+          node={selected}
+          en={en}
+          onJump={(node) => choose(node)}
+        />
+        {/* A long-form star that is also a core body: its card and place in the map follow. */}
+        {coreIdOf.has(selected.id) && (
+          <section className="tcs-core-after">
+            <p className="tcs-core-kicker">
+              {en ? "Card · in the core star map" : "卡片 · 在核心星图中"}
+            </p>
+            <TcsCoreDetails
+              id={selected.id}
+              en={en}
+              onJump={(node) => choose(node)}
+            />
+          </section>
+        )}
+      </>
     ) : (
       selected && (
         <article className="tcs-topic" key={selected.id}>

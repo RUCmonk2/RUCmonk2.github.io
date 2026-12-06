@@ -1,6 +1,6 @@
 """Lay out the TCS core circle (algorithms + complexity) inside the existing cosmos.
 
-Input:  src/data/tcs-core/source.json   core dataset (v0.2 from the star-catalogue thread)
+Input:  src/data/tcs-core/source.json   core dataset (v0.3 from the star-catalogue thread, with lore)
         scripts/tcs-core/aliases.json   core id -> existing cosmos id (same concept, keep the old star)
         node scripts/tcs-core/dump-sky.mjs   positions of the hand-placed sky
 Output: src/data/tcs-core/layout.json   scene coordinates (x right, y up, z toward the camera)
@@ -166,10 +166,32 @@ for n in data["nodes"]:
         "dependents": n["dependents"], "desc": n["desc_zh"], "source": n["source"],
         "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
     }
+    if n.get("year"):
+        row["year"] = n["year"]
+    typed = [e for e in n.get("edges_typed") or [] if e["type"] != "prereq"]
+    if typed:
+        row["typed"] = [[e["to"], e["type"]] for e in typed]
     if n["id"] in aliases:
         row["alias"] = aliases[n["id"]]
     out_nodes.append(row)
 links = [{"a": l["source"], "b": l["target"], "w": l["weight"]} for l in data["subfield_links"]]
 out = {"version": data["meta"]["version"] + "+kmp-voronoi", "subfields": subfields, "links": links, "nodes": out_nodes}
 (root / "src/data/tcs-core/layout.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+# Lore (history, statements, proofs, exercises) goes to its own file, loaded with the reader.
+# v0.3 lore: proof_oneline / proof_sketch / proof_full are the three depths; empty fields are dropped.
+lore = {}
+for n in data["nodes"]:
+    raw = n.get("lore")
+    if not raw:
+        continue
+    entry = {k: v for k, v in raw.items() if v not in ("", None, [], {}) and k not in ("todo", "level", "proof_idea")}
+    if raw.get("proof_oneline"):
+        entry["proof_idea"] = entry.pop("proof_oneline")
+    elif raw.get("proof_idea") and raw.get("proof_idea") != raw.get("proof_sketch"):
+        entry["proof_idea"] = raw["proof_idea"]
+    if n.get("year"):
+        entry["year"] = n["year"]
+    lore[n["id"]] = entry
+(root / "src/data/tcs-core/lore.json").write_text(json.dumps(lore, ensure_ascii=False, separators=(",", ":")))
+print(len(lore), "lore entries")
 print(len(out_nodes), "nodes;", sum(n["tier"] == "S" for n in out_nodes), "stars;", len(aliases), "aliases")

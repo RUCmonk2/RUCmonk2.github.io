@@ -28,6 +28,10 @@ export type CoreBody = {
   x: number;
   y: number;
   z: number;
+  /** year it was found or proved, when known */
+  year?: number;
+  /** non-prerequisite relations: [target id, "uses" | "generalizes" | "refutes"] */
+  typed?: [string, string][];
   alias?: string;
 };
 

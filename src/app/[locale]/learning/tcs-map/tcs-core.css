@@ -74,3 +74,168 @@
   opacity: 0.7;
   font-size: 0.84rem;
 }
+
+/* The card: statement, history, proof at three depths, pitfalls, exercise, papers. */
+.tcs-core-details .tcs-core-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  margin: 0;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.tcs-core-status {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+}
+.tcs-core-status[data-tone="proved"] {
+  color: #4f8a6a;
+}
+.tcs-core-status[data-tone="partial"] {
+  color: #b08433;
+}
+.tcs-core-status[data-tone="open"] {
+  color: #7a68b3;
+}
+.tcs-core-status[data-tone="refuted"] {
+  color: #b05a4a;
+}
+.tcs-core-status[data-tone="neutral"] {
+  color: inherit;
+  opacity: 0.75;
+}
+.tcs-core-details .tcs-core-origin {
+  margin: 0;
+  font-style: italic;
+  opacity: 0.8;
+}
+.tcs-core-statement {
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid #9a7432;
+  background: rgba(232, 194, 122, 0.08);
+  border-radius: 0 6px 6px 0;
+}
+.tcs-core-statement .tcs-core-text {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.tcs-core-text {
+  margin: 0 0 0.5rem;
+  line-height: 1.8;
+}
+.tcs-core-text:last-child {
+  margin-bottom: 0;
+}
+.tcs-core-text .katex-display {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.tcs-core-depth {
+  display: inline-flex;
+  gap: 0;
+  margin-bottom: 0.6rem;
+  border: 1px solid rgba(154, 116, 50, 0.4);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.tcs-core-depth button {
+  all: unset;
+  cursor: pointer;
+  padding: 0.2rem 0.85rem;
+  font-size: 0.82rem;
+}
+.tcs-core-depth button[aria-selected="true"] {
+  background: rgba(154, 116, 50, 0.85);
+  color: #fffaf0;
+}
+.tcs-core-details ul.tcs-core-pitfalls {
+  display: grid;
+  gap: 0.4rem;
+}
+.tcs-core-pitfalls li {
+  padding-left: 1.3rem;
+  position: relative;
+  line-height: 1.7;
+}
+.tcs-core-pitfalls li::before {
+  content: "✕";
+  position: absolute;
+  left: 0;
+  color: #b05a4a;
+  font-size: 0.8rem;
+}
+.tcs-core-exercise {
+  padding: 0.8rem 1rem;
+  border: 1px dashed rgba(154, 116, 50, 0.5);
+  border-radius: 6px;
+}
+.tcs-core-exercise > button,
+.tcs-core-exercise summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: #9a7432;
+}
+.tcs-core-exercise > button {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: #9a7432;
+  margin-right: 1rem;
+}
+.tcs-core-exercise details {
+  display: inline-block;
+  margin-top: 0.3rem;
+}
+.tcs-core-exercise details[open] {
+  display: block;
+}
+.tcs-core-papers {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.tcs-core-papers a {
+  color: inherit;
+  text-decoration-color: rgba(154, 116, 50, 0.6);
+}
+.tcs-core-papers li[data-verified="no"] {
+  opacity: 0.62;
+}
+.tcs-core-unverified {
+  margin-left: 0.5rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+  border-bottom: 1px dotted currentColor;
+}
+/* After a long-form article: the same card, aligned with the article column. */
+.tcs-core-after {
+  max-width: 1000px;
+  margin-top: -88px;
+  padding: 0 48px 120px 72px;
+}
+.tcs-core-after .tcs-core-details {
+  max-width: 720px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(154, 116, 50, 0.3);
+}
+.tcs-core-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: #9a7432;
+}
+.tcs-core-note {
+  flex-basis: 100%;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  opacity: 0.85;
+}
