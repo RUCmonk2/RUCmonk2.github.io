@@ -5,7 +5,13 @@ import { coreAncestors, coreBodyById } from "./tcs-core";
  * in an order where each step comes after everything it needs. The 3D sky lights the
  * route; the path bar walks it one star at a time.
  */
-export type CorePath = { target: string; steps: string[]; index: number };
+export type CorePath = {
+  target: string;
+  steps: string[];
+  index: number;
+  /** a theme tour instead of a prerequisite route */
+  tour?: string;
+};
 
 let state: CorePath | null = null;
 const listeners = new Set<() => void>();

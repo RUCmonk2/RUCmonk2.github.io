@@ -11,6 +11,8 @@ import {
   coreIdOf,
   coreNode,
   coreTag,
+  coreTypedIn,
+  coreTypedOut,
   skyIdOf,
 } from "@/data/tcs-core";
 import loreData from "@/data/tcs-core/lore.json";
@@ -152,6 +154,24 @@ export default function TcsCoreDetails({
     </section>
   );
   const full = !compact;
+  const out = coreTypedOut(body.id);
+  const into = coreTypedIn(body.id);
+  const pick = (list: typeof out, type: string) =>
+    list.filter(([, t]) => t === type).map(([cid]) => cid);
+  const relations = (
+    [
+      ["uses", en ? "Uses" : "用到的技巧", pick(out, "uses")],
+      ["uses", en ? "Used by" : "被这些用到", pick(into, "uses")],
+      ["generalizes", en ? "Generalizes" : "推广了", pick(out, "generalizes")],
+      [
+        "generalizes",
+        en ? "Generalized by" : "被推广为",
+        pick(into, "generalizes"),
+      ],
+      ["refutes", en ? "Refutes" : "推翻了", pick(out, "refutes")],
+      ["refutes", en ? "Refuted by" : "被推翻", pick(into, "refutes")],
+    ] as const
+  ).filter(([, , ids]) => ids.length > 0);
 
   return (
     <div
@@ -298,6 +318,16 @@ export default function TcsCoreDetails({
           en ? "It opens the way to" : "学会它，可以继续去",
           <ul className="tcs-core-chips">{next.map(chip)}</ul>,
         )}
+      {relations.map(([key, title, ids]) => (
+        <Fragment key={title}>
+          {section(
+            title,
+            <ul className="tcs-core-chips" data-rel={key}>
+              {ids.map(chip)}
+            </ul>,
+          )}
+        </Fragment>
+      ))}
       {full &&
         !!info.related?.length &&
         section(

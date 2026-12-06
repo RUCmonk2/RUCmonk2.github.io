@@ -47,9 +47,19 @@ export type CoreField = {
   color: [number, number, number];
 };
 
+/** A narrated walk through the core circle, written by the star-catalogue thread. */
+export type CoreTour = {
+  id: string;
+  zh: string;
+  sub: string;
+  /** [core id, narration] */
+  stops: [string, string][];
+};
+
 const data = layout as unknown as {
   version: string;
   subfields: CoreField[];
+  tours: CoreTour[];
   links: { a: string; b: string; w: number }[];
   nodes: CoreBody[];
 };
@@ -57,6 +67,7 @@ const data = layout as unknown as {
 export const coreVersion = data.version;
 export const coreBodies: readonly CoreBody[] = data.nodes;
 export const coreFields: readonly CoreField[] = data.subfields;
+export const coreTours: readonly CoreTour[] = data.tours ?? [];
 export const coreBodyById = new Map(coreBodies.map((b) => [b.id, b]));
 export const coreFieldById = new Map(coreFields.map((f) => [f.id, f]));
 
@@ -74,6 +85,19 @@ for (const body of coreBodies)
   for (const dep of body.deps)
     children.set(dep, [...(children.get(dep) ?? []), body.id]);
 export const coreDependents = (id: string) => children.get(id) ?? [];
+
+/** Relations other than "learn this first": [other id, type], in both directions. */
+export type CoreRelation = "uses" | "generalizes" | "refutes";
+const typedIn = new Map<string, [string, CoreRelation][]>();
+for (const body of coreBodies)
+  for (const [to, type] of body.typed ?? [])
+    typedIn.set(to, [
+      ...(typedIn.get(to) ?? []),
+      [body.id, type as CoreRelation],
+    ]);
+export const coreTypedOut = (id: string) =>
+  (coreBodyById.get(id)?.typed ?? []) as [string, CoreRelation][];
+export const coreTypedIn = (id: string) => typedIn.get(id) ?? [];
 
 /** Every prerequisite, transitively: what you need before this body. */
 export function coreAncestors(id: string) {

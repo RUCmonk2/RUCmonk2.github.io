@@ -9,9 +9,10 @@ import {
   coreFields,
   coreIdOf,
   coreNode,
+  coreTours,
   skyIdOf,
 } from "@/data/tcs-core";
-import { corePath } from "@/data/tcs-core-path";
+import { type CorePath, corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
 import type { CosmosLens } from "./tcs-cosmos-stage";
@@ -39,6 +40,13 @@ const gold = new THREE.Color(0xe8c27a);
 const cool = new THREE.Color(0x9fd0e6);
 const white = new THREE.Color(0xfff6e6);
 const scratch = new THREE.Color();
+/** The fixed colours of the core circle's relations. */
+export const relationColor: Record<string, THREE.Color> = {
+  uses: new THREE.Color(0x7fe0b8),
+  generalizes: new THREE.Color(0xc4a5ff),
+  refutes: new THREE.Color(0xff8a7a),
+};
+const tourLine = new THREE.Color(0xfff0c8);
 
 type Body = CoreBody & {
   index: number;
@@ -194,9 +202,26 @@ export function createCoreLayer(
   });
 
   // ---- prerequisite web: one LineSegments, endpoints follow the live sky
-  const edges = coreBodies.flatMap((b) =>
-    b.deps.map((d) => ({ from: d, to: b.id, a: skyIdOf(d), b: skyIdOf(b.id) })),
-  );
+  // Prerequisites always; typed relations only around the lit body; tour legs only on tour.
+  type Edge = { from: string; to: string; a: string; b: string; type: string };
+  const edge = (from: string, to: string, type: string): Edge => ({
+    from,
+    to,
+    a: skyIdOf(from),
+    b: skyIdOf(to),
+    type,
+  });
+  const edges: Edge[] = [
+    ...coreBodies.flatMap((b) => b.deps.map((d) => edge(d, b.id, "prereq"))),
+    ...coreBodies.flatMap((b) =>
+      (b.typed ?? []).map(([to, type]) => edge(b.id, to, type)),
+    ),
+    ...coreTours.flatMap((t) =>
+      t.stops
+        .slice(1)
+        .map(([id], i) => edge(t.stops[i][0], id, `tour:${t.id}`)),
+    ),
+  ].filter((e) => coreBodyById.has(e.from) && coreBodyById.has(e.to));
   const ends = edges.map((e) => [positions.get(e.a), positions.get(e.b)]);
   const edgeGeometry = new THREE.BufferGeometry();
   const edgePos = new Float32Array(edges.length * 6);
@@ -232,9 +257,19 @@ export function createCoreLayer(
   let chain = new Set<string>(); // ancestors (core ids)
   let after = new Set<string>(); // direct dependents (core ids)
   let chainTarget: string | null = null;
-  function setChain(skyId: string | null) {
-    if (skyId === chainKey) return;
-    chainKey = skyId;
+  let tourId: string | null = null;
+  function setChain(skyId: string | null, tour: CorePath | null = null) {
+    const key = tour?.tour ? `tour:${tour.tour}` : skyId;
+    if (key === chainKey) return;
+    chainKey = key;
+    if (tour?.tour) {
+      tourId = tour.tour;
+      chainTarget = null;
+      chain = new Set(tour.steps);
+      after = new Set();
+      return;
+    }
+    tourId = null;
     const id = skyId ? (coreIdOf.get(skyId) ?? skyId) : null;
     chainTarget = id && coreBodyById.has(id) ? id : null;
     chain = chainTarget ? coreAncestors(chainTarget) : new Set();
@@ -278,11 +313,12 @@ export function createCoreLayer(
       route
         ? skyIdOf(route.target)
         : (frame.hover ?? frame.focus ?? frame.selected),
+      route,
     );
     const lens =
       frame.lens === "fields" ? 1 : frame.lens === "classic" ? 0.8 : 0.62;
     const river = frame.year === null ? 1 : 0.12;
-    const lighting = chainTarget !== null;
+    const lighting = chainTarget !== null || tourId !== null;
     // bodies; what the learner knows burns brighter and stays visible from afar
     const progress = getProgress();
     for (const b of bodies) {
@@ -335,7 +371,17 @@ export function createCoreLayer(
       const reach = 1 / (1 + (span / 260) ** 2);
       let a = (stars ? 0.1 : 0.09 * planetsOut) * reach * lens * river;
       let color = cool;
-      if (lighting) {
+      if (e.type.startsWith("tour:")) {
+        a = e.type === `tour:${tourId}` ? 0.9 : 0;
+        color = tourLine;
+      } else if (e.type !== "prereq") {
+        // uses / generalizes / refutes: only around the body in focus
+        const near =
+          chainTarget !== null &&
+          (e.from === chainTarget || e.to === chainTarget);
+        a = near ? 0.75 : 0;
+        color = relationColor[e.type] ?? cool;
+      } else if (lighting) {
         if (
           (e.to === chainTarget || chain.has(e.to)) &&
           (chain.has(e.from) || e.from === chainTarget)

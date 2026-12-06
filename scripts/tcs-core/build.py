@@ -175,7 +175,13 @@ for n in data["nodes"]:
         row["alias"] = aliases[n["id"]]
     out_nodes.append(row)
 links = [{"a": l["source"], "b": l["target"], "w": l["weight"]} for l in data["subfield_links"]]
-out = {"version": data["meta"]["version"] + "+kmp-voronoi", "subfields": subfields, "links": links, "nodes": out_nodes}
+tours = [
+    {"id": t["id"], "zh": t["title_zh"], "sub": t.get("subtitle_zh", ""),
+     "stops": [[s["id"], s.get("narration_zh", "")] for s in t["stops"] if s["id"] in nodes]}
+    for t in data.get("tours", [])
+]
+out = {"version": data["meta"]["version"] + "+kmp-voronoi", "subfields": subfields, "links": links,
+       "tours": tours, "nodes": out_nodes}
 (root / "src/data/tcs-core/layout.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 # Lore (history, statements, proofs, exercises) goes to its own file, loaded with the reader.
 # v0.3 lore: proof_oneline / proof_sketch / proof_full are the three depths; empty fields are dropped.

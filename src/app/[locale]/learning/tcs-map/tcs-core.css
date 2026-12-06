@@ -242,7 +242,7 @@
 
 /* Learning route: a bar over the sky that walks the lit prerequisite chain. */
 .tcs-core-path {
-  position: fixed;
+  position: absolute;
   left: 24px;
   bottom: 96px;
   z-index: 30;
@@ -399,4 +399,89 @@
 .tcs-study-core b {
   color: #f3dfae;
   font-weight: 600;
+}
+.tcs-core-path-story {
+  margin-top: 8px !important;
+  line-height: 1.7;
+  font-size: 0.86rem;
+  color: rgba(240, 232, 214, 0.85);
+}
+
+/* Theme tours: a quiet launcher at the sky's lower left. */
+.tcs-core-tours {
+  position: absolute;
+  left: 24px;
+  bottom: 96px;
+  z-index: 30;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.tcs-core-tours button {
+  all: unset;
+  cursor: pointer;
+}
+.tcs-core-tours-open {
+  padding: 5px 14px;
+  opacity: 0.85;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 122, 0.4);
+  background: rgba(10, 14, 22, 0.6);
+  color: #e8c27a;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+.tcs-core-tours-open:hover {
+  border-color: rgba(232, 194, 122, 0.85);
+}
+.tcs-core-tours ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  width: min(340px, calc(100vw - 48px));
+  border: 1px solid rgba(232, 194, 122, 0.3);
+  border-radius: 10px;
+  background: rgba(10, 14, 22, 0.82);
+  backdrop-filter: blur(10px);
+}
+.tcs-core-tours li button {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: rgba(240, 232, 214, 0.92);
+}
+.tcs-core-tours li button:hover {
+  background: rgba(232, 194, 122, 0.12);
+}
+.tcs-core-tours li b {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.tcs-core-tours li span {
+  font-size: 0.76rem;
+  opacity: 0.6;
+}
+/* Relation chips carry the colour of their thread in the sky. */
+.tcs-core-chips[data-rel] li button::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+.tcs-core-chips[data-rel="uses"] li button::before {
+  background: #4fb48c;
+}
+.tcs-core-chips[data-rel="generalizes"] li button::before {
+  background: #9a7ae0;
+}
+.tcs-core-chips[data-rel="refutes"] li button::before {
+  background: #d9634f;
+}
+/* Route bar and tour launcher belong to the sky, not to the page below it. */
+.tcs-map:has(> .tcs-core-path, > .tcs-core-tours) {
+  position: relative;
 }

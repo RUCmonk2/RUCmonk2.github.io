@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-import { coreBodyById, coreNode, skyIdOf } from "@/data/tcs-core";
+import { coreBodyById, coreNode, coreTours, skyIdOf } from "@/data/tcs-core";
 import { corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
@@ -26,8 +26,51 @@ export function TcsCorePath({
     () => null,
   );
   const progress = useProgress();
-  if (!path) return null;
+  const [menu, setMenu] = useState(false);
+  if (!path)
+    return (
+      <div className="tcs-core-tours" data-open={menu}>
+        {menu && (
+          <ul>
+            {coreTours.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenu(false);
+                    const steps = t.stops.map(([id]) => id);
+                    corePath.set({
+                      target: steps[steps.length - 1],
+                      steps,
+                      index: 0,
+                      tour: t.id,
+                    });
+                    onGo(coreSkyNode(steps[0]));
+                  }}
+                >
+                  <b>{t.zh}</b>
+                  <span>
+                    {t.sub} · {t.stops.length} 站
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="tcs-core-tours-open"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          ✦ {en ? "Theme tours" : "主题巡游"}
+        </button>
+      </div>
+    );
   const locale = en ? "en" : "zh";
+  const tour = path.tour
+    ? coreTours.find((t) => t.id === path.tour)
+    : undefined;
   const go = (i: number) => {
     corePath.go(i);
     onGo(
@@ -43,10 +86,16 @@ export function TcsCorePath({
       aria-label={en ? "Learning route" : "学习路径"}
     >
       <p className="tcs-core-path-head">
-        <span>
-          {en ? "Route to " : "通往 "}
-          <b>{coreSkyNode(path.target).title[locale]}</b>
-        </span>
+        {tour ? (
+          <span>
+            ✦ <b>{tour.zh}</b>
+          </span>
+        ) : (
+          <span>
+            {en ? "Route to " : "通往 "}
+            <b>{coreSkyNode(path.target).title[locale]}</b>
+          </span>
+        )}
         <button
           type="button"
           aria-label={en ? "End the route" : "结束路线"}
@@ -63,6 +112,9 @@ export function TcsCorePath({
         </span>
         <b>{coreSkyNode(step).title[locale]}</b>
       </p>
+      {tour?.stops[path.index]?.[1] && (
+        <p className="tcs-core-path-story">{tour.stops[path.index][1]}</p>
+      )}
       <ol>
         {path.steps.map((cid, i) => (
           <li key={cid}>
@@ -83,15 +135,23 @@ export function TcsCorePath({
           disabled={path.index === 0}
           onClick={() => go(path.index - 1)}
         >
-          {en ? "← Back" : "← 上一颗"}
+          {en ? "← Back" : tour ? "← 上一站" : "← 上一颗"}
         </button>
-        <span>{en ? `${left} left to learn` : `还有 ${left} 颗没学会`}</span>
+        <span>
+          {tour
+            ? en
+              ? `${path.steps.length} stops`
+              : `共 ${path.steps.length} 站`
+            : en
+              ? `${left} left to learn`
+              : `还有 ${left} 颗没学会`}
+        </span>
         <button
           type="button"
           disabled={path.index === path.steps.length - 1}
           onClick={() => go(path.index + 1)}
         >
-          {en ? "Next →" : "下一颗 →"}
+          {en ? "Next →" : tour ? "下一站 →" : "下一颗 →"}
         </button>
       </p>
     </nav>
