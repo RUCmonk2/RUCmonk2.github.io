@@ -2797,3 +2797,35 @@ html[data-tcs-reading="on"] .study-site .pure-nav:focus-within {
     display: none;
   }
 }
+
+/* ---- First paint ------------------------------------------------------------
+   Until the 3D sky has drawn a frame, the page shows a quiet field of dust: not
+   the flat fallback map (its first render, before the media query is known),
+   and not the label buttons piled in a corner before they are placed. */
+@media (prefers-reduced-motion: no-preference) {
+  .tcs-cosmos[data-mode="flat"]
+    :is(.tcs-cosmos-far, .tcs-cosmos-canvas, .tcs-cosmos-labels, .tcs-cosmos-peek) {
+    visibility: hidden;
+  }
+  .tcs-cosmos[data-mode="flat"],
+  .tcs-cosmos[aria-busy="true"],
+  .tcs-cosmos[data-mode="3d"]:not([data-ready]) {
+    background:
+      radial-gradient(1.2px 1.2px at 18% 32%, rgba(233, 228, 216, 0.7), transparent),
+      radial-gradient(1px 1px at 72% 18%, rgba(233, 228, 216, 0.55), transparent),
+      radial-gradient(1.4px 1.4px at 61% 64%, rgba(232, 194, 122, 0.7), transparent),
+      radial-gradient(1px 1px at 34% 78%, rgba(233, 228, 216, 0.5), transparent),
+      radial-gradient(1.2px 1.2px at 86% 52%, rgba(179, 162, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 46% 22%, rgba(127, 224, 184, 0.5), transparent),
+      radial-gradient(1px 1px at 9% 58%, rgba(233, 228, 216, 0.45), transparent),
+      radial-gradient(ellipse 60% 45% at 50% 48%, rgba(70, 92, 110, 0.28), transparent 70%),
+      #06080b;
+  }
+}
+.tcs-cosmos[data-mode="3d"]:not([data-ready]) :is(.tcs-cosmos-labels, canvas) {
+  opacity: 0;
+}
+.tcs-cosmos[data-mode="3d"] canvas,
+.tcs-cosmos[data-mode="3d"] .tcs-cosmos-labels {
+  transition: opacity 1.1s ease-out;
+}

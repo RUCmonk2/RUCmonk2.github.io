@@ -397,6 +397,8 @@ function explore(
       "--p",
       `${(1 - (rig.distance - minDistance) / (maxDistance - minDistance)) * 100}%`,
     );
+    // The first frame has placed every label: only now may the sky show them.
+    if (!section.dataset.ready) section.dataset.ready = "true";
     frame = requestAnimationFrame(draw);
   }
 
