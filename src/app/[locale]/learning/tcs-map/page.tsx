@@ -37,6 +37,18 @@ export default async function TcsMapPage({ params }: Props) {
       data-edition={process.env.GITHUB_SHA?.slice(0, 12)}
       className="notes-page mathmap-page tcs-page"
     >
+      {/* Page-only web fonts, split by character range so only what is shown is fetched. */}
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+        precedence="default"
+      />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@free-fonts/zhuque-fangsong@1.0.0/zhuque-fangsong.css"
+        precedence="default"
+      />
       <div className="mathmap-shell tcs-shell">
         <TcsInkMap
           locale={language}

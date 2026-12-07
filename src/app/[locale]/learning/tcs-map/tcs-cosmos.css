@@ -1,9 +1,19 @@
+/* Type: Zhuque Fangsong for titles and star names, Source Han Serif for long reading,
+   Cormorant Garamond for Latin and numerals. Loaded in page.tsx; system fonts stand in meanwhile. */
+.tcs-page {
+  --tcs-display:
+    "Cormorant Garamond", "Zhuque Fangsong", "Iowan Old Style", "Songti SC",
+    STSong, serif;
+  --tcs-text:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif;
+  font-variant-numeric: lining-nums;
+}
 /* Stage 1 · immersive sky. Values follow codex语境交接/mockups/sky.html. */
 .tcs-cosmos {
   --c-paper: #e9e4d8;
   --c-dim: rgba(233, 228, 216, 0.52);
   --c-gold: #e8c27a;
-  --c-serif: "Iowan Old Style", Baskerville, "Songti SC", STSong, serif;
+  --c-serif: var(--tcs-display);
   position: relative;
   width: 100vw;
   height: 100svh;
@@ -551,7 +561,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   --r-line: #d8d0bd;
   --r-gold: #b8873a;
   --r-accent: #2f4a4f;
-  --c-serif: "Iowan Old Style", Baskerville, "Songti SC", STSong, serif;
+  --c-serif: var(--tcs-display);
   color: var(--r-text);
   display: grid;
   grid-template-columns: minmax(0, 700px) 120px;
@@ -579,8 +589,11 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
 .tcs-kicker,
 .tcs-beat {
   display: block;
-  font-size: 12px;
-  letter-spacing: 0.26em;
+  font-family: var(--tcs-display);
+  font-style: italic;
+  font-synthesis: none;
+  font-size: 14px;
+  letter-spacing: 0.22em;
   color: var(--r-gold);
 }
 .tcs-article h1 {
@@ -619,6 +632,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
 }
 .tcs-article p,
 .tcs-article li {
+  font-family: var(--tcs-text);
   margin: 0 0 13px;
   font-size: 17.5px;
   line-height: 1.8;
@@ -2144,7 +2158,7 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   background: rgba(232, 194, 122, 0.1);
 }
 .tcs-search li b {
-  font-family: "Iowan Old Style", Baskerville, "Songti SC", STSong, serif;
+  font-family: var(--tcs-display);
   font-weight: 400;
   font-size: 15.5px;
   color: #e8c27a;
@@ -2641,4 +2655,8 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   box-shadow:
     0 0 0 3px rgba(232, 194, 122, 0.18),
     0 0 12px rgba(232, 194, 122, 0.9);
+}
+
+.tcs-cosmos[data-night="true"] .tcs-cosmos-reader :is(h1, h2) {
+  text-shadow: 0 0 18px rgba(232, 194, 122, 0.22);
 }
