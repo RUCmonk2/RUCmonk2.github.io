@@ -19,6 +19,7 @@ import loreData from "@/data/tcs-core/lore.json";
 import { corePath, routeTo } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
+import { CoreFigure } from "./tcs-core-figures";
 import { TcsCoreTrace } from "./tcs-core-trace";
 import { cosmosNodeById } from "./tcs-cosmos-stage";
 import { atLeast, getProgress } from "./tcs-progress";
@@ -204,6 +205,7 @@ export default function TcsCoreDetails({
           <Rich text={info.statement} block />
         </div>
       )}
+      {full && <CoreFigure id={body.id} en={en} />}
       {full &&
         info.context &&
         section(

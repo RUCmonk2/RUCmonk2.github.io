@@ -626,3 +626,187 @@
   color: rgba(var(--nature, 232, 194, 122), 1) !important;
   text-shadow: 0 0 10px rgba(var(--nature, 232, 194, 122), 0.6);
 }
+
+/* ---- Star-card figures (tcs-core-figures.tsx) ---------------------------- */
+.tcs-fig {
+  margin: 1.6rem 0;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid var(--r-line, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--r-paper2, #ebe5d6) 55%, transparent);
+}
+.tcs-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.4rem 0;
+  overflow: visible;
+}
+.tcs-fig figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: var(--r-muted, #6f685c);
+}
+.tcs-fig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--r-muted, #6f685c);
+}
+.tcs-fig-controls button {
+  all: unset;
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--r-line, rgba(0, 0, 0, 0.15));
+  color: var(--r-text, #24221e);
+  font-size: 0.8rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.tcs-fig-controls button[aria-pressed="true"],
+.tcs-fig-controls button[data-act="go"] {
+  border-color: var(--r-gold, #b8873a);
+  color: var(--r-gold, #b8873a);
+}
+.tcs-fig-controls button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--r-gold, #b8873a) 14%, transparent);
+}
+.tcs-fig-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tcs-fig-controls button:focus-visible {
+  outline: 1px solid var(--r-gold, #b8873a);
+  outline-offset: 2px;
+}
+.tcs-fig-gap {
+  flex: 1;
+}
+.tcs-fig-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0.3rem 0 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.tcs-fig-numbers[data-stack] {
+  flex-direction: column;
+  gap: 10px;
+}
+.tcs-fig-numbers dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--r-muted, #6f685c);
+}
+.tcs-fig-numbers dd {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--r-text, #24221e);
+}
+.tcs-fig-numbers [data-tone="gold"] dd {
+  color: var(--r-gold, #b8873a);
+}
+.tcs-fig-mono {
+  font-family: "Cormorant Garamond", var(--tcs-text, serif);
+  font-style: italic;
+}
+.tcs-fig-split {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .tcs-fig-split {
+    grid-template-columns: 1fr;
+  }
+}
+.tcs-fig-note {
+  min-height: 3.4em;
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--r-text, #24221e);
+}
+/* SVG marks */
+.tcs-fig .tcs-fig-ink {
+  fill: color-mix(in srgb, var(--r-accent, #2f4a4f) 70%, transparent);
+}
+.tcs-fig .tcs-fig-gold {
+  fill: var(--r-gold, #b8873a);
+}
+.tcs-fig .tcs-fig-zone {
+  fill: color-mix(in srgb, var(--r-gold, #b8873a) 7%, transparent);
+}
+.tcs-fig .tcs-fig-axis {
+  stroke: var(--r-line, rgba(0, 0, 0, 0.2));
+}
+.tcs-fig .tcs-fig-tick {
+  fill: var(--r-muted, #6f685c);
+  font-size: 11px;
+  font-variant-numeric: lining-nums;
+}
+.tcs-fig .tcs-fig-label {
+  fill: var(--r-gold, #b8873a);
+  font: italic 600 15px "Cormorant Garamond", serif;
+}
+.tcs-fig .tcs-fig-dot {
+  fill: var(--r-muted, #6f685c);
+  opacity: 0.5;
+}
+.tcs-fig .tcs-fig-hit {
+  fill: none;
+  stroke: #b3433a;
+  stroke-width: 2;
+}
+.tcs-fig .tcs-fig-miss {
+  fill: none;
+  stroke: var(--r-accent, #2f4a4f);
+  stroke-width: 1.2;
+}
+.tcs-fig-square {
+  max-width: 260px;
+}
+.tcs-fig-cell rect {
+  fill: color-mix(in srgb, var(--r-paper, #f4f0e6) 70%, transparent);
+  stroke: var(--r-line, rgba(0, 0, 0, 0.18));
+  transition:
+    fill 0.3s,
+    stroke 0.3s;
+}
+.tcs-fig-cell text {
+  fill: var(--r-text, #24221e);
+  font: 500 14px "Cormorant Garamond", var(--tcs-text, serif);
+  font-variant-numeric: lining-nums;
+}
+.tcs-fig-cell.is-past text {
+  opacity: 0.35;
+}
+.tcs-fig-cell.is-pattern rect {
+  stroke: var(--r-accent, #2f4a4f);
+}
+.tcs-fig-cell.is-done rect {
+  fill: color-mix(in srgb, var(--r-accent, #2f4a4f) 18%, transparent);
+}
+.tcs-fig-cell.is-ok rect,
+.tcs-fig-cell.is-diag rect {
+  fill: color-mix(in srgb, var(--r-gold, #b8873a) 22%, transparent);
+  stroke: var(--r-gold, #b8873a);
+}
+.tcs-fig-cell.is-bad rect {
+  fill: color-mix(in srgb, #b3433a 18%, transparent);
+  stroke: #b3433a;
+}
+.tcs-fig-cell.is-empty rect {
+  stroke-dasharray: 3 3;
+}
+.tcs-fig-cell.is-empty text {
+  fill: var(--r-muted, #6f685c);
+}
+.tcs-fig-diag {
+  max-width: 420px;
+}
