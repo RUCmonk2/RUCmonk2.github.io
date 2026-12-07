@@ -17,7 +17,7 @@ import {
 import { type CorePath, corePath } from "@/data/tcs-core-path";
 import type { TcsNode } from "@/data/tcs-map";
 
-import { readerWidth } from "./tcs-cosmos-scene";
+import { underReader } from "./tcs-cosmos-scene";
 import type { CosmosLens } from "./tcs-cosmos-stage";
 import { getProgress } from "./tcs-progress";
 
@@ -559,7 +559,7 @@ export function createCoreLayer(
         continue;
       // While reading, names under the article stay quiet.
       const under =
-        frame.shift > 0.5 && p.x > frame.width - readerWidth(frame.width);
+        frame.shift > 0.5 && underReader(p.x, p.y, frame.width, frame.height);
       if (under) a = Math.min(a, 0.2);
       const rank =
         (hot ? 1e4 : 0) +

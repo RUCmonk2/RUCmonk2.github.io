@@ -44,7 +44,7 @@ const Cosmos3D = dynamic(() => import("./tcs-cosmos-3d"), {
   loading: () => <div className="tcs-cosmos" aria-busy="true" />,
 });
 const skyMedia =
-  "(min-width: 720px) and (prefers-reduced-motion: no-preference)";
+  "(prefers-reduced-motion: no-preference)";
 function subscribeSkyMedia(update: () => void) {
   const media = matchMedia(skyMedia);
   media.addEventListener("change", update);
@@ -221,8 +221,16 @@ export function TcsInkMap({
     if (selected && focusTitle.current) {
       focusTitle.current = false;
       title.current?.focus({ preventScroll: true });
+      // On a phone the flat map stacks the page under the sky, so jump to it; the 3D
+      // sky opens its page as a sheet inside itself, so keep the whole sky in view.
       if (window.matchMedia("(max-width: 720px)").matches)
-        title.current?.scrollIntoView({ block: "start", behavior: "instant" });
+        (use3D
+          ? document.getElementById("tcs-map")
+          : title.current
+        )?.scrollIntoView({
+          block: "start",
+          behavior: "instant",
+        });
     }
     if (!selected && focusLastNode.current) {
       const last = focusLastNode.current;
@@ -231,7 +239,7 @@ export function TcsInkMap({
         ?.querySelector<HTMLButtonElement>(`button[data-topic="${last}"]`)
         ?.focus({ preventScroll: true });
     }
-  }, [selected]);
+  }, [selected, use3D]);
 
   useEffect(() => {
     if (!selected) return;

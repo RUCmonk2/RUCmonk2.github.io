@@ -215,6 +215,54 @@ export function CosmosStage({
       delete document.documentElement.dataset.tcsReading;
     };
   }, [reading, mode]);
+  // On a phone the page is a bottom sheet: pulled down from its top, it closes.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const sheet = panel.current;
+    if (mode !== "3d" || !sheet) return;
+    let start: number | null = null;
+    let pull = 0;
+    const narrow = () => sheet.getBoundingClientRect().left < 1;
+    const down = (e: TouchEvent) => {
+      start =
+        e.touches.length === 1 && sheet.scrollTop <= 0 && narrow()
+          ? e.touches[0].clientY
+          : null;
+      pull = 0;
+    };
+    const move = (e: TouchEvent) => {
+      if (start === null) return;
+      pull = e.touches[0].clientY - start;
+      if (pull <= 0 || sheet.scrollTop > 0) {
+        start = pull < 0 ? null : start;
+        sheet.style.translate = "";
+        return;
+      }
+      e.preventDefault();
+      sheet.style.transition = "none";
+      sheet.style.translate = `0 ${pull * 0.8}px`;
+    };
+    const up = () => {
+      if (start === null) return;
+      start = null;
+      sheet.style.transition = "";
+      sheet.style.translate = "";
+      if (pull > 90) close.current?.();
+    };
+    sheet.addEventListener("touchstart", down, { passive: true });
+    sheet.addEventListener("touchmove", move, { passive: false });
+    sheet.addEventListener("touchend", up);
+    sheet.addEventListener("touchcancel", up);
+    return () => {
+      sheet.removeEventListener("touchstart", down);
+      sheet.removeEventListener("touchmove", move);
+      sheet.removeEventListener("touchend", up);
+      sheet.removeEventListener("touchcancel", up);
+    };
+  }, [mode, reader === undefined]);
   // Pull the sky up under the floating navigation so it fills the viewport.
   useLayoutEffect(() => {
     const el = root.current;
@@ -341,7 +389,8 @@ export function CosmosStage({
           <div>
             <button data-act="read">{en ? "Read →" : "进入阅读 →"}</button>
             <button data-act="back">
-              {en ? "← Back to the sky (Esc)" : "← 回到全景（Esc）"}
+              {en ? "← Back to the sky" : "← 回到全景"}
+              <kbd>{en ? " (Esc)" : "（Esc）"}</kbd>
             </button>
           </div>
         </aside>
@@ -444,7 +493,8 @@ export function CosmosStage({
             onClick={onClose}
             inert={!reading}
           >
-            {en ? "← Back to the sky (Esc)" : "← 回到星空（Esc）"}
+            {en ? "← Back to the sky" : "← 回到星空"}
+            <kbd>{en ? " (Esc)" : "（Esc）"}</kbd>
           </button>
           {mode === "3d" && (
             <button

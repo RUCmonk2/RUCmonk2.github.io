@@ -50,6 +50,27 @@ const additive = {
 /** Width of the reading panel; tcs-cosmos.css draws it as min(72%, 940px). */
 export const readerWidth = (width: number) => Math.min(width * 0.72, 940);
 
+/** Below this width the reading panel is a bottom sheet instead of a side page. */
+export const sheetBelow = 720;
+/** Share of the height the bottom sheet covers; tcs-cosmos.css draws it as 64%. */
+const sheetShare = 0.64;
+
+/** Where the reading panel sits: a page on the right, or a sheet on the bottom. */
+export function readerArea(width: number, height: number) {
+  if (width < sheetBelow) {
+    const h = Math.round(height * sheetShare);
+    return { x: 0, y: height - h, w: width, h, sheet: true };
+  }
+  const w = readerWidth(width);
+  return { x: width - w, y: 0, w, h: height, sheet: false };
+}
+
+/** Is a screen point covered by the open reading panel? */
+export function underReader(x: number, y: number, width: number, height: number) {
+  const r = readerArea(width, height);
+  return x > r.x && y > r.y;
+}
+
 export function starVisibility(importance: number, distance: number) {
   if (importance === 1) return 1;
   const [near, far] = importance === 2 ? [2300, 2700] : [1150, 1350];

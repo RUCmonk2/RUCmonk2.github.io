@@ -530,6 +530,16 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
   opacity: 1;
   pointer-events: auto;
 }
+.tcs-cosmos-back kbd,
+.tcs-cosmos-focus kbd {
+  font: inherit;
+}
+@media (hover: none) and (pointer: coarse) {
+  .tcs-cosmos-back kbd,
+  .tcs-cosmos-focus kbd {
+    display: none;
+  }
+}
 .tcs-cosmos-back:hover {
   color: #e9e4d8;
 }
@@ -2678,4 +2688,112 @@ html[data-tcs-reading="on"] .study-site .pure-nav {
 html[data-tcs-reading="on"] .study-site .pure-nav:hover,
 html[data-tcs-reading="on"] .study-site .pure-nav:focus-within {
   opacity: 1;
+}
+
+/* Phones: the reading panel is a bottom sheet; the sky stays above it.
+   Keep in step with readerArea() in tcs-cosmos-scene.ts (64% of the height). */
+@media (max-width: 719.98px) {
+  /* A finger on the sky turns it, so leave a strip of page to scroll by. */
+  .tcs-cosmos[data-mode="3d"] {
+    height: calc(100svh - 72px);
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-reader {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 64%;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.55);
+  }
+  /* A grip on the sheet's top edge: pull it down to close. */
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-reader::before {
+    content: "";
+    position: sticky;
+    z-index: 3;
+    top: 8px;
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto -12px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--r-muted) 55%, transparent);
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-reader .tcs-topic {
+    padding: 34px 22px 80px;
+    font-size: 16px;
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-reader .tcs-core-after {
+    padding: 0 22px 80px;
+  }
+  /* One quiet row of controls at the bottom; the legend waits on desktop. */
+  #tcs-map .tcs-core-legend,
+  #tcs-map .tcs-cosmos-lens small {
+    display: none;
+  }
+  #tcs-map .tcs-cosmos-lens {
+    left: 20px;
+    right: 16px;
+    gap: 18px;
+    white-space: nowrap;
+  }
+  #tcs-map .tcs-core-tours {
+    left: 80px;
+    bottom: 92px;
+  }
+  #tcs-map .tcs-cosmos-home {
+    bottom: 136px;
+  }
+  /* The star card rises from the bottom like a small drawer, clear of the star. */
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-focus {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    padding: 18px 20px 16px;
+    border-radius: 16px;
+    transform: translateY(24px);
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-focus[data-on="true"] {
+    transform: none;
+  }
+  /* Reading: close and theme sit on the sky just above the sheet's top edge. */
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-back,
+  .tcs-cosmos[data-mode="3d"] .tcs-reader-theme {
+    top: calc(36% - 44px);
+    bottom: auto;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    backdrop-filter: blur(8px);
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-cosmos-back {
+    left: 14px;
+    border: 1px solid rgba(232, 194, 122, 0.4);
+    background: rgba(10, 13, 17, 0.6);
+    color: rgba(233, 228, 216, 0.85);
+  }
+  .tcs-cosmos[data-mode="3d"] .tcs-reader-theme {
+    right: 14px;
+  }
+  .tcs-cosmos-back kbd,
+  .tcs-cosmos-focus kbd {
+    display: none;
+  }
+  #tcs-map:has(.tcs-cosmos[data-reading="true"])
+    :is(.tcs-search-trigger, .tcs-core-tours, .tcs-cosmos-home) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* While the drawer is up, the controls it sits on step aside. */
+  #tcs-map:has(.tcs-cosmos-focus[data-on="true"])
+    :is(.tcs-cosmos-lens, .tcs-search-trigger, .tcs-core-tours, .tcs-cosmos-home) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* Tablets in portrait: the legend would sit on the lens row and the home button. */
+@media (max-width: 1023.98px) {
+  #tcs-map .tcs-core-legend {
+    display: none;
+  }
 }

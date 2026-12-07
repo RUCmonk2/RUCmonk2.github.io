@@ -15,8 +15,9 @@ import { type CoreLayer, createCoreLayer } from "./tcs-core-layer";
 import { TcsCosmos } from "./tcs-cosmos";
 import {
   createCosmosScene,
-  readerWidth,
+  readerArea,
   starVisibility,
+  underReader,
 } from "./tcs-cosmos-scene";
 import {
   cosmosElements,
@@ -198,7 +199,7 @@ function explore(
     }
     button.style.opacity = String(alpha);
     // While reading, labels under the article panel must not take clicks or focus.
-    if (shift > 0.5 && x > width - readerWidth(width))
+    if (shift > 0.5 && underReader(x, y, width, height))
       alpha = Math.min(alpha, 0.2);
     const interactive = alpha > 0.3;
     button.style.pointerEvents = interactive ? "auto" : "none";
@@ -270,15 +271,18 @@ function explore(
         maxPitch,
       ),
     );
-    if (shift > 0.001)
+    if (shift > 0.001) {
+      // Centre the sky in what the reading panel leaves uncovered.
+      const area = readerArea(width, height);
       camera.setViewOffset(
         width,
         height,
-        (shift * readerWidth(width)) / 2,
-        0,
+        area.sheet ? 0 : (shift * area.w) / 2,
+        area.sheet ? (shift * area.h) / 2 : 0,
         width,
         height,
       );
+    }
     else camera.clearViewOffset();
     sky.dome.position.copy(camera.position);
     const { lens } = props();
@@ -439,11 +443,9 @@ function explore(
     ) {
       const x = ((projected.x + 1) * width) / 2,
         y = ((1 - projected.y) * height) / 2;
-      reader.style.setProperty(
-        "--from-x",
-        `${x - (width - readerWidth(width))}px`,
-      );
-      reader.style.setProperty("--from-y", `${y}px`);
+      const area = readerArea(width, height);
+      reader.style.setProperty("--from-x", `${x - area.x}px`);
+      reader.style.setProperty("--from-y", `${y - area.y}px`);
     } else if (reader && entering) {
       reader.style.removeProperty("--from-x");
       reader.style.removeProperty("--from-y");
@@ -720,6 +722,8 @@ function explore(
   const touches = new Map<number, Point>();
   let pinchSpan = 0,
     safariScale = 0;
+  // Midpoint of a two-finger touch: moving it slides the sky, as a trackpad swipe does.
+  let pinchMid: Point | null = null;
   let pending: { id: string | null; point: Point; timer: number } | null = null;
   function clearTap() {
     if (pending) window.clearTimeout(pending.timer);
@@ -780,12 +784,17 @@ function explore(
       return;
     }
     const p = local(e);
-    section.setPointerCapture(e.pointerId);
+    try {
+      section.setPointerCapture(e.pointerId);
+    } catch {
+      // The pointer already ended (a very quick tap): nothing to capture.
+    }
     if (e.pointerType === "touch") {
       touches.set(e.pointerId, p);
       if (touches.size >= 2) {
         const [a, b] = touches.values();
         pinchSpan = Math.hypot(a.x - b.x, a.y - b.y);
+        pinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         drag = null;
         clearTap();
         setHover(null);
@@ -828,9 +837,15 @@ function explore(
         if (touches.size !== 2) return;
         const [a, b] = touches.values();
         const span = Math.hypot(a.x - b.x, a.y - b.y);
-        if (span && pinchSpan)
-          zoomAt(pinchSpan / span, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (span && pinchSpan) zoomAt(pinchSpan / span, mid);
+        if (pinchMid) {
+          touched = true;
+          flight = null;
+          pan(mid.x - pinchMid.x, mid.y - pinchMid.y);
+        }
         pinchSpan = span;
+        pinchMid = mid;
         return;
       }
     }
@@ -871,7 +886,10 @@ function explore(
   }
   function end(e: PointerEvent) {
     touches.delete(e.pointerId);
-    if (touches.size < 2) pinchSpan = 0;
+    if (touches.size < 2) {
+      pinchSpan = 0;
+      pinchMid = null;
+    }
     if (drag?.pointer !== e.pointerId) return;
     if (e.type === "pointerup" && !drag.moved && !drag.pan)
       tap(drag.id, local(e));
