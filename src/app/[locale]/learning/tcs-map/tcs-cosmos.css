@@ -2829,3 +2829,100 @@ html[data-tcs-reading="on"] .study-site .pure-nav:focus-within {
 .tcs-cosmos[data-mode="3d"] .tcs-cosmos-labels {
   transition: opacity 1.1s ease-out;
 }
+
+/* ---- First-visit guide: three steps, low and centred, above the lens row ---- */
+.tcs-sky-guide {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 96px;
+  width: min(380px, calc(100% - 24px));
+  padding: 16px 20px 12px;
+  border-radius: 14px;
+  background: rgba(10, 13, 17, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 194, 122, 0.28);
+  color: var(--c-paper);
+  cursor: default;
+  translate: -50% 0;
+  animation: tcs-guide-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tcs-guide-in {
+  from {
+    opacity: 0;
+    translate: -50% 14px;
+  }
+}
+.tcs-sky-guide ol {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.tcs-sky-guide li {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(233, 228, 216, 0.22);
+  transition: background 0.4s;
+}
+.tcs-sky-guide li[data-state="done"] {
+  background: rgba(232, 194, 122, 0.55);
+}
+.tcs-sky-guide li[data-state="now"] {
+  background: var(--c-gold);
+}
+.tcs-sky-guide b {
+  display: block;
+  font: 600 17px/1.3 var(--c-serif);
+  color: var(--c-gold);
+  letter-spacing: 0.06em;
+}
+.tcs-sky-guide b small {
+  margin-right: 6px;
+  font: 400 12px var(--c-serif);
+  color: var(--c-dim);
+  letter-spacing: 0;
+}
+.tcs-sky-guide p {
+  margin: 6px 0 10px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: rgba(233, 228, 216, 0.82);
+}
+.tcs-sky-guide div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+}
+.tcs-sky-guide button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 0;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--c-dim);
+}
+.tcs-sky-guide button[data-act="next"] {
+  color: var(--c-gold);
+  border-bottom: 1px solid rgba(232, 194, 122, 0.45);
+}
+.tcs-sky-guide button:focus-visible {
+  outline: 1px solid var(--c-gold);
+  outline-offset: 3px;
+}
+@media (max-width: 719.98px) {
+  .tcs-sky-guide {
+    bottom: 132px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcs-sky-guide {
+    animation: none;
+  }
+}
+.tcs-cosmos:has(.tcs-sky-guide) :is(.tcs-cosmos-hint, .tcs-cosmos-home) {
+  opacity: 0;
+  pointer-events: none;
+}

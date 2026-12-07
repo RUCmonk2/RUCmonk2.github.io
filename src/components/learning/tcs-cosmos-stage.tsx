@@ -33,6 +33,7 @@ import {
   useProgress,
 } from "./tcs-progress";
 import { TcsSearch } from "./tcs-search";
+import { TcsSkyGuide } from "./tcs-sky-guide";
 import { TcsStudyHud } from "./tcs-study-hud";
 import { TcsTimeRiver } from "./tcs-time-river";
 
@@ -531,6 +532,7 @@ export function CosmosStage({
           {en ? "⌂ Whole map" : "⌂ 回到全图"}
         </button>
       )}
+      {mode === "3d" && <TcsSkyGuide root={root} en={en} reading={reading} />}
       <p className="tcs-cosmos-hint" data-chrome aria-hidden="true">
         {mode === "3d"
           ? en
