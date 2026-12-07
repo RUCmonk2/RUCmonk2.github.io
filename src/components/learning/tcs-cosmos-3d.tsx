@@ -8,6 +8,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 import { clrsConnections, sameTheme } from "@/data/tcs-clrs";
+import { coreBodyById, coreIdOf, coreKindName } from "@/data/tcs-core";
 import { cosmosRelations } from "@/data/tcs-cosmos";
 
 import { readingStarsEvent } from "./tcs-article-motion";
@@ -31,8 +32,11 @@ import { getRiverYear } from "./tcs-river";
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 // Close enough to read a crowded planet cluster of the core circle.
+// Backing out has no hard wall in practice: past `easeFrom` each step out
+// counts for less and less, so the whole sky can shrink to a small cloud.
 const minDistance = 22,
-  maxDistance = 2400;
+  easeFrom = 2400,
+  maxDistance = 7000;
 const maxPitch = 1.45;
 const halfFov = Math.tan(THREE.MathUtils.degToRad(21));
 const homeTarget = new THREE.Vector3(20, -30, 0);
@@ -145,6 +149,60 @@ function explore(
   const parallax = new THREE.Vector2(),
     pointerParallax = new THREE.Vector2();
   const projected = new THREE.Vector3();
+  // The reticle's readout: a line of small figures beside the centred star,
+  // shown while the reticle locks on and gone a few seconds later.
+  const readout = document.createElement("div");
+  readout.className = "tcs-reticle-read";
+  readout.setAttribute("aria-hidden", "true");
+  section.append(readout);
+  signal.addEventListener("abort", () => readout.remove());
+  const labelRoot = section.querySelector<HTMLElement>(".tcs-cosmos-labels")!;
+  let labelsShown = 1;
+  let readId: string | null = null,
+    readSince = 0;
+  function readoutText(id: string, en: boolean) {
+    const body = coreBodyById.get(coreIdOf.get(id) ?? id);
+    if (!body) return "";
+    const parts: string[] = [];
+    if (body.year) parts.push(String(body.year));
+    parts.push(en ? `${body.deps.length} before` : `前置 ${body.deps.length}`);
+    parts.push(en ? `${body.dependents} after` : `后继 ${body.dependents}`);
+    parts.push(
+      body.open
+        ? en
+          ? "open"
+          : "未解决"
+        : coreKindName[body.kind][en ? "en" : "zh"],
+    );
+    return parts.join("  ·  ");
+  }
+  function placeReadout(now: number) {
+    const target = props().selected ? null : focused;
+    if (target !== readId) {
+      readId = target;
+      readSince = now;
+      readout.textContent = target
+        ? readoutText(target, props().locale === "en")
+        : "";
+    }
+    const at = readId && readout.textContent ? sky.positions.get(readId) : null;
+    let shown = 0;
+    if (at) {
+      projected.copy(at).project(camera);
+      if (
+        Math.abs(projected.x) <= 1 &&
+        Math.abs(projected.y) <= 1 &&
+        projected.z < 1
+      ) {
+        const x = ((projected.x + 1) * width) / 2,
+          y = ((1 - projected.y) * height) / 2;
+        readout.style.transform = `translate(${Math.round(x + 46)}px, ${Math.round(y - 52)}px)`;
+        const age = (now - readSince) / 1000;
+        shown = smoothstep(age, 0.7, 1.2) * (1 - smoothstep(age, 4, 5.5));
+      }
+    }
+    readout.style.opacity = String(shown);
+  }
   const resize = () => {
     const box = section.getBoundingClientRect();
     width = Math.max(1, box.width);
@@ -285,6 +343,10 @@ function explore(
     }
     else camera.clearViewOffset();
     sky.dome.position.copy(camera.position);
+    // Thin the haze as you back away, so the far-off whole stays visible.
+    const fog = (sky.dome.parent as THREE.Scene | null)?.fog;
+    if (fog instanceof THREE.FogExp2)
+      fog.density = 0.00028 * clamp(easeFrom / rig.distance, 0.3, 1);
     const { lens } = props();
     const peers = new Set(sameTheme(focused ?? props().selected));
     const lit = hover ?? focused;
@@ -318,6 +380,14 @@ function explore(
     } catch {
       fallback();
       return;
+    }
+    placeReadout(now);
+    // From far out the sky is one small cloud: names would only pile up, so they go.
+    const named = 1 - smoothstep(rig.distance, 3000, 4200);
+    if (named !== labelsShown) {
+      labelsShown = named;
+      labelRoot.style.opacity = named < 1 ? String(named) : "";
+      labelRoot.style.pointerEvents = named < 0.3 ? "none" : "";
     }
     for (const star of sky.stars) {
       const brightness = sky.brightness.get(star.id)!;
@@ -647,6 +717,12 @@ function explore(
   function zoomAt(factor: number, p: Point) {
     touched = true;
     flight = null;
+    // Far out, each step outward goes a shorter way: the sky slows you down.
+    if (factor > 1 && goal.distance > easeFrom)
+      factor =
+        1 +
+        (factor - 1) *
+          clamp(1 - (goal.distance - easeFrom) / (maxDistance - easeFrom), 0.08, 1);
     const want = goal.distance * factor;
     const distance = clamp(want, minDistance, maxDistance);
     const span = (goal.distance - distance) * halfFov;
@@ -1156,7 +1232,7 @@ export default function TcsCosmos3D(props: CosmosProps) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setClearColor(0x06080b, 1);
       scene.fog = new THREE.FogExp2(0x06080b, 0.00028);
-      const camera = new THREE.PerspectiveCamera(42, 1, 1, 9000);
+      const camera = new THREE.PerspectiveCamera(42, 1, 1, 16000);
       const sky = createCosmosScene(
         scene,
         renderer.getPixelRatio(),
@@ -1174,7 +1250,8 @@ export default function TcsCosmos3D(props: CosmosProps) {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
       composer.addPass(
-        new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.12),
+        // Gentle bloom: enough to make stars glow, not enough to wash names out.
+        new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.5, 0.2),
       );
       composer.addPass(new OutputPass());
       canvas.addEventListener("webglcontextlost", fallback, {

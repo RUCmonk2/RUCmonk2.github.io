@@ -197,7 +197,8 @@ export function createCoreLayer(
       varying vec3 vC; varying float vA, vS;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.);
-        gl_PointSize = min(size * pr * min(900. / -mv.z, 4.), 90. * pr);
+        // Near bodies grow, but only so far: overlapping glows must not merge.
+        gl_PointSize = min(size * pr * min(900. / -mv.z, 3.), 44. * pr);
         vC = color;
         vS = shape;
         // twinkle by kind: stars shimmer, open problems breathe slowly, techniques flicker
@@ -212,7 +213,7 @@ export function createCoreLayer(
         vec2 p = (gl_PointCoord - .5) * 2.;
         float d = length(p);
         if (d > 1.) discard;
-        float halo = exp(-d * d * 7.) * .6;
+        float halo = exp(-d * d * 8.) * .42;
         float body;
         if (vS > 1.5) {
           float m = abs(p.x) + abs(p.y);
@@ -290,6 +291,39 @@ export function createCoreLayer(
   web.frustumCulled = false;
   scene.add(web);
   const edgeAlpha = new Float32Array(edges.length);
+
+  // ---- flow: one mote per prerequisite thread, drifting from what you learn
+  // first toward what it unlocks. A whisper at rest; brisker along a lit chain.
+  const flowIndex = edges.flatMap((e, i) => (e.type === "prereq" ? [i] : []));
+  const flowPos = new Float32Array(flowIndex.length * 3);
+  const flowAlpha = new Float32Array(flowIndex.length);
+  const flowPhase = Float32Array.from(flowIndex, (_, k) => (k * 0.6180339) % 1);
+  const flowRun = new Float32Array(flowIndex.length);
+  const flowGeometry = new THREE.BufferGeometry();
+  flowGeometry.setAttribute("position", new THREE.BufferAttribute(flowPos, 3));
+  const flowAlphaAttr = new THREE.BufferAttribute(flowAlpha, 1);
+  flowGeometry.setAttribute("alpha", flowAlphaAttr);
+  const flowMaterial = new THREE.ShaderMaterial({
+    ...additive,
+    uniforms: { pr: { value: pixelRatio } },
+    vertexShader: `attribute float alpha; uniform float pr; varying float vA;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.);
+        gl_PointSize = clamp(2600. / -mv.z, 1.6, 3.4) * pr;
+        vA = alpha;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - .5) * 2.;
+        if (d > 1.) discard;
+        gl_FragColor = vec4(vec3(1., .9, .72) * exp(-d * d * 4.) * vA, 1.);
+      }`,
+  });
+  const flow = new THREE.Points(flowGeometry, flowMaterial);
+  flow.frustumCulled = false;
+  scene.add(flow);
+  let flowTime = 0;
 
   // ---- labels: a pool of buttons, given to whichever bodies deserve a name this frame
   const pool = Array.from({ length: 44 }, () => {
@@ -450,7 +484,8 @@ export function createCoreLayer(
         0.15,
       );
       const blink = flicker(frame.time, b.id);
-      alpha[b.index] = Math.min(1.5, b.alpha + blink * 0.9);
+      // Capped so a lit chain through a dense cluster cannot add up to a white blur.
+      alpha[b.index] = Math.min(1, b.alpha + blink * 0.45);
       const c = scratch
         .copy(b.base)
         .lerp(learned, known * 0.5)
@@ -462,7 +497,7 @@ export function createCoreLayer(
       col[b.index * 3 + 1] = c.g;
       col[b.index * 3 + 2] = c.b;
       size[b.index] =
-        b.size * (1 + b.lit * 0.5 + flash * 1.4 + blink * 0.9 + b.read * 0.5);
+        b.size * (1 + b.lit * 0.3 + flash * 1.2 + blink * 0.5 + b.read * 0.35);
     }
     alphaAttr.needsUpdate = colorAttr.needsUpdate = sizeAttr.needsUpdate = true;
     // clouds
@@ -527,6 +562,31 @@ export function createCoreLayer(
     }
     edgeGeometry.attributes.position.needsUpdate = true;
     edgeColAttr.needsUpdate = true;
+    // motes ride the threads: slow and faint at rest, quicker on a lit chain
+    const flowDt = Math.min(0.05, Math.max(0, frame.time - flowTime));
+    flowTime = frame.time;
+    for (let k = 0; k < flowIndex.length; k++) {
+      const i = flowIndex[k];
+      const [p, q] = ends[i];
+      const a = edgeAlpha[i];
+      if (!p || !q || a < 0.02) {
+        flowAlpha[k] = 0;
+        continue;
+      }
+      const lit = a > 0.4;
+      // world units per second, so long threads are not crossed faster
+      const span = Math.max(1, p.distanceTo(q));
+      flowRun[k] = (flowRun[k] + (flowDt * (lit ? 90 : 14)) / span) % 1;
+      const u = (flowRun[k] + flowPhase[k]) % 1;
+      flowPos[k * 3] = p.x + (q.x - p.x) * u;
+      flowPos[k * 3 + 1] = p.y + (q.y - p.y) * u;
+      flowPos[k * 3 + 2] = p.z + (q.z - p.z) * u;
+      // fade in leaving the source, out arriving
+      const ends01 = Math.sin(Math.PI * u);
+      flowAlpha[k] = Math.min(0.6, a * (lit ? 0.75 : 1.1)) * ends01;
+    }
+    flowGeometry.attributes.position.needsUpdate = true;
+    flowAlphaAttr.needsUpdate = true;
     labels(frame);
   }
 

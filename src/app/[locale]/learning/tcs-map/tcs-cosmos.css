@@ -2926,3 +2926,26 @@ html[data-tcs-reading="on"] .study-site .pure-nav:focus-within {
   opacity: 0;
   pointer-events: none;
 }
+
+/* The reticle's readout beside a centred star: small, dim, instrument-like. */
+.tcs-reticle-read {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  padding-left: 14px;
+  border-left: 1px solid rgba(232, 194, 122, 0.45);
+  font: italic 400 13px/1.3 "Cormorant Garamond", var(--tcs-text, serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: rgba(233, 228, 216, 0.7);
+  text-shadow: 0 0 6px rgba(6, 8, 11, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+  will-change: transform, opacity;
+}
+.tcs-cosmos[data-reading="true"] .tcs-reticle-read {
+  display: none;
+}

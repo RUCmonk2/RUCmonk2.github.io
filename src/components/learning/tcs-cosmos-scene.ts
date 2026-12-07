@@ -227,15 +227,23 @@ export function createCosmosScene(
     ctx.fillRect(0, 0, 128, 128);
   });
   textures.add(glow);
-  const flare = paintTexture(256, (ctx) => {
-    ctx.translate(128, 128);
-    for (const length of [128, 256 / 2.6]) {
-      const gradient = ctx.createLinearGradient(-length, 0, length, 0);
-      gradient.addColorStop(0, "rgba(255,255,255,0)");
-      gradient.addColorStop(0.5, "rgba(255,255,255,.5)");
+  // Diffraction spikes, as a reflecting telescope draws them: four hairlines that
+  // taper from the star outward. Screen-aligned, the way real spikes are.
+  const flare = paintTexture(512, (ctx) => {
+    ctx.translate(256, 256);
+    for (let k = 0; k < 4; k++) {
+      const gradient = ctx.createLinearGradient(0, 0, 252, 0);
+      gradient.addColorStop(0, "rgba(255,255,255,.95)");
+      gradient.addColorStop(0.18, "rgba(255,255,255,.45)");
+      gradient.addColorStop(0.55, "rgba(255,255,255,.12)");
       gradient.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = gradient;
-      ctx.fillRect(-length, -1, 2 * length, 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -1.6);
+      ctx.lineTo(252, 0);
+      ctx.lineTo(0, 1.6);
+      ctx.closePath();
+      ctx.fill();
       ctx.rotate(Math.PI / 2);
     }
   });
@@ -250,6 +258,38 @@ export function createCosmosScene(
     ctx.stroke();
   });
   textures.add(ring);
+  // An instrument's reticle: a hairline circle with fine graduations, a longer
+  // mark every 30°, and short crosshair stubs at the four cardinal points.
+  const reticle = paintTexture(512, (ctx) => {
+    ctx.translate(256, 256);
+    ctx.strokeStyle = "rgba(255,255,255,.9)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 200, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 120; k++) {
+      const major = k % 10 === 0;
+      const a = (k / 120) * Math.PI * 2;
+      const r0 = 200,
+        r1 = major ? 218 : 207;
+      ctx.lineWidth = major ? 1.8 : 1;
+      ctx.globalAlpha = major ? 0.95 : 0.55;
+      ctx.beginPath();
+      ctx.moveTo(r0 * Math.cos(a), r0 * Math.sin(a));
+      ctx.lineTo(r1 * Math.cos(a), r1 * Math.sin(a));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth = 1.4;
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      ctx.moveTo(150, 0);
+      ctx.lineTo(186, 0);
+      ctx.stroke();
+      ctx.rotate(Math.PI / 2);
+    }
+  });
+  textures.add(reticle);
   // A dotted orbit, drawn once and spun in the material, marks a mastered star.
   const orbit = paintTexture(256, (ctx) => {
     ctx.fillStyle = "white";
@@ -364,7 +404,7 @@ export function createCosmosScene(
     );
     positions.set(star.id, position);
     // Every star is drawn to one standard: size and halo follow importance only.
-    // The cross flare is a highlight, shown only while the star is hovered or centred.
+    // Diffraction spikes: faint at rest, sharper while hovered or centred.
     const haloSize = star.size * 12;
     return {
       ...star,
@@ -763,9 +803,18 @@ export function createCosmosScene(
         shrink;
       star.halo.scale.set(size, size, 1);
       const spark = Math.max(star.hot, star.read * 0.6);
-      star.flare.scale.setScalar(130 * shrink * (0.6 + 0.4 * spark));
+      // Every star carries faint spikes, longer for the ones the map rests on;
+      // they sharpen a little when the star is hovered or centred.
+      const rest =
+        star.importance === 1 ? 0.2 : star.importance === 2 ? 0.1 : 0.05;
+      star.flare.scale.setScalar(
+        star.haloSize * (2.2 + 0.8 * weight) * shrink * (1 + 0.35 * spark),
+      );
       star.flare.material.opacity =
-        (0.55 * spark * twinkle + burst * 0.8 + blink * 0.25) * lit;
+        ((rest + 0.25 * spark) * visible * twinkle +
+          burst * 0.6 +
+          blink * 0.2) *
+        lit;
     }
     for (const field of fields) {
       const opacity =
@@ -923,7 +972,7 @@ export function createCosmosScene(
   // then a fine ring stays while it is lit. Gold for proven results, violet for
   // open problems, jade for techniques. The opened star keeps its own crown.
   const wave = sprite(ring, gold, 1, new THREE.Vector3());
-  const band = sprite(ring, gold, 1, new THREE.Vector3());
+  const band = sprite(reticle, gold, 1, new THREE.Vector3());
   for (const item of [wave, band]) item.material.opacity = 0;
   let beamId: string | null = null,
     beamSince = -10,
@@ -965,13 +1014,21 @@ export function createCosmosScene(
     wave.position.copy(position);
     const reach = base * (0.5 + 3.4 * (1 - (1 - u) ** 3));
     wave.scale.set(reach, reach, 1);
-    wave.material.opacity = u < 1 ? 0.55 * (1 - u) ** 1.8 * beamFade : 0;
-    const grow = THREE.MathUtils.smoothstep(age, 0.25, 0.8);
-    const size = base * 1.3 * (1 + 0.04 * Math.sin(time * 2.6));
+    wave.material.opacity = u < 1 ? 0.35 * (1 - u) ** 1.8 * beamFade : 0;
+    // The reticle closes in and turns a few degrees as it locks on, holds while
+    // the readout shows, then settles to a whisper.
+    const grow = THREE.MathUtils.smoothstep(age, 0.15, 0.9);
+    const hold = 1 - 0.7 * THREE.MathUtils.smoothstep(age, 4, 5.5);
+    const size = base * (1.9 - 0.5 * grow);
     band.position.copy(position);
     band.scale.set(size, size, 1);
+    band.material.rotation = (1 - grow) * 0.5;
     band.material.opacity =
-      0.45 * grow * beamFade * THREE.MathUtils.clamp(1600 / distance, 0.5, 1);
+      0.4 *
+      grow *
+      hold *
+      beamFade *
+      THREE.MathUtils.clamp(1600 / distance, 0.5, 1);
   }
 
   // The lineage: arcs that climb from a star back through everything it builds on.
