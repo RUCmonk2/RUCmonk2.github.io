@@ -25,7 +25,7 @@ import {
   skyLinks,
   tcsSatellites,
 } from "@/data/tcs-constellations";
-import { coreIdOf } from "@/data/tcs-core";
+import { coreBodyById, coreIdOf, coreNode } from "@/data/tcs-core";
 import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
 
@@ -185,7 +185,12 @@ export function TcsInkMap({
           ? (new URLSearchParams(location.search).get("topic") ?? "")
           : fragment;
       const research = id.startsWith("research/");
-      const node = byId.get(research ? id.slice(9) : id);
+      const key = research ? id.slice(9) : id;
+      // A shared link may name any of the 728 core bodies, not only a hand-placed star.
+      const core = coreBodyById.get(key);
+      const node =
+        byId.get(key) ??
+        (core?.alias ? byId.get(core.alias) : core ? coreNode(core) : undefined);
       const overview = views.find((key) => key === id) ?? "research";
       const keepLens = node && matchMedia(skyMedia).matches;
       setView((current) =>

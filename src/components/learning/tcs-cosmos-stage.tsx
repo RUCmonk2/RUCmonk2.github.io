@@ -200,6 +200,20 @@ export function CosmosStage({
       localStorage.setItem("tcs-reader-theme", on ? "paper" : "night");
       return !on;
     });
+  // Pull the sky up under the floating navigation so it fills the viewport.
+  // (Before the effect below, which scrolls to the sky's top once it is placed.)
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.marginTop = "0px";
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.marginTop = `${-top}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [root]);
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     panel.current?.scrollTo({ top: readerScroll ?? 0, behavior: "instant" });
@@ -264,19 +278,6 @@ export function CosmosStage({
       sheet.removeEventListener("touchcancel", up);
     };
   }, [mode, reader === undefined]);
-  // Pull the sky up under the floating navigation so it fills the viewport.
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const fit = () => {
-      el.style.marginTop = "0px";
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.marginTop = `${-top}px`;
-    };
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [root]);
 
   const choose = (id: string) => (event: MouseEvent<HTMLButtonElement>) => {
     // The 3D pointer handler waits for a potential second tap before opening the reader.
