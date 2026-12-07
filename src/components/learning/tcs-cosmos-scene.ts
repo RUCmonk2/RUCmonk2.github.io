@@ -476,6 +476,7 @@ export function createCosmosScene(
     crownSince = -10;
   // Learned stars carry a ring: thin for read, a spinning dotted orbit for mastered.
   const marks = new Map<string, THREE.Sprite>();
+  const marksOn = false;
   // Meteors live in a group that rides with the camera, so they cross the screen.
   const meteorGroup = new THREE.Group();
   scene.add(meteorGroup);
@@ -657,6 +658,26 @@ export function createCosmosScene(
   let peers = new Set<string>();
   let peerFields = new Set<string>();
 
+  // ---- link widths: world units turned into pixels at a given depth
+  const mid = new THREE.Vector3();
+  /** World width of an ordinary link; a hovered one is a third wider. */
+  const linkWorld = 1.1;
+  let viewHeight = 1,
+    tanHalf = Math.tan(THREE.MathUtils.degToRad(21));
+  const pxPerUnit = (depth: number) =>
+    viewHeight / (2 * tanHalf * Math.max(1, depth));
+  /** On-screen diameter of a body's bright dot, at a given depth. */
+  function dotPx(id: string, depth: number) {
+    const star = starById.get(id);
+    const planet = planetById.get(id);
+    const world = star
+      ? star.core.scale.x * 0.35
+      : planet
+        ? planet.dot.scale.x * 0.45
+        : Infinity; // field anchors: no dot to measure against
+    return world * pxPerUnit(depth);
+  }
+
   function animate(
     time: number,
     distance: number,
@@ -669,6 +690,10 @@ export function createCosmosScene(
   ) {
     const dt = Math.min(1 / 30, Math.max(0, time - lastTime));
     lastTime = time;
+    if (extras.camera instanceof THREE.PerspectiveCamera) {
+      tanHalf = Math.tan(THREE.MathUtils.degToRad(extras.camera.fov / 2));
+      viewHeight = lineSize.y;
+    }
     bornAt ??= time;
     age = time - bornAt;
     settle(dt);
@@ -786,17 +811,18 @@ export function createCosmosScene(
           const target = fields.find((f) => f.id === end);
           if (target) target.hot = true;
         }
+      // At rest links are faint threads; the hovered star's own links light up.
       const base = hot
         ? field
-          ? 0.55
-          : 0.75
+          ? 0.5
+          : 0.68
         : association
-          ? 0.27
+          ? 0.2
           : field
             ? 0
             : research
-              ? 0.38
-              : 0.16;
+              ? 0.26
+              : 0.11;
       line.material.color.setHex(
         association === "prerequisite"
           ? 0xaddecf
@@ -804,11 +830,22 @@ export function createCosmosScene(
             ? gold
             : cool,
       );
-      // Links thicken as the camera closes in.
-      line.material.linewidth =
-        THREE.MathUtils.clamp(0.6 + 0.45 * (1500 / distance), 0.6, 2.2) *
-        (hot ? 1.3 : 1);
+      // A link has a real width in the sky: wider up close, finer far off, and
+      // never more than half as wide as the smaller dot it joins.
+      link.curve.getPoint(0.5, mid);
+      const near = extras.camera
+        ? extras.camera.position.distanceTo(mid)
+        : distance;
+      const span = Math.min(dotPx(a, near), dotPx(b, near));
+      line.material.linewidth = THREE.MathUtils.clamp(
+        Math.min(linkWorld * (hot ? 1.3 : 1) * pxPerUnit(near), span * 0.5),
+        0.45,
+        hot ? 1.6 : 1.3,
+      );
+      // Far links thin out to a whisper, so the sky stays clear at a distance.
+      const far = THREE.MathUtils.clamp(1.25 - near / 3200, 0.35, 1);
       line.material.opacity =
+        far *
         base *
         Math.min(visibility(a, distance), visibility(b, distance)) *
         (hot ? 1 : Math.min(brightness.get(a) ?? 1, brightness.get(b) ?? 1)) *
@@ -834,9 +871,11 @@ export function createCosmosScene(
       for (const part of comets[flowIndex]) part.material.opacity = 0;
     flush();
     halo(time, extras.selected ?? null, distance);
+    // One ring on screen at most: the open star keeps its crown, otherwise the
+    // centred one gets a ring. Hovering only brightens.
     spotlight(
       time,
-      hover ?? focus,
+      extras.selected ? null : focus,
       extras.selected ?? null,
       distance,
       extras.sizeOf,
@@ -994,7 +1033,7 @@ export function createCosmosScene(
             new LineMaterial({
               ...additive,
               color: atLeast(progress?.get(parent), "basic") ? gold : 0x8fd3ee,
-              linewidth: d === 1 ? 2.2 : 1.5,
+              linewidth: d === 1 ? 1.6 : 1.1,
               dashed: true,
               dashSize: 10,
               gapSize: 7,
@@ -1035,7 +1074,7 @@ export function createCosmosScene(
     new LineMaterial({
       ...additive,
       color: gold,
-      linewidth: 1.6,
+      linewidth: 1.2,
       dashed: true,
       dashSize: 14,
       gapSize: 10,
@@ -1080,13 +1119,15 @@ export function createCosmosScene(
     distance: number,
   ) {
     journey(time, progress);
+    // Learned stars no longer wear rings (mastery shows in their colour), so
+    // any mark left from an older build is cleared and none are drawn.
     for (const [id, mark] of marks)
-      if (!progress?.has(id)) {
+      if (!marksOn || !progress?.has(id)) {
         scene.remove(mark);
         mark.material.dispose();
         marks.delete(id);
       }
-    if (!progress) return;
+    if (!progress || !marksOn) return;
     for (const [id, mastery] of progress) {
       const position = positions.get(id);
       if (!position) continue;

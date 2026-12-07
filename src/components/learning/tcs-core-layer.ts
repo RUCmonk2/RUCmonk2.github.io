@@ -126,7 +126,7 @@ export function createCoreLayer(
       field.color[1] / 255,
       field.color[2] / 255,
     );
-    // One visual language: open problems are dusk-violet rings that breathe,
+    // One visual language: open problems are dusk-violet dots that breathe,
     // techniques jade diamonds that flicker; everything else a round star in its field's hue.
     const base = b.open
       ? openHue.clone()
@@ -218,8 +218,8 @@ export function createCoreLayer(
           float m = abs(p.x) + abs(p.y);
           body = smoothstep(.42, .3, m) * 1.2;
         } else if (vS > .5) {
-          body = smoothstep(.13, 0., abs(d - .42)) * 1.1 + smoothstep(.12, 0., d) * .35;
-          halo *= .55;
+          // Open problems: a plain dot like the rest, told apart by its violet and slow breath.
+          body = smoothstep(.2, 0., d) * 1.3;
         } else body = smoothstep(.22, 0., d) * 1.4;
         gl_FragColor = vec4(vC * (body + halo) * vA, 1.);
       }`,

@@ -546,7 +546,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  border: 1.5px solid #a99cff;
+  background: #b3a2ff;
+  box-shadow: 0 0 6px rgba(179, 162, 255, 0.7);
 }
 .tcs-core-legend [data-k="uses"]::before,
 .tcs-core-legend [data-k="generalizes"]::before {
