@@ -208,6 +208,13 @@ export function CosmosStage({
   const progress = useProgress();
   const peers = new Set(sameTheme(selected));
   const reading = !!selected;
+  useEffect(() => {
+    if (mode !== "3d") return;
+    document.documentElement.dataset.tcsReading = reading ? "on" : "off";
+    return () => {
+      delete document.documentElement.dataset.tcsReading;
+    };
+  }, [reading, mode]);
   // Pull the sky up under the floating navigation so it fills the viewport.
   useLayoutEffect(() => {
     const el = root.current;

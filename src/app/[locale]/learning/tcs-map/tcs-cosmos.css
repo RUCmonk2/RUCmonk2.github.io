@@ -539,10 +539,18 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
 }
 
 /* Generic topics share the paper look until they get a full article. */
+/* Cards without a long-form article sit in the middle of the page, not against its left edge. */
 .tcs-cosmos-reader .tcs-topic {
-  max-width: 700px;
-  padding: 112px 56px 120px 72px;
-  font-size: 16px;
+  /* The reader scrolls, not the card: a card that is its own (unscrollable)
+     scroll box with overscroll contained swallows every two-finger swipe. */
+  height: auto;
+  overflow: visible;
+  overscroll-behavior: auto;
+  scrollbar-gutter: auto;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 108px 48px 120px 52px;
+  font-size: 16.5px;
   line-height: 1.9;
 }
 .tcs-cosmos-reader .tcs-topic h3 {
@@ -2659,4 +2667,15 @@ html[data-tcs-sky="on"] .study-site .pure-nav-links a:hover {
 
 .tcs-cosmos[data-night="true"] .tcs-cosmos-reader :is(h1, h2) {
   text-shadow: 0 0 18px rgba(232, 194, 122, 0.22);
+}
+
+/* While reading, the site bar steps aside so the page reads edge to edge;
+   it comes back when the pointer reaches it or it takes focus. */
+html[data-tcs-reading="on"] .study-site .pure-nav {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+html[data-tcs-reading="on"] .study-site .pure-nav:hover,
+html[data-tcs-reading="on"] .study-site .pure-nav:focus-within {
+  opacity: 1;
 }

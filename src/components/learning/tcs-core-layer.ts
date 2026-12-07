@@ -530,7 +530,15 @@ export function createCoreLayer(
     labels(frame);
   }
 
-  type Candidate = { b: Body; x: number; y: number; a: number; rank: number };
+  type Candidate = {
+    b: Body;
+    x: number;
+    y: number;
+    a: number;
+    rank: number;
+    /** under the open article: drawn faintly, never clickable */
+    under: boolean;
+  };
   const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
   function labels(frame: CoreFrame) {
     const d = frame.distance;
@@ -550,8 +558,9 @@ export function createCoreLayer(
       if (!p || p.x < 0 || p.x > frame.width || p.y < 0 || p.y > frame.height)
         continue;
       // While reading, names under the article stay quiet.
-      if (frame.shift > 0.5 && p.x > frame.width - readerWidth(frame.width))
-        a = Math.min(a, 0.2);
+      const under =
+        frame.shift > 0.5 && p.x > frame.width - readerWidth(frame.width);
+      if (under) a = Math.min(a, 0.2);
       const rank =
         (hot ? 1e4 : 0) +
         (read ? 8e3 : 0) +
@@ -559,7 +568,7 @@ export function createCoreLayer(
         (after.has(b.id) ? 2e3 : 0) +
         (b.kind === "field" ? 900 : b.tier === "S" ? 600 : 100) +
         b.dependents * 10;
-      candidates.push({ b, x: p.x, y: p.y, a, rank });
+      candidates.push({ b, x: p.x, y: p.y, a, rank, under });
     }
     candidates.sort((u, v) => v.rank - u.rank);
     placed.length = 0;
@@ -604,7 +613,8 @@ export function createCoreLayer(
                 : "";
       slot.button.style.transform = `translate(${c.x}px,${top}px) translate(-50%,0)`;
       slot.button.style.opacity = String(c.a);
-      const live = c.a > 0.3;
+      // Any name you can read can be clicked, even one dimmed while a chain is lit.
+      const live = !c.under && c.a > 0.1;
       slot.button.style.pointerEvents = live ? "auto" : "none";
       slot.button.tabIndex = live ? 0 : -1;
       slot.shown = true;
@@ -628,7 +638,7 @@ export function createCoreLayer(
     let best: string | null = null,
       radius = Infinity;
     for (const b of bodies) {
-      if (b.alpha < 0.25) continue;
+      if (b.alpha < 0.12) continue;
       projected.copy(b.position).project(frame.camera);
       if (projected.z > 1) continue;
       const dist = Math.hypot(

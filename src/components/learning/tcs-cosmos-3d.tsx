@@ -90,6 +90,33 @@ function explore(
     inView = false,
     frame = 0;
   const taken: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  // Buttons and cards over the sky (lens bar, tour card, focus card...): core names
+  // keep clear of them, so no star name is printed through a button's label.
+  let chromeAt = 0;
+  let chromeList: typeof taken = [];
+  function chromeBoxes() {
+    const now = performance.now();
+    if (now - chromeAt < 400) return chromeList;
+    chromeAt = now;
+    const origin = section.getBoundingClientRect();
+    chromeList = [];
+    const host = section.closest("#tcs-map") ?? section;
+    for (const el of host.querySelectorAll<HTMLElement>(
+      "[data-chrome], .tcs-core-path, .tcs-core-legend, .tcs-core-tours",
+    )) {
+      if (el.classList.contains("tcs-cosmos-reader")) continue;
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      if (getComputedStyle(el).opacity === "0") continue;
+      chromeList.push({
+        x0: box.left - origin.left - 6,
+        x1: box.right - origin.left + 6,
+        y0: box.top - origin.top - 6,
+        y1: box.bottom - origin.top + 6,
+      });
+    }
+    return chromeList;
+  }
   let hover: string | null = null,
     focused: string | null = null,
     hoverLink: Link | null = null,
@@ -346,7 +373,7 @@ function explore(
       shift,
       locale: props().locale,
       reading,
-      taken,
+      taken: [...taken, ...chromeBoxes()],
     });
     taken.length = 0;
     if (hover && core.has(hover)) {
