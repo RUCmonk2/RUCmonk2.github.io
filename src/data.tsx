@@ -25,6 +25,17 @@ export const DATA = {
   ],
   friends: [
     {
+      name: { zh: "陶圣叶", en: "Shengye Tao" },
+      handle: "ranchotao.com",
+      initials: "ST",
+      tone: "cyan",
+      description: {
+        zh: "陶圣叶的个人主页，分享神经网络训练动力学、大语言模型可解释性与个人项目。",
+        en: "Shengye Tao’s personal site on neural network training dynamics, language model interpretability, and personal projects.",
+      },
+      url: "https://ranchotao.com/",
+    },
+    {
       name: { zh: "李文盛", en: "Wensheng Li" },
       handle: "yydslws",
       initials: "LW",
