@@ -1,5 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yaozhi Ye">
-  <rect width="64" height="64" rx="14" fill="#171717"/>
-  <path d="M13 15h11l8 13 8-13h11L37 37v12H27V37L13 15z" fill="#fff"/>
-  <circle cx="48" cy="48" r="5" fill="#d64745"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><title>叶耀之 · Yaozhi Ye</title>
+<rect x="0" rx="208" y="0" width="1000" height="1000" fill="#F6F4EE"/><g transform="translate(25 22) scale(0.97)"><path id="leaf" fill="#C0472C" d="M370 310 C419 252 410 186 532 161 C577 152 614 146 646 109 C611 202 540 274 455 283 C417 287 396 295 370 310 Z"/>
+<path id="zhi" fill="#103F35" d="M223 386 Q234 402 271 397 Q503 349 602 319 C650 302 730 376 704 409 Q698 417 651 434 C577 465 395 608 302 665 C394 664 477 736 581 735 C721 734 813 673 957 669 C769 744 727 863 528 860 C398 858 316 747 217 747 C174 747 120 799 95 784 C66 765 95 700 136 686 C245 643 425 499 496 427 C430 440 345 481 269 520 C225 543 164 452 188 418 Q202 401 223 386 Z"/></g>
 </svg>

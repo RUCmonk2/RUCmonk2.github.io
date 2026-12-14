@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -84,6 +85,7 @@ export default function Navbar({
           className="pure-brand"
           aria-label={isEnglish ? "Yaozhi Ye home" : "叶耀之首页"}
         >
+          <Image src="/icon.svg" alt="" width={28} height={28} className="self-center" />
           <b>{isEnglish ? "Yaozhi Ye" : "叶耀之"}</b>
           <span>{isEnglish ? "A personal study" : "山水 · 笔墨"}</span>
         </Link>

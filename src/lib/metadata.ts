@@ -35,6 +35,12 @@ export async function constructMetadata({
     path === "/" ? pageTitle : `${pageTitle} | ${t("name.full")}`;
   const finalDescription = description || t("headline");
   const canonicalUrl = getLocaleUrl(resolvedLocale, path || "");
+  const shareImages = path === "/" ? [{
+    url: new URL(siteConfig.logoUrl, siteConfig.url).toString(),
+    width: 1080,
+    height: 1080,
+    alt: t("name.full"),
+  }] : undefined;
   // The static site currently has one Chinese feed, shared by both interfaces.
   const atomFeedUrl = new URL("/api/feed/atom.xml", siteConfig.url).toString();
 
@@ -75,9 +81,11 @@ export async function constructMetadata({
       url: path,
       siteName: t("name.full"),
       locale: resolvedLocale,
+      images: shareImages,
     },
     twitter: {
-      card: "summary_large_image",
+      card: shareImages ? "summary" : "summary_large_image",
+      images: shareImages,
       title: pageTitle,
       description: finalDescription,
       site: canonicalUrl,
