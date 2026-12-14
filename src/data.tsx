@@ -25,6 +25,17 @@ export const DATA = {
   ],
   friends: [
     {
+      name: { zh: "马咏翔", en: "Yongxiang Ma" },
+      handle: "myxruc.github.io",
+      initials: "YM",
+      tone: "blue",
+      description: {
+        zh: "中国人民大学高瓴人工智能学院本科生，关注大语言模型训练与基于大语言模型的智能体。",
+        en: "An undergraduate at RUC’s Gaoling School of AI interested in large language model training and LLM-based agents.",
+      },
+      url: "https://myxruc.github.io/",
+    },
+    {
       name: { zh: "陶圣叶", en: "Shengye Tao" },
       handle: "ranchotao.com",
       initials: "ST",
