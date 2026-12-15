@@ -43,7 +43,7 @@ const companions: Companion[] = [
 
 export function StudyCompanion({ english }: { english: boolean }) {
   const [pet, setPet] = useState(companions[0]);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [action, setAction] = useState<
     "idle" | "wave" | "jump" | "tilt" | "walk-left" | "walk-right"

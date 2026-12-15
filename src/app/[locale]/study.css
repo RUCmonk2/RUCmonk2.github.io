@@ -17,26 +17,9 @@
 body:has(.study-home) {
   background: #f6f4ee;
 }
-.pure-nav:has(~ .study-home),
-body:has(.study-home) .pure-nav {
-  max-width: 1160px;
-  border: 0;
-  border-bottom: 1px solid #74867833;
-  border-radius: 0;
-  background: #f6f4eee6;
-  box-shadow: none;
-}
-body:has(.study-home) .pure-brand b {
-  font-family: "Songti SC", "Noto Serif SC", serif;
-  letter-spacing: 0.12em;
-}
-body:has(.study-home) .pure-brand span {
-  font-size: 10px;
-  letter-spacing: 0.15em;
-}
 .study-hero {
   overflow: hidden;
-  min-height: 740px;
+  min-height: clamp(580px, calc(100svh - 56px), 740px);
   isolation: isolate;
 }
 .study-landscape {
@@ -77,9 +60,9 @@ body:has(.study-home) .pure-brand span {
 .study-hero-inner {
   position: relative;
   max-width: 1060px;
-  min-height: 740px;
+  min-height: clamp(580px, calc(100svh - 56px), 740px);
   margin: auto;
-  padding: 76px 24px 100px;
+  padding: 64px 24px 92px;
 }
 .study-introduction {
   position: relative;
@@ -93,11 +76,13 @@ body:has(.study-home) .pure-brand span {
   object-position: 50% 30%;
   border-radius: 42px 42px 8px 8px;
   padding: 3px;
-  border: 1px solid #82958555;
+  background: var(--pure-bg);
+  border: 1px solid color-mix(in srgb, var(--pure-border) 85%, var(--pure-fg) 15%);
+  box-shadow: 0 6px 20px rgb(24 40 34 / 7%);
   margin-bottom: 25px;
 }
 .study-introduction h1 {
-  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-family: var(--study-serif);
   font-weight: 400;
   font-size: clamp(42px, 5vw, 62px);
   letter-spacing: 0.14em;
@@ -116,7 +101,7 @@ body:has(.study-home) .pure-brand span {
   color: var(--pure-muted-fg);
 }
 .study-description {
-  font-family: "Songti SC", Georgia, serif;
+  font-family: var(--study-serif);
   font-size: 17px;
   line-height: 2.05;
   letter-spacing: 0.05em;
@@ -158,7 +143,7 @@ body:has(.study-home) .pure-brand span {
 }
 .study-inscription > span {
   writing-mode: vertical-rl;
-  font-family: "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  font-family: "Kaiti SC", STKaiti, KaiTi, "Zhuque Fangsong", "Noto Serif SC", serif;
   font-size: clamp(36px, 4.5vw, 57px);
   letter-spacing: 0.22em;
   line-height: 1.25;
@@ -176,13 +161,33 @@ body:has(.study-home) .pure-brand span {
   left: 10px;
   writing-mode: vertical-rl;
   padding: 5px 3px;
-  font-family: "Songti SC", serif;
-  color: #a44936;
-  border: 1px solid #a44936;
+  font-family: var(--study-serif);
+  color: var(--study-seal, #a44936);
+  border: 1px solid var(--study-seal, #a44936);
   font-size: 14px;
   font-style: normal;
   line-height: 1.1;
   transform: rotate(-5deg);
+}
+.study-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--pure-muted-fg);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.study-scroll span {
+  font-size: 16px;
+  line-height: 1;
+}
+.study-scroll:hover {
+  color: var(--pure-primary);
 }
 .study-content {
   max-width: 1012px;
@@ -197,7 +202,7 @@ body:has(.study-home) .pure-brand span {
   border-top: 1px solid var(--pure-border);
 }
 .study-content .pure-section-label h2 {
-  font-family: "Songti SC", Georgia, serif;
+  font-family: var(--study-serif);
   font-weight: 400;
   font-size: 22px;
   letter-spacing: 0.08em;
@@ -211,40 +216,102 @@ body:has(.study-home) .pure-brand span {
   font-size: 15px;
   line-height: 2;
 }
+.study-content .pure-small-action {
+  border-radius: 2px;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border-color: var(--pure-border);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.study-content .pure-small-action:hover {
+  background: color-mix(in srgb, var(--pure-muted) 65%, transparent);
+  border-color: var(--pure-primary);
+  color: var(--pure-primary);
+}
+.study-learning-list {
+  gap: 0;
+}
+.study-atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.study-atlas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--pure-border);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--pure-muted) 36%, transparent);
+  text-decoration: none;
+  color: var(--pure-fg);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+.study-atlas-card:hover {
+  background: color-mix(in srgb, var(--pure-muted) 78%, transparent);
+  border-color: var(--pure-primary);
+}
+.study-atlas-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--study-seal, #9c5140);
+}
+.study-atlas-card h3 {
+  font-family: var(--study-serif);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 2px 0 0;
+  transition: color 180ms ease;
+}
+.study-atlas-card:hover h3 {
+  color: var(--pure-primary);
+}
+.study-atlas-card small {
+  font-size: 12px;
+  color: var(--pure-muted-fg);
+  line-height: 1.6;
+}
 .study-content .pure-resource-row {
-  padding-block: 19px;
+  border: 0;
+  border-bottom: 1px solid var(--pure-border);
+  border-radius: 2px;
+  background: transparent;
+  padding: 18px 10px;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+.study-atlas-grid + .pure-resource-row {
+  border-top: 1px solid var(--pure-border);
+}
+.study-content .pure-resource-row:hover {
+  background: color-mix(in srgb, var(--pure-muted) 60%, transparent);
+  border-color: var(--pure-border);
+  transform: none;
+}
+.study-content .pure-resource-row:hover b {
+  color: var(--pure-primary);
 }
 .study-content .pure-resource-row b {
   font-size: 14px;
   font-weight: 500;
+  transition: color 180ms ease;
 }
 .study-content .pure-resource-row small {
   font-size: 12px;
   line-height: 1.8;
-}
-.study-map-link {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 14px;
-  border: 1px solid var(--pure-border);
-  border-radius: 999px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.study-map-link::before {
-  width: 9px;
-  height: 9px;
-  border-radius: 57% 43% 53% 47%;
-  background: #527367;
-  box-shadow: 0 0 4px #5273678c;
-  content: "";
-  flex: 0 0 auto;
-}
-.study-map-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .study-content .pure-writing-card {
   border-radius: 2px;
@@ -268,9 +335,9 @@ body:has(.study-home) .pure-brand span {
 .dark body:has(.study-home) {
   background: #17231f;
 }
-.dark body:has(.study-home) .pure-nav {
-  background: #17231fe6;
-  color: #e1e6da;
+.dark .study-avatar {
+  border-color: rgb(172 185 174 / 26%);
+  box-shadow: 0 6px 20px rgb(6 12 10 / 28%);
 }
 .dark .study-landscape {
   opacity: 0.32;
@@ -289,6 +356,9 @@ body:has(.study-home) .pure-brand span {
 }
 .dark .study-inscription > span {
   text-shadow: 0 1px 16px #17231f;
+}
+.dark .study-inscription i {
+  background: rgb(23 35 31 / 62%);
 }
 .dark .study-mist {
   opacity: 0.16;
@@ -317,10 +387,11 @@ body:has(.study-home) .pure-brand span {
 @media (max-width: 760px) {
   .study-hero,
   .study-hero-inner {
-    min-height: 690px;
+    min-height: clamp(560px, calc(100svh - 56px), 680px);
   }
   .study-hero-inner {
-    padding-top: 55px;
+    padding-top: 48px;
+    padding-bottom: 84px;
   }
   .study-inscription {
     right: 30px;
@@ -353,6 +424,11 @@ body:has(.study-home) .pure-brand span {
   }
   .study-content {
     gap: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .study-atlas-grid {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 420px) {

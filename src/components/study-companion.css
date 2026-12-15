@@ -65,14 +65,21 @@
   z-index: 3;
   right: 0;
   top: 0;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--pure-border);
   border-radius: 50%;
   background: var(--pure-bg);
   color: var(--pure-muted-fg);
-  font: 17px sans-serif;
+  font: 15px/1 sans-serif;
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.companion-close:hover {
+  border-color: var(--pure-primary);
+  color: var(--pure-fg);
 }
 .companion-options {
   display: grid;
@@ -82,13 +89,13 @@
   width: 100%;
   border: 1px solid var(--pure-border);
   background: color-mix(in srgb, var(--pure-bg) 94%, transparent);
-  border-radius: 20px;
+  border-radius: 4px;
   padding: 2px 6px;
   font-size: 11px;
-  box-shadow: 0 3px 14px #223f2b08;
+  box-shadow: 0 3px 12px rgb(20 35 28 / 6%);
 }
 .companion-options button {
-  min-height: 30px;
+  min-height: 28px;
   padding: 0 2px;
   white-space: nowrap;
   cursor: pointer;
@@ -98,7 +105,7 @@
   color: var(--pure-fg);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #a35b45;
+  text-decoration-color: var(--study-seal, #a35b45);
 }
 .companion-bubble {
   position: absolute;
@@ -106,13 +113,13 @@
   right: 0;
   width: max-content;
   max-width: 190px;
-  padding: 10px 14px;
+  padding: 9px 13px;
   border: 1px solid var(--pure-border);
-  border-radius: 12px 12px 3px 12px;
+  border-radius: 8px 8px 2px 8px;
   background: var(--pure-bg);
   font-size: 12px;
   line-height: 1.6;
-  box-shadow: 0 4px 20px #223f2b09;
+  box-shadow: 0 4px 16px rgb(20 35 28 / 7%);
   pointer-events: none;
 }
 .companion-bubble:empty {
@@ -121,17 +128,29 @@
 .companion-reopen {
   display: none;
   align-items: center;
-  gap: 9px;
-  min-height: 42px;
-  padding: 0 14px;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
   border: 1px solid var(--pure-border);
-  border-radius: 22px;
-  background: var(--pure-bg);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pure-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--pure-muted-fg);
   font-size: 12px;
+  letter-spacing: 0.08em;
   cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+.companion-reopen:hover {
+  border-color: var(--pure-primary);
+  color: var(--pure-fg);
 }
 .companion-reopen span {
-  color: #9b6e53;
+  color: var(--study-seal, #9c5140);
 }
 .is-closed .companion-body {
   display: none;

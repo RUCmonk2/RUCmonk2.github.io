@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,14 +19,7 @@ export default function Navbar({
   const homeHref = isEnglish ? "/en" : "/";
   const blogHref = isEnglish ? "/en/blog" : "/blog";
   const learningHref = isEnglish ? "/en/learning" : "/learning";
-  const tcsHref = learningHref + "/tcs-map";
-  const isTcsPage = /\/learning\/tcs-map(?:\/|$)/.test(pathname);
-  const labHref = learningHref + "/math-lab";
-  const isLabPage = /\/learning\/math-lab(?:\/|$)/.test(pathname);
-  const isLearningPage =
-    !isTcsPage &&
-    !isLabPage &&
-    /\/(learning|tutorials|teaching)(\/|$)/.test(pathname);
+  const isLearningPage = /\/(learning|tutorials|teaching)(\/|$)/.test(pathname);
   const linksHref = isEnglish ? "/en/links" : "/links";
   const t = useTranslations();
 
@@ -85,7 +77,24 @@ export default function Navbar({
           className="pure-brand"
           aria-label={isEnglish ? "Yaozhi Ye home" : "叶耀之首页"}
         >
-          <Image src="/icon.svg" alt="" width={28} height={28} className="self-center" />
+          <svg
+            className="study-brand-mark"
+            width="26"
+            height="26"
+            viewBox="0 0 1000 1000"
+            aria-hidden="true"
+          >
+            <g transform="translate(25 22) scale(0.97)">
+              <path
+                className="study-brand-leaf"
+                d="M370 310 C419 252 410 186 532 161 C577 152 614 146 646 109 C611 202 540 274 455 283 C417 287 396 295 370 310 Z"
+              />
+              <path
+                className="study-brand-zhi"
+                d="M223 386 Q234 402 271 397 Q503 349 602 319 C650 302 730 376 704 409 Q698 417 651 434 C577 465 395 608 302 665 C394 664 477 736 581 735 C721 734 813 673 957 669 C769 744 727 863 528 860 C398 858 316 747 217 747 C174 747 120 799 95 784 C66 765 95 700 136 686 C245 643 425 499 496 427 C430 440 345 481 269 520 C225 543 164 452 188 418 Q202 401 223 386 Z"
+              />
+            </g>
+          </svg>
           <b>{isEnglish ? "Yaozhi Ye" : "叶耀之"}</b>
           <span>{isEnglish ? "A personal study" : "山水 · 笔墨"}</span>
         </Link>
@@ -94,33 +103,22 @@ export default function Navbar({
           className="pure-nav-links"
           aria-label={isEnglish ? "Primary navigation" : "主导航"}
         >
-          <Link href={tcsHref} aria-current={isTcsPage ? "page" : undefined}>
-            {isEnglish ? "TCS" : "TCS 自学"}
-          </Link>
-          <Link href={`${homeHref}#about`} className="">
-            {t("navigation.about")}
-          </Link>
+          <Link href={`${homeHref}#about`}>{t("navigation.about")}</Link>
           <Link
             href={learningHref}
             aria-current={isLearningPage ? "page" : undefined}
-            className=""
           >
             {t("navigation.learning")}
-          </Link>
-          <Link href={labHref} aria-current={isLabPage ? "page" : undefined}>
-            {isEnglish ? "Math Lab" : "数学实验室"}
           </Link>
           <Link
             href={blogHref}
             aria-current={pathname.includes("/blog") ? "page" : undefined}
-            className=""
           >
             {t("blog.title")}
           </Link>
           <Link
             href={linksHref}
             aria-current={pathname.includes("/links") ? "page" : undefined}
-            className=""
           >
             {t("navigation.friends")}
           </Link>
@@ -128,13 +126,6 @@ export default function Navbar({
 
         <div className="pure-nav-tools">
           <Link
-            className="pure-mobile-blog"
-            href={tcsHref}
-            aria-current={isTcsPage ? "page" : undefined}
-          >
-            TCS
-          </Link>
-          <Link
             href={learningHref}
             className="pure-mobile-blog"
             aria-current={isLearningPage ? "page" : undefined}
@@ -142,14 +133,10 @@ export default function Navbar({
             {t("navigation.learning")}
           </Link>
           <Link
-            href={labHref}
+            href={blogHref}
             className="pure-mobile-blog"
-            aria-current={isLabPage ? "page" : undefined}
-            aria-label={isEnglish ? "Mathematics Lab" : "数学实验室"}
+            aria-current={pathname.includes("/blog") ? "page" : undefined}
           >
-            {isEnglish ? "Lab" : "实验"}
-          </Link>
-          <Link href={blogHref} className="pure-mobile-blog">
             {t("blog.title")}
           </Link>
           <ModeToggle />

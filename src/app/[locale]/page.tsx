@@ -42,7 +42,12 @@ export default async function Page({
   const isEnglish = locale === "en";
   const learningLocale = isEnglish ? "en" : "zh";
   const learningHref = isEnglish ? "/en/learning" : "/learning";
-  const tcsMap = getLearningItem("tcs-map");
+  const interactiveHighlights = [
+    getLearningItem("tcs-map"),
+    getLearningItem("math-lab"),
+    getLearningItem("ai-map"),
+    getLearningItem("lean-lab"),
+  ];
   const t = await getTranslations({ locale });
   const personJsonLd = await generatePersonJsonLd(locale);
   const projects = (t.raw("projects.items") as Project[]) ?? [];
@@ -226,6 +231,10 @@ export default async function Page({
             <span>立马昆仑</span>
             <i>耀之</i>
           </div>
+          <a href="#study-content" className="study-scroll">
+            {isEnglish ? "SCROLL TO EXPLORE" : "往下，慢慢读"}
+            <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </section>
 
@@ -366,14 +375,24 @@ export default async function Page({
               {isEnglish ? "View all" : "查看全部"}
             </Link>
           </header>
-          <div className="pure-section-body pure-row-list">
-            <Link
-              className="study-map-link"
-              href={`${learningItemHref(tcsMap, learningLocale)}/#tcs-map`}
-            >
-              {tcsMap.title[learningLocale]}
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
+          <div className="pure-section-body pure-row-list study-learning-list">
+            <div className="study-atlas-grid">
+              {interactiveHighlights.map((item) => {
+                const baseHref = learningItemHref(item, learningLocale);
+                const href =
+                  item.id === "tcs-map" ? `${baseHref}/#tcs-map` : baseHref;
+                return (
+                  <Link className="study-atlas-card" href={href} key={item.id}>
+                    <div className="study-atlas-top">
+                      <span>{item.topic[learningLocale]}</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </div>
+                    <h3>{item.title[learningLocale]}</h3>
+                    <small>{item.scope[learningLocale]}</small>
+                  </Link>
+                );
+              })}
+            </div>
             {getFeaturedLearning().map((resource) => (
               <Link
                 className="pure-resource-row"
