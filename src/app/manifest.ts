@@ -18,6 +18,11 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "zh-CN",
     icons: [
       {
+        src: "/icon1.png",
+        sizes: "128x128",
+        type: "image/png",
+      },
+      {
         src: "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
