@@ -2,9 +2,9 @@ import "./study.css";
 
 import { ArrowRight, ArrowUpRight, BookOpen, Github } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import Link from "@/components/blocks/directory-link";
 import { CustomReactMarkdown } from "@/components/react-markdown";
 import { StudyCompanion } from "@/components/study-companion";
 import {

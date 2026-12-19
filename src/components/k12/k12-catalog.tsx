@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import {
   k12Domains,
   k12LessonHref,
@@ -127,10 +127,7 @@ export function K12Catalog({
                         .filter((topic) => topic.domain === id)
                         .map((topic) => (
                           <li key={topic.id}>
-                            <Link
-                              href={prefix + k12LessonHref(topic.id)}
-                              prefetch={stage === "high" ? false : undefined}
-                            >
+                            <Link href={prefix + k12LessonHref(topic.id)}>
                               <span className="k12-order">
                                 {String(topic.order + 1).padStart(2, "0")}
                               </span>

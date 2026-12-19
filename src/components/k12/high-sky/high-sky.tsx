@@ -5,9 +5,9 @@ import "./math-cosmos.css";
 import "katex/dist/katex.min.css";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import type { CosmosLens } from "@/components/cosmos/model";
 import { k12LessonHref, k12LevelLabel } from "@/data/k12";
 import {

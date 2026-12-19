@@ -2,9 +2,9 @@ import "./math-lab.css";
 
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { Locale } from "next-intl";
 
+import Link from "@/components/blocks/directory-link";
 import { constructMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ locale: string }> };

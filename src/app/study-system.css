@@ -30,6 +30,12 @@ body.study-site {
   --study-link: #b6c8b1;
   --study-seal: #d39b85;
 }
+/* Keep the page usable while the destination is in flight. */
+.study-site a:has(> [data-navigating]) {
+  cursor: progress;
+  box-shadow: inset 0 -2px var(--study-link);
+  transition: box-shadow 100ms ease 120ms;
+}
 .study-site .pure-nav {
   top: 0;
   margin: 0;

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import { LanguageToggle } from "@/components/blocks/navbar/language-toggle";
 import { ModeToggle } from "@/components/blocks/navbar/mode-toggle";
 
@@ -24,8 +24,19 @@ export default function Navbar({
   const t = useTranslations();
 
   const [isHidden, setIsHidden] = useState(false);
+  const [warmWriting, setWarmWriting] = useState(false);
+
+  // Avoid queueing the blog's nested route requests ahead of the learning
+  // directory on startup. Pointer and keyboard intent still get priority.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWarmWriting(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
+    // A jump from a scrolled directory can reset scrollY before the next
+    // listener is attached, with no further scroll event to reveal the bar.
+    setIsHidden(false);
     let previousY = window.scrollY;
     let distance = 0;
     let frame = 0;
@@ -104,18 +115,21 @@ export default function Navbar({
           <Link href={`${homeHref}#about`}>{t("navigation.about")}</Link>
           <Link
             href={learningHref}
+            eager
             aria-current={isLearningPage ? "page" : undefined}
           >
             {t("navigation.learning")}
           </Link>
           <Link
             href={blogHref}
+            eager={warmWriting}
             aria-current={pathname.includes("/blog") ? "page" : undefined}
           >
             {t("blog.title")}
           </Link>
           <Link
             href={linksHref}
+            eager
             aria-current={pathname.includes("/links") ? "page" : undefined}
           >
             {t("navigation.friends")}
@@ -125,6 +139,7 @@ export default function Navbar({
         <div className="pure-nav-tools">
           <Link
             href={learningHref}
+            eager
             className="pure-mobile-blog"
             aria-current={isLearningPage ? "page" : undefined}
           >
@@ -132,6 +147,7 @@ export default function Navbar({
           </Link>
           <Link
             href={blogHref}
+            eager={warmWriting}
             className="pure-mobile-blog"
             aria-current={pathname.includes("/blog") ? "page" : undefined}
           >

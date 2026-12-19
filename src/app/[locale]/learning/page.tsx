@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Locale } from "next-intl";
 
+import Link, { WarmRoute } from "@/components/blocks/directory-link";
 import { CourseDrawing } from "@/components/learning/course-drawing";
 import { learningCourses, type LearningLocale } from "@/data/learning";
 import {
@@ -50,6 +50,7 @@ export default async function LearningPage({
   return (
     <main className="notes-page notes-library">
       <div className="notes-library-shell">
+        <WarmRoute href={prefix + "/learning/k12/"} />
         <Link className="notes-back" href={prefix || "/"}>
           <ArrowLeft size={14} aria-hidden="true" />
           {isEnglish ? "Back home" : "返回主页"}

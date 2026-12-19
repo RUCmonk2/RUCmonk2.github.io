@@ -1,8 +1,8 @@
 import { ArrowRight, BookOpen, Network, Shapes } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { Locale } from "next-intl";
 
+import Link from "@/components/blocks/directory-link";
 import { K12Catalog } from "@/components/k12/k12-catalog";
 import { K12Shell } from "@/components/k12/k12-shell";
 import {

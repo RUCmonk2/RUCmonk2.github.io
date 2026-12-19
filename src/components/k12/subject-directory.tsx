@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import {
   moduleHref,
   schoolDirectory,

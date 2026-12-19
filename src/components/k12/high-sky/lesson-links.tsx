@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import { k12LessonHref, k12Topic, k12Topics } from "@/data/k12";
 import { companionLinks, type SkyStar, skyStars } from "@/data/k12/high-sky";
 import { priorReason } from "@/data/k12/sky-prerequisites";

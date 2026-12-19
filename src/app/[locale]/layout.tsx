@@ -11,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 
 import Footer from "@/components/blocks/footer";
 import Navbar from "@/components/blocks/navbar/navbar";
+import { OptionalFonts } from "@/components/blocks/optional-fonts";
 import { ScrollRestore } from "@/components/blocks/scroll-restore";
 import JsonLdScripts from "@/components/jsonld-scripts";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -70,18 +71,12 @@ export default async function LocaleLayout({
     .map((post) => post.slug);
 
   return (
-    <html lang={locale || DEFAULT_LOCALE} suppressHydrationWarning>
+    <html
+      lang={locale || DEFAULT_LOCALE}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap"
-        />
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/@free-fonts/zhuque-fangsong@1.0.0/zhuque-fangsong.css"
-        />
         <JsonLdScripts locale={locale} />
       </head>
 
@@ -91,7 +86,8 @@ export default async function LocaleLayout({
           fontSans.variable,
         )}
       >
-        {/* Main Layout */}
+        <OptionalFonts href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" />
+        <OptionalFonts href="https://cdn.jsdelivr.net/npm/@free-fonts/zhuque-fangsong@1.0.0/zhuque-fangsong.css" />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <TooltipProvider delayDuration={0}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { Locale } from "next-intl";
 
+import Link from "@/components/blocks/directory-link";
 import { K12Shell } from "@/components/k12/k12-shell";
 import { SubjectDirectory } from "@/components/k12/subject-directory";
 import { k12Topics } from "@/data/k12";

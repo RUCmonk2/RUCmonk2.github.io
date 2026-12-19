@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { hasArticle, TcsArticle } from "@/components/learning/tcs-article";
 import { TcsAutomataLesson } from "@/components/learning/tcs-automata-lesson";
-import { TcsClrsReader } from "@/components/learning/tcs-clrs-reader";
 import { TcsCosmos } from "@/components/learning/tcs-cosmos";
 import { TcsFlowLesson } from "@/components/learning/tcs-flow-lesson";
 import { TcsKW } from "@/components/learning/tcs-kw";
@@ -30,6 +29,12 @@ import { tcsEdges, type TcsNode, tcsNodes } from "@/data/tcs-map";
 import paperShelf from "@/data/tcs-papers.json";
 
 import type { CosmosProps } from "./tcs-cosmos-stage";
+
+// The CLRS notes and Markdown renderer are only needed when opening a lesson.
+const TcsClrsReader = dynamic(
+  () => import("./tcs-clrs-reader").then((m) => m.TcsClrsReader),
+  { loading: () => <div role="status" aria-busy="true">…</div> },
+);
 
 // Prerequisites and follow-ons from the core circle; its data loads with the reader.
 const TcsCorePath = dynamic(

@@ -3,9 +3,9 @@ import "@/app/[locale]/learning/math-map/math-map.css";
 import "./k12.css";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import Link from "@/components/blocks/directory-link";
 import { k12Stages } from "@/data/k12";
 
 export function K12Shell({
